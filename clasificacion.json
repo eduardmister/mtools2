@@ -1,20 +1,20 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-11-29T15:07:28.147Z",
+  "generatedAt": "2026-11-30T18:27:25.469Z",
   "total": 22,
   "porEquipo": {
     "13": {
-      "pos": 21,
-      "jugados": 36,
-      "puntos": 36
+      "pos": 33,
+      "jugados": 15,
+      "puntos": 0
     },
     "14": {
-      "pos": 22,
-      "jugados": 34,
-      "puntos": 17
+      "pos": 21,
+      "jugados": 39,
+      "puntos": 40
     },
-    "barcelona j13 j12 j11 j10 j9": {
+    "barcelona j14 j13 j12 j11 j10": {
       "pos": 1,
       "jugados": 1,
       "puntos": 1
@@ -34,42 +34,42 @@
       "jugados": 4,
       "puntos": 4
     },
-    "real sociedad j13 j12 j11 j10 j9": {
+    "sevilla j14 j13 j12 j11 j10": {
       "pos": 5,
       "jugados": 5,
       "puntos": 5
     },
-    "athletic j14 j13 j12 j11 j10": {
+    "real sociedad j14 j13 j12 j11 j10": {
       "pos": 6,
       "jugados": 6,
       "puntos": 6
     },
-    "racing j14 j13 j12 j11 j10": {
+    "athletic j14 j13 j12 j11 j10": {
       "pos": 7,
       "jugados": 7,
       "puntos": 7
     },
-    "alaves j14 j13 j12 j11 j10": {
+    "racing j14 j13 j12 j11 j10": {
       "pos": 8,
       "jugados": 8,
       "puntos": 8
     },
-    "sevilla j13 j12 j11 j10 j9": {
+    "alaves j14 j13 j12 j11 j10": {
       "pos": 9,
       "jugados": 9,
       "puntos": 9
     },
-    "rayo j14 j13 j12 j11 j10": {
+    "villarreal j14 j13 j12 j11 j10": {
       "pos": 10,
       "jugados": 10,
       "puntos": 10
     },
-    "osasuna j14 j13 j12 j11 j10": {
+    "rayo j14 j13 j12 j11 j10": {
       "pos": 11,
       "jugados": 11,
       "puntos": 11
     },
-    "villarreal j13 j12 j11 j10 j9": {
+    "osasuna j14 j13 j12 j11 j10": {
       "pos": 12,
       "jugados": 12,
       "puntos": 12
@@ -79,12 +79,12 @@
       "jugados": 13,
       "puntos": 13
     },
-    "deportivo j13 j12 j11 j10 j9": {
+    "deportivo j14 j13 j12 j11 j10": {
       "pos": 14,
       "jugados": 14,
       "puntos": 14
     },
-    "celta j13 j12 j11 j10 j9": {
+    "celta j14 j13 j12 j11 j10": {
       "pos": 15,
       "jugados": 15,
       "puntos": 15
