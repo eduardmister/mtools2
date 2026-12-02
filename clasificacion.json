@@ -1,14 +1,9 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-11-30T18:27:25.469Z",
-  "total": 22,
+  "generatedAt": "2026-12-02T01:19:07.386Z",
+  "total": 21,
   "porEquipo": {
-    "13": {
-      "pos": 33,
-      "jugados": 15,
-      "puntos": 0
-    },
     "14": {
       "pos": 21,
       "jugados": 39,
@@ -64,17 +59,17 @@
       "jugados": 10,
       "puntos": 10
     },
-    "rayo j14 j13 j12 j11 j10": {
+    "espanyol j14 j13 j12 j11 j10": {
       "pos": 11,
       "jugados": 11,
       "puntos": 11
     },
-    "osasuna j14 j13 j12 j11 j10": {
+    "rayo j14 j13 j12 j11 j10": {
       "pos": 12,
       "jugados": 12,
       "puntos": 12
     },
-    "espanyol j13 j12 j11 j10 j9": {
+    "osasuna j14 j13 j12 j11 j10": {
       "pos": 13,
       "jugados": 13,
       "puntos": 13
@@ -94,12 +89,12 @@
       "jugados": 16,
       "puntos": 16
     },
-    "levante j14 j13 j12 j11 j10": {
+    "getafe j14 j13 j12 j11 j10": {
       "pos": 17,
       "jugados": 17,
       "puntos": 17
     },
-    "getafe j13 j12 j11 j10 j9": {
+    "levante j14 j13 j12 j11 j10": {
       "pos": 18,
       "jugados": 18,
       "puntos": 18
