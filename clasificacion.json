@@ -1,25 +1,30 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-02T01:19:07.386Z",
-  "total": 21,
+  "generatedAt": "2026-12-03T06:20:01.305Z",
+  "total": 22,
   "porEquipo": {
     "14": {
-      "pos": 21,
-      "jugados": 39,
-      "puntos": 40
+      "pos": 24,
+      "jugados": 27,
+      "puntos": 4
     },
-    "barcelona j14 j13 j12 j11 j10": {
+    "15": {
+      "pos": 21,
+      "jugados": 42,
+      "puntos": 41
+    },
+    "barcelona j23 j14 j13 j12 j11": {
       "pos": 1,
       "jugados": 1,
       "puntos": 1
     },
-    "atletico j14 j13 j12 j11 j10": {
+    "real madrid j23 j14 j13 j12 j11": {
       "pos": 2,
       "jugados": 2,
       "puntos": 2
     },
-    "real madrid j14 j13 j12 j11 j10": {
+    "atletico j23 j14 j13 j12 j11": {
       "pos": 3,
       "jugados": 3,
       "puntos": 3
@@ -34,7 +39,7 @@
       "jugados": 5,
       "puntos": 5
     },
-    "real sociedad j14 j13 j12 j11 j10": {
+    "real sociedad j23 j14 j13 j12 j11": {
       "pos": 6,
       "jugados": 6,
       "puntos": 6
