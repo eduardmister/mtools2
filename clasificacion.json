@@ -1,14 +1,9 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-07T18:33:11.293Z",
-  "total": 23,
+  "generatedAt": "2026-12-08T17:42:57.019Z",
+  "total": 22,
   "porEquipo": {
-    "14": {
-      "pos": 25,
-      "jugados": 22,
-      "puntos": 0
-    },
     "15": {
       "pos": 24,
       "jugados": 30,
@@ -39,7 +34,7 @@
       "jugados": 4,
       "puntos": 4
     },
-    "sevilla j14 j13 j12 j11 j10": {
+    "sevilla j15 j14 j13 j12 j11": {
       "pos": 5,
       "jugados": 5,
       "puntos": 5
@@ -114,7 +109,7 @@
       "jugados": 19,
       "puntos": 19
     },
-    "malaga j14 j13 j12 j11 j10": {
+    "malaga j15 j14 j13 j12 j11": {
       "pos": 20,
       "jugados": 20,
       "puntos": 20
