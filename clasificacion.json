@@ -1,7 +1,7 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-09T20:00:39.305Z",
+  "generatedAt": "2026-12-10T21:59:30.438Z",
   "total": 22,
   "porEquipo": {
     "15": {
@@ -39,17 +39,17 @@
       "jugados": 5,
       "puntos": 5
     },
-    "real sociedad j15 j23 j14 j13 j12": {
+    "athletic j8 j15 j14 j13 j12": {
       "pos": 6,
       "jugados": 6,
       "puntos": 6
     },
-    "villarreal j15 j14 j13 j12 j11": {
+    "real sociedad j15 j23 j14 j13 j12": {
       "pos": 7,
       "jugados": 7,
       "puntos": 7
     },
-    "athletic j8 j15 j14 j13 j12": {
+    "villarreal j15 j14 j13 j12 j11": {
       "pos": 8,
       "jugados": 8,
       "puntos": 8
@@ -64,17 +64,17 @@
       "jugados": 10,
       "puntos": 10
     },
-    "rayo j8 j15 j14 j13 j12": {
+    "osasuna j15 j14 j13 j12 j11": {
       "pos": 11,
       "jugados": 11,
       "puntos": 11
     },
-    "osasuna j15 j14 j13 j12 j11": {
+    "deportivo j15 j14 j13 j12 j11": {
       "pos": 12,
       "jugados": 12,
       "puntos": 12
     },
-    "deportivo j15 j14 j13 j12 j11": {
+    "rayo j8 j15 j14 j13 j12": {
       "pos": 13,
       "jugados": 13,
       "puntos": 13
