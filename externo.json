@@ -1,7 +1,7 @@
 {
   "format": 2,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-09T20:00:38.546Z",
+  "generatedAt": "2026-12-10T21:59:29.697Z",
   "total": 520,
   "porNombre": {
     "antonio sivera": {
@@ -304,34 +304,10 @@
       "edad": 23,
       "lesionado": false
     },
-    "unai simon": {
-      "slug": "unai-simon",
-      "ffId": "3693",
-      "nombreNorm": "unai simon",
-      "equipo": "athletic",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "DEP",
-      "local": false,
-      "edad": 29,
-      "lesionado": false
-    },
-    "aitor paredes": {
-      "slug": "aitor-paredes",
-      "ffId": "7916",
-      "nombreNorm": "aitor paredes",
-      "equipo": "athletic",
-      "probabilidad": 70,
-      "estado": "Rotación",
-      "rival": "DEP",
-      "local": false,
-      "edad": 26,
-      "lesionado": false
-    },
-    "aymeric laporte": {
-      "slug": "aymeric-laporte",
-      "ffId": "697",
-      "nombreNorm": "aymeric laporte",
+    "inaki williams": {
+      "slug": "inaki-williams",
+      "ffId": "1934",
+      "nombreNorm": "inaki williams",
       "equipo": "athletic",
       "probabilidad": 90,
       "estado": "Clave",
@@ -340,52 +316,16 @@
       "edad": 32,
       "lesionado": false
     },
-    "yuri berchiche": {
-      "slug": "yuri-berchiche",
-      "ffId": "735",
-      "nombreNorm": "yuri berchiche",
+    "alex berenguer": {
+      "slug": "alex-berenguer",
+      "ffId": "3204",
+      "nombreNorm": "alex berenguer",
       "equipo": "athletic",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "DEP",
-      "local": false,
-      "edad": 36,
-      "lesionado": false
-    },
-    "peio canales": {
-      "slug": "peio-canales",
-      "ffId": "14017",
-      "nombreNorm": "peio canales",
-      "equipo": "athletic",
-      "probabilidad": 50,
+      "probabilidad": 70,
       "estado": "Importante",
       "rival": "DEP",
       "local": false,
-      "edad": 21,
-      "lesionado": false
-    },
-    "benat gerenabarrena": {
-      "slug": "benat-gerenabarrena",
-      "ffId": "10213",
-      "nombreNorm": "benat gerenabarrena",
-      "equipo": "athletic",
-      "probabilidad": 50,
-      "estado": "Rotación",
-      "rival": "DEP",
-      "local": false,
-      "edad": 23,
-      "lesionado": false
-    },
-    "nico williams": {
-      "slug": "nico-williams",
-      "ffId": "8693",
-      "nombreNorm": "nico williams",
-      "equipo": "athletic",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "DEP",
-      "local": false,
-      "edad": 24,
+      "edad": 31,
       "lesionado": false
     },
     "oihan sancet": {
@@ -400,22 +340,58 @@
       "edad": 26,
       "lesionado": false
     },
-    "alex berenguer": {
-      "slug": "alex-berenguer",
-      "ffId": "3204",
-      "nombreNorm": "alex berenguer",
+    "nico williams": {
+      "slug": "nico-williams",
+      "ffId": "8693",
+      "nombreNorm": "nico williams",
       "equipo": "athletic",
-      "probabilidad": 80,
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "DEP",
+      "local": false,
+      "edad": 24,
+      "lesionado": false
+    },
+    "inigo ruiz de galarreta": {
+      "slug": "inigo-ruiz-de-galarreta",
+      "ffId": "44",
+      "nombreNorm": "inigo ruiz de galarreta",
+      "equipo": "athletic",
+      "probabilidad": 70,
+      "estado": "Rotación",
+      "rival": "DEP",
+      "local": false,
+      "edad": 33,
+      "lesionado": false
+    },
+    "peio canales": {
+      "slug": "peio-canales",
+      "ffId": "14017",
+      "nombreNorm": "peio canales",
+      "equipo": "athletic",
+      "probabilidad": 70,
       "estado": "Importante",
       "rival": "DEP",
       "local": false,
-      "edad": 31,
+      "edad": 21,
       "lesionado": false
     },
-    "inaki williams": {
-      "slug": "inaki-williams",
-      "ffId": "1934",
-      "nombreNorm": "inaki williams",
+    "yuri berchiche": {
+      "slug": "yuri-berchiche",
+      "ffId": "735",
+      "nombreNorm": "yuri berchiche",
+      "equipo": "athletic",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "DEP",
+      "local": false,
+      "edad": 36,
+      "lesionado": false
+    },
+    "aymeric laporte": {
+      "slug": "aymeric-laporte",
+      "ffId": "697",
+      "nombreNorm": "aymeric laporte",
       "equipo": "athletic",
       "probabilidad": 90,
       "estado": "Clave",
@@ -424,16 +400,28 @@
       "edad": 32,
       "lesionado": false
     },
-    "inigo ruiz de galarreta": {
-      "slug": "inigo-ruiz-de-galarreta",
-      "ffId": "44",
-      "nombreNorm": "inigo ruiz de galarreta",
+    "aitor paredes": {
+      "slug": "aitor-paredes",
+      "ffId": "7916",
+      "nombreNorm": "aitor paredes",
       "equipo": "athletic",
-      "probabilidad": 50,
+      "probabilidad": 60,
       "estado": "Rotación",
       "rival": "DEP",
       "local": false,
-      "edad": 33,
+      "edad": 26,
+      "lesionado": false
+    },
+    "unai simon": {
+      "slug": "unai-simon",
+      "ffId": "3693",
+      "nombreNorm": "unai simon",
+      "equipo": "athletic",
+      "probabilidad": 95,
+      "estado": "Clave",
+      "rival": "DEP",
+      "local": false,
+      "edad": 29,
       "lesionado": false
     },
     "benat prados": {
@@ -446,6 +434,18 @@
       "rival": "DEP",
       "local": false,
       "edad": 25,
+      "lesionado": false
+    },
+    "yeray alvarez": {
+      "slug": "yeray-alvarez",
+      "ffId": "1972",
+      "nombreNorm": "yeray alvarez",
+      "equipo": "athletic",
+      "probabilidad": 40,
+      "estado": "Rotación",
+      "rival": "DEP",
+      "local": false,
+      "edad": 31,
       "lesionado": false
     },
     "jesus areso": {
@@ -470,18 +470,6 @@
       "rival": "DEP",
       "local": false,
       "edad": 24,
-      "lesionado": false
-    },
-    "yeray alvarez": {
-      "slug": "yeray-alvarez",
-      "ffId": "1972",
-      "nombreNorm": "yeray alvarez",
-      "equipo": "athletic",
-      "probabilidad": 30,
-      "estado": "Rotación",
-      "rival": "DEP",
-      "local": false,
-      "edad": 31,
       "lesionado": false
     },
     "alejandro rego": {
@@ -580,6 +568,18 @@
       "edad": 27,
       "lesionado": false
     },
+    "benat gerenabarrena": {
+      "slug": "benat-gerenabarrena",
+      "ffId": "10213",
+      "nombreNorm": "benat gerenabarrena",
+      "equipo": "athletic",
+      "probabilidad": 0,
+      "estado": "Rotación",
+      "rival": "DEP",
+      "local": false,
+      "edad": 23,
+      "lesionado": false
+    },
     "gorka guruzeta": {
       "slug": "gorka-guruzeta",
       "ffId": "5859",
@@ -645,7 +645,7 @@
       "ffId": "6310",
       "nombreNorm": "cristian romero",
       "equipo": "atletico",
-      "probabilidad": 70,
+      "probabilidad": 50,
       "estado": "Clave",
       "rival": "VAL",
       "local": null,
@@ -676,16 +676,16 @@
       "edad": 23,
       "lesionado": false
     },
-    "johnny cardoso": {
-      "slug": "johnny-cardoso",
-      "ffId": "12647",
-      "nombreNorm": "johnny cardoso",
+    "morten hjulmand": {
+      "slug": "morten-hjulmand",
+      "ffId": "10393",
+      "nombreNorm": "morten hjulmand",
       "equipo": "atletico",
       "probabilidad": 50,
       "estado": "Rotación",
       "rival": "VAL",
       "local": null,
-      "edad": 25,
+      "edad": 27,
       "lesionado": false
     },
     "pablo barrios": {
@@ -700,16 +700,16 @@
       "edad": 23,
       "lesionado": false
     },
-    "alex baena": {
-      "slug": "lex-baena",
-      "ffId": "7645",
-      "nombreNorm": "alex baena",
+    "jonathan david": {
+      "slug": "jonathan-david",
+      "ffId": "9573",
+      "nombreNorm": "jonathan david",
       "equipo": "atletico",
-      "probabilidad": 80,
-      "estado": "Clave",
+      "probabilidad": 50,
+      "estado": "Rotación",
       "rival": "VAL",
       "local": null,
-      "edad": 25,
+      "edad": 26,
       "lesionado": false
     },
     "kangin lee": {
@@ -717,7 +717,7 @@
       "ffId": "6337",
       "nombreNorm": "kangin lee",
       "equipo": "atletico",
-      "probabilidad": 60,
+      "probabilidad": 70,
       "estado": "Importante",
       "rival": "VAL",
       "local": null,
@@ -748,6 +748,42 @@
       "edad": 34,
       "lesionado": false
     },
+    "alex baena": {
+      "slug": "lex-baena",
+      "ffId": "7645",
+      "nombreNorm": "alex baena",
+      "equipo": "atletico",
+      "probabilidad": 50,
+      "estado": "Clave",
+      "rival": "VAL",
+      "local": null,
+      "edad": 25,
+      "lesionado": false
+    },
+    "johnny cardoso": {
+      "slug": "johnny-cardoso",
+      "ffId": "12647",
+      "nombreNorm": "johnny cardoso",
+      "equipo": "atletico",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "VAL",
+      "local": null,
+      "edad": 25,
+      "lesionado": false
+    },
+    "marc pubill": {
+      "slug": "marc-pubill",
+      "ffId": "9823",
+      "nombreNorm": "marc pubill",
+      "equipo": "atletico",
+      "probabilidad": 50,
+      "estado": "Importante",
+      "rival": "VAL",
+      "local": null,
+      "edad": 23,
+      "lesionado": false
+    },
     "robin le normand": {
       "slug": "robin-le-normand",
       "ffId": "6002",
@@ -758,42 +794,6 @@
       "rival": "VAL",
       "local": null,
       "edad": 30,
-      "lesionado": false
-    },
-    "jonathan david": {
-      "slug": "jonathan-david",
-      "ffId": "9573",
-      "nombreNorm": "jonathan david",
-      "equipo": "atletico",
-      "probabilidad": 40,
-      "estado": "Rotación",
-      "rival": "VAL",
-      "local": null,
-      "edad": 26,
-      "lesionado": false
-    },
-    "marc pubill": {
-      "slug": "marc-pubill",
-      "ffId": "9823",
-      "nombreNorm": "marc pubill",
-      "equipo": "atletico",
-      "probabilidad": 40,
-      "estado": "Importante",
-      "rival": "VAL",
-      "local": null,
-      "edad": 23,
-      "lesionado": false
-    },
-    "morten hjulmand": {
-      "slug": "morten-hjulmand",
-      "ffId": "10393",
-      "nombreNorm": "morten hjulmand",
-      "equipo": "atletico",
-      "probabilidad": 30,
-      "estado": "Rotación",
-      "rival": "VAL",
-      "local": null,
-      "edad": 27,
       "lesionado": false
     },
     "dani martinez": {
@@ -880,16 +880,112 @@
       "edad": 31,
       "lesionado": false
     },
-    "marc bernal": {
-      "slug": "marc-bernal",
-      "ffId": "13864",
-      "nombreNorm": "marc bernal",
+    "karim adeyemi": {
+      "slug": "karim-adeyemi",
+      "ffId": "8395",
+      "nombreNorm": "karim adeyemi",
       "equipo": "barcelona",
       "probabilidad": 70,
       "estado": "Rotación",
       "rival": "MLG",
       "local": false,
+      "edad": 24,
+      "lesionado": false
+    },
+    "gerard martin": {
+      "slug": "gerard-martin",
+      "ffId": "12641",
+      "nombreNorm": "gerard martin",
+      "equipo": "barcelona",
+      "probabilidad": 80,
+      "estado": "Importante",
+      "rival": "MLG",
+      "local": false,
+      "edad": 24,
+      "lesionado": false
+    },
+    "anthony gordon": {
+      "slug": "anthony-gordon",
+      "ffId": "7595",
+      "nombreNorm": "anthony gordon",
+      "equipo": "barcelona",
+      "probabilidad": 50,
+      "estado": "Importante",
+      "rival": "MLG",
+      "local": false,
+      "edad": 25,
+      "lesionado": false
+    },
+    "eric garcia": {
+      "slug": "eric-garcia",
+      "ffId": "7542",
+      "nombreNorm": "eric garcia",
+      "equipo": "barcelona",
+      "probabilidad": 60,
+      "estado": "Clave",
+      "rival": "MLG",
+      "local": false,
+      "edad": 25,
+      "lesionado": false
+    },
+    "pau cubarsi": {
+      "slug": "pau-cubarsi",
+      "ffId": "11706",
+      "nombreNorm": "pau cubarsi",
+      "equipo": "barcelona",
+      "probabilidad": 60,
+      "estado": "Clave",
+      "rival": "MLG",
+      "local": false,
       "edad": 19,
+      "lesionado": false
+    },
+    "rodri hernandez": {
+      "slug": "rodri-hernandez",
+      "ffId": "2733",
+      "nombreNorm": "rodri hernandez",
+      "equipo": "barcelona",
+      "probabilidad": 70,
+      "estado": "Clave",
+      "rival": "MLG",
+      "local": false,
+      "edad": 30,
+      "lesionado": false
+    },
+    "dani olmo": {
+      "slug": "dani-olmo",
+      "ffId": "2288",
+      "nombreNorm": "dani olmo",
+      "equipo": "barcelona",
+      "probabilidad": 60,
+      "estado": "Rotación",
+      "rival": "MLG",
+      "local": false,
+      "edad": 28,
+      "lesionado": false
+    },
+    "joao cancelo": {
+      "slug": "joao-cancelo",
+      "ffId": "1882",
+      "nombreNorm": "joao cancelo",
+      "equipo": "barcelona",
+      "probabilidad": 70,
+      "estado": "Rotación",
+      "rival": "MLG",
+      "local": false,
+      "edad": 32,
+      "lesionado": false
+    },
+    "pablo gavi": {
+      "slug": "pablo-gavi",
+      "ffId": "9273",
+      "nombreNorm": "pablo gavi",
+      "equipo": "barcelona",
+      "probabilidad": 50,
+      "estado": "Reserva",
+      "rival": "MLG",
+      "local": false,
+      "edad": 22,
       "lesionado": false
     },
     "joan garcia": {
@@ -909,107 +1005,23 @@
       "ffId": "4288",
       "nombreNorm": "raphinha",
       "equipo": "barcelona",
-      "probabilidad": 70,
+      "probabilidad": 80,
       "estado": "Dios",
       "rival": "MLG",
       "local": false,
       "edad": 29,
       "lesionado": false
     },
-    "joao cancelo": {
-      "slug": "joao-cancelo",
-      "ffId": "1882",
-      "nombreNorm": "joao cancelo",
-      "equipo": "barcelona",
-      "probabilidad": 70,
-      "estado": "Rotación",
-      "rival": "MLG",
-      "local": false,
-      "edad": 32,
-      "lesionado": false
-    },
-    "karim adeyemi": {
-      "slug": "karim-adeyemi",
-      "ffId": "8395",
-      "nombreNorm": "karim adeyemi",
-      "equipo": "barcelona",
-      "probabilidad": 70,
-      "estado": "Rotación",
-      "rival": "MLG",
-      "local": false,
-      "edad": 24,
-      "lesionado": false
-    },
-    "dani olmo": {
-      "slug": "dani-olmo",
-      "ffId": "2288",
-      "nombreNorm": "dani olmo",
+    "gabriel jesus": {
+      "slug": "gabriel-jesus",
+      "ffId": "3724",
+      "nombreNorm": "gabriel jesus",
       "equipo": "barcelona",
       "probabilidad": 50,
-      "estado": "Rotación",
+      "estado": "Revulsivo",
       "rival": "MLG",
       "local": false,
-      "edad": 28,
-      "lesionado": false
-    },
-    "rodri hernandez": {
-      "slug": "rodri-hernandez",
-      "ffId": "2733",
-      "nombreNorm": "rodri hernandez",
-      "equipo": "barcelona",
-      "probabilidad": 60,
-      "estado": "Clave",
-      "rival": "MLG",
-      "local": false,
-      "edad": 30,
-      "lesionado": false
-    },
-    "pau cubarsi": {
-      "slug": "pau-cubarsi",
-      "ffId": "11706",
-      "nombreNorm": "pau cubarsi",
-      "equipo": "barcelona",
-      "probabilidad": 60,
-      "estado": "Clave",
-      "rival": "MLG",
-      "local": false,
-      "edad": 19,
-      "lesionado": false
-    },
-    "eric garcia": {
-      "slug": "eric-garcia",
-      "ffId": "7542",
-      "nombreNorm": "eric garcia",
-      "equipo": "barcelona",
-      "probabilidad": 60,
-      "estado": "Clave",
-      "rival": "MLG",
-      "local": false,
-      "edad": 25,
-      "lesionado": false
-    },
-    "anthony gordon": {
-      "slug": "anthony-gordon",
-      "ffId": "7595",
-      "nombreNorm": "anthony gordon",
-      "equipo": "barcelona",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "MLG",
-      "local": false,
-      "edad": 25,
-      "lesionado": false
-    },
-    "gerard martin": {
-      "slug": "gerard-martin",
-      "ffId": "12641",
-      "nombreNorm": "gerard martin",
-      "equipo": "barcelona",
-      "probabilidad": 80,
-      "estado": "Importante",
-      "rival": "MLG",
-      "local": false,
-      "edad": 24,
+      "edad": 29,
       "lesionado": false
     },
     "jules kounde": {
@@ -1036,16 +1048,16 @@
       "edad": 23,
       "lesionado": false
     },
-    "pablo gavi": {
-      "slug": "pablo-gavi",
-      "ffId": "9273",
-      "nombreNorm": "pablo gavi",
+    "marc bernal": {
+      "slug": "marc-bernal",
+      "ffId": "13864",
+      "nombreNorm": "marc bernal",
       "equipo": "barcelona",
       "probabilidad": 50,
-      "estado": "Reserva",
+      "estado": "Rotación",
       "rival": "MLG",
       "local": false,
-      "edad": 22,
+      "edad": 19,
       "lesionado": false
     },
     "alejandro balde": {
@@ -1058,18 +1070,6 @@
       "rival": "MLG",
       "local": false,
       "edad": 23,
-      "lesionado": false
-    },
-    "gabriel jesus": {
-      "slug": "gabriel-jesus",
-      "ffId": "3724",
-      "nombreNorm": "gabriel jesus",
-      "equipo": "barcelona",
-      "probabilidad": 40,
-      "estado": "Revulsivo",
-      "rival": "MLG",
-      "local": false,
-      "edad": 29,
       "lesionado": false
     },
     "andreas christensen": {
@@ -1192,112 +1192,16 @@
       "edad": 21,
       "lesionado": false
     },
-    "abde ezzalzouli": {
-      "slug": "abde-ezzalzouli",
-      "ffId": "9750",
-      "nombreNorm": "abde ezzalzouli",
+    "alvaro valles": {
+      "slug": "alvaro-valles",
+      "ffId": "3686",
+      "nombreNorm": "alvaro valles",
       "equipo": "betis",
-      "probabilidad": 90,
+      "probabilidad": 95,
       "estado": "Clave",
       "rival": "RAC",
       "local": null,
-      "edad": 24,
-      "lesionado": false
-    },
-    "cucho hernandez": {
-      "slug": "cucho-hernandez",
-      "ffId": "5546",
-      "nombreNorm": "cucho hernandez",
-      "equipo": "betis",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "RAC",
-      "local": null,
-      "edad": 27,
-      "lesionado": false
-    },
-    "antony": {
-      "slug": "antony",
-      "ffId": "8405",
-      "nombreNorm": "antony",
-      "equipo": "betis",
-      "probabilidad": 50,
-      "estado": "Clave",
-      "rival": "RAC",
-      "local": null,
-      "edad": 26,
-      "lesionado": false
-    },
-    "marc roca": {
-      "slug": "marc-roca",
-      "ffId": "3215",
-      "nombreNorm": "marc roca",
-      "equipo": "betis",
-      "probabilidad": 80,
-      "estado": "Importante",
-      "rival": "RAC",
-      "local": null,
-      "edad": 30,
-      "lesionado": false
-    },
-    "pablo fornals": {
-      "slug": "pablo-fornals",
-      "ffId": "2632",
-      "nombreNorm": "pablo fornals",
-      "equipo": "betis",
-      "probabilidad": 80,
-      "estado": "Clave",
-      "rival": "RAC",
-      "local": null,
-      "edad": 30,
-      "lesionado": false
-    },
-    "isco alarcon": {
-      "slug": "isco-alarcon",
-      "ffId": "336",
-      "nombreNorm": "isco alarcon",
-      "equipo": "betis",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "RAC",
-      "local": null,
-      "edad": 34,
-      "lesionado": false
-    },
-    "fran garcia": {
-      "slug": "fran-garcia",
-      "ffId": "6392",
-      "nombreNorm": "fran garcia",
-      "equipo": "betis",
-      "probabilidad": 90,
-      "estado": "Importante",
-      "rival": "RAC",
-      "local": null,
-      "edad": 27,
-      "lesionado": false
-    },
-    "natan": {
-      "slug": "natan",
-      "ffId": "11813",
-      "nombreNorm": "natan",
-      "equipo": "betis",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "RAC",
-      "local": null,
-      "edad": 25,
-      "lesionado": false
-    },
-    "marc bartra": {
-      "slug": "marc-bartra",
-      "ffId": "322",
-      "nombreNorm": "marc bartra",
-      "equipo": "betis",
-      "probabilidad": 80,
-      "estado": "Importante",
-      "rival": "RAC",
-      "local": null,
-      "edad": 35,
+      "edad": 29,
       "lesionado": false
     },
     "hector bellerin": {
@@ -1312,16 +1216,76 @@
       "edad": 31,
       "lesionado": false
     },
-    "alvaro valles": {
-      "slug": "alvaro-valles",
-      "ffId": "3686",
-      "nombreNorm": "alvaro valles",
+    "marc bartra": {
+      "slug": "marc-bartra",
+      "ffId": "322",
+      "nombreNorm": "marc bartra",
       "equipo": "betis",
-      "probabilidad": 95,
+      "probabilidad": 80,
+      "estado": "Importante",
+      "rival": "RAC",
+      "local": null,
+      "edad": 35,
+      "lesionado": false
+    },
+    "valentin gomez": {
+      "slug": "valentin-gomez",
+      "ffId": "16203",
+      "nombreNorm": "valentin gomez",
+      "equipo": "betis",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "RAC",
+      "local": null,
+      "edad": 23,
+      "lesionado": false
+    },
+    "fran garcia": {
+      "slug": "fran-garcia",
+      "ffId": "6392",
+      "nombreNorm": "fran garcia",
+      "equipo": "betis",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "RAC",
+      "local": null,
+      "edad": 27,
+      "lesionado": false
+    },
+    "isco alarcon": {
+      "slug": "isco-alarcon",
+      "ffId": "336",
+      "nombreNorm": "isco alarcon",
+      "equipo": "betis",
+      "probabilidad": 90,
       "estado": "Clave",
       "rival": "RAC",
       "local": null,
-      "edad": 29,
+      "edad": 34,
+      "lesionado": false
+    },
+    "pablo fornals": {
+      "slug": "pablo-fornals",
+      "ffId": "2632",
+      "nombreNorm": "pablo fornals",
+      "equipo": "betis",
+      "probabilidad": 70,
+      "estado": "Clave",
+      "rival": "RAC",
+      "local": null,
+      "edad": 30,
+      "lesionado": false
+    },
+    "marc roca": {
+      "slug": "marc-roca",
+      "ffId": "3215",
+      "nombreNorm": "marc roca",
+      "equipo": "betis",
+      "probabilidad": 80,
+      "estado": "Importante",
+      "rival": "RAC",
+      "local": null,
+      "edad": 30,
       "lesionado": false
     },
     "nelson deossa": {
@@ -1329,11 +1293,71 @@
       "ffId": "15696",
       "nombreNorm": "nelson deossa",
       "equipo": "betis",
-      "probabilidad": 50,
+      "probabilidad": 70,
       "estado": "Revulsivo",
       "rival": "RAC",
       "local": null,
       "edad": 26,
+      "lesionado": false
+    },
+    "cucho hernandez": {
+      "slug": "cucho-hernandez",
+      "ffId": "5546",
+      "nombreNorm": "cucho hernandez",
+      "equipo": "betis",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "RAC",
+      "local": null,
+      "edad": 27,
+      "lesionado": false
+    },
+    "abde ezzalzouli": {
+      "slug": "abde-ezzalzouli",
+      "ffId": "9750",
+      "nombreNorm": "abde ezzalzouli",
+      "equipo": "betis",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "RAC",
+      "local": null,
+      "edad": 24,
+      "lesionado": false
+    },
+    "diego javier llorente": {
+      "slug": "diego-javier-llorente",
+      "ffId": "707",
+      "nombreNorm": "diego javier llorente",
+      "equipo": "betis",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "RAC",
+      "local": null,
+      "edad": 33,
+      "lesionado": false
+    },
+    "junior firpo": {
+      "slug": "junior-firpo",
+      "ffId": "4620",
+      "nombreNorm": "junior firpo",
+      "equipo": "betis",
+      "probabilidad": 30,
+      "estado": "Reserva",
+      "rival": "RAC",
+      "local": null,
+      "edad": 30,
+      "lesionado": false
+    },
+    "aitor ruibal": {
+      "slug": "aitor-ruibal",
+      "ffId": "5051",
+      "nombreNorm": "aitor ruibal",
+      "equipo": "betis",
+      "probabilidad": 30,
+      "estado": "Revulsivo",
+      "rival": "RAC",
+      "local": null,
+      "edad": 30,
       "lesionado": false
     },
     "troy parrott": {
@@ -1348,16 +1372,16 @@
       "edad": 24,
       "lesionado": false
     },
-    "aitor ruibal": {
-      "slug": "aitor-ruibal",
-      "ffId": "5051",
-      "nombreNorm": "aitor ruibal",
+    "antony": {
+      "slug": "antony",
+      "ffId": "8405",
+      "nombreNorm": "antony",
       "equipo": "betis",
-      "probabilidad": 20,
-      "estado": "Revulsivo",
+      "probabilidad": 30,
+      "estado": "Clave",
       "rival": "RAC",
       "local": null,
-      "edad": 30,
+      "edad": 26,
       "lesionado": false
     },
     "facundo bernal": {
@@ -1372,6 +1396,18 @@
       "edad": 23,
       "lesionado": false
     },
+    "jose antonio morante": {
+      "slug": "jose-antonio-morante",
+      "ffId": "16154",
+      "nombreNorm": "jose antonio morante",
+      "equipo": "betis",
+      "probabilidad": 20,
+      "estado": "Reserva",
+      "rival": "RAC",
+      "local": null,
+      "edad": 19,
+      "lesionado": false
+    },
     "angel ortiz": {
       "slug": "ngel-ortiz",
       "ffId": "10233",
@@ -1382,30 +1418,6 @@
       "rival": "RAC",
       "local": null,
       "edad": 22,
-      "lesionado": false
-    },
-    "diego javier llorente": {
-      "slug": "diego-javier-llorente",
-      "ffId": "707",
-      "nombreNorm": "diego javier llorente",
-      "equipo": "betis",
-      "probabilidad": 20,
-      "estado": "Rotación",
-      "rival": "RAC",
-      "local": null,
-      "edad": 33,
-      "lesionado": false
-    },
-    "junior firpo": {
-      "slug": "junior-firpo",
-      "ffId": "4620",
-      "nombreNorm": "junior firpo",
-      "equipo": "betis",
-      "probabilidad": 10,
-      "estado": "Reserva",
-      "rival": "RAC",
-      "local": null,
-      "edad": 30,
       "lesionado": false
     },
     "dani ceballos": {
@@ -1432,16 +1444,16 @@
       "edad": 26,
       "lesionado": false
     },
-    "valentin gomez": {
-      "slug": "valentin-gomez",
-      "ffId": "16203",
-      "nombreNorm": "valentin gomez",
+    "natan": {
+      "slug": "natan",
+      "ffId": "11813",
+      "nombreNorm": "natan",
       "equipo": "betis",
       "probabilidad": 10,
-      "estado": "Rotación",
+      "estado": "Clave",
       "rival": "RAC",
       "local": null,
-      "edad": 23,
+      "edad": 25,
       "lesionado": false
     },
     "diego conde": {
@@ -1480,18 +1492,6 @@
       "edad": 29,
       "lesionado": false
     },
-    "jose antonio morante": {
-      "slug": "jose-antonio-morante",
-      "ffId": "16154",
-      "nombreNorm": "jose antonio morante",
-      "equipo": "betis",
-      "probabilidad": 0,
-      "estado": "Reserva",
-      "rival": "RAC",
-      "local": null,
-      "edad": 19,
-      "lesionado": false
-    },
     "manu gonzalez": {
       "slug": "manu-gonzalez",
       "ffId": "14135",
@@ -1516,16 +1516,16 @@
       "edad": 30,
       "lesionado": false
     },
-    "pablo duran": {
-      "slug": "pablo-duran",
-      "ffId": "10822",
-      "nombreNorm": "pablo duran",
+    "williot swedberg": {
+      "slug": "williot-swedberg",
+      "ffId": "10207",
+      "nombreNorm": "williot swedberg",
       "equipo": "celta",
-      "probabilidad": 60,
+      "probabilidad": 50,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
-      "edad": 25,
+      "edad": 22,
       "lesionado": false
     },
     "yoel lago": {
@@ -1533,23 +1533,23 @@
       "ffId": "13036",
       "nombreNorm": "yoel lago",
       "equipo": "celta",
-      "probabilidad": 50,
+      "probabilidad": 60,
       "estado": "Importante",
       "rival": "ESP",
       "local": false,
       "edad": 22,
       "lesionado": false
     },
-    "hugo alvarez": {
-      "slug": "hugo-lvarez-",
-      "ffId": "9740",
-      "nombreNorm": "hugo alvarez",
+    "couhaib driouech": {
+      "slug": "couhaib-driouech",
+      "ffId": "14199",
+      "nombreNorm": "couhaib driouech",
       "equipo": "celta",
       "probabilidad": 50,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
-      "edad": 23,
+      "edad": 24,
       "lesionado": false
     },
     "ferran jutgla": {
@@ -1557,23 +1557,11 @@
       "ffId": "7842",
       "nombreNorm": "ferran jutgla",
       "equipo": "celta",
-      "probabilidad": 50,
+      "probabilidad": 70,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
       "edad": 27,
-      "lesionado": false
-    },
-    "ilaix moriba": {
-      "slug": "ilaix-moriba",
-      "ffId": "8082",
-      "nombreNorm": "ilaix moriba",
-      "equipo": "celta",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "ESP",
-      "local": false,
-      "edad": 23,
       "lesionado": false
     },
     "marcos alonso": {
@@ -1593,23 +1581,23 @@
       "ffId": "12534",
       "nombreNorm": "javi rodriguez",
       "equipo": "celta",
-      "probabilidad": 70,
+      "probabilidad": 60,
       "estado": "Importante",
       "rival": "ESP",
       "local": false,
       "edad": 23,
       "lesionado": false
     },
-    "sergio carreira": {
-      "slug": "sergio-carreira",
-      "ffId": "7199",
-      "nombreNorm": "sergio carreira",
+    "hugo alvarez": {
+      "slug": "hugo-lvarez-",
+      "ffId": "9740",
+      "nombreNorm": "hugo alvarez",
       "equipo": "celta",
-      "probabilidad": 60,
+      "probabilidad": 70,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
-      "edad": 26,
+      "edad": 23,
       "lesionado": false
     },
     "aleix febas": {
@@ -1617,7 +1605,7 @@
       "ffId": "6885",
       "nombreNorm": "aleix febas",
       "equipo": "celta",
-      "probabilidad": 60,
+      "probabilidad": 80,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
@@ -1629,7 +1617,7 @@
       "ffId": "13035",
       "nombreNorm": "javi rueda",
       "equipo": "celta",
-      "probabilidad": 60,
+      "probabilidad": 70,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
@@ -1648,6 +1636,30 @@
       "edad": 29,
       "lesionado": false
     },
+    "ilaix moriba": {
+      "slug": "ilaix-moriba",
+      "ffId": "8082",
+      "nombreNorm": "ilaix moriba",
+      "equipo": "celta",
+      "probabilidad": 50,
+      "estado": "Importante",
+      "rival": "ESP",
+      "local": false,
+      "edad": 23,
+      "lesionado": false
+    },
+    "andres antanon": {
+      "slug": "andres-antanon",
+      "ffId": "16802",
+      "nombreNorm": "andres antanon",
+      "equipo": "celta",
+      "probabilidad": 50,
+      "estado": "Reserva",
+      "rival": "ESP",
+      "local": false,
+      "edad": 19,
+      "lesionado": false
+    },
     "javi galan": {
       "slug": "javi-galan",
       "ffId": "6487",
@@ -1660,52 +1672,28 @@
       "edad": 32,
       "lesionado": false
     },
-    "williot swedberg": {
-      "slug": "williot-swedberg",
-      "ffId": "10207",
-      "nombreNorm": "williot swedberg",
+    "pablo duran": {
+      "slug": "pablo-duran",
+      "ffId": "10822",
+      "nombreNorm": "pablo duran",
       "equipo": "celta",
       "probabilidad": 50,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
-      "edad": 22,
+      "edad": 25,
       "lesionado": false
     },
-    "sebastian caceres": {
-      "slug": "sebastian-caceres",
-      "ffId": "13608",
-      "nombreNorm": "sebastian caceres",
-      "equipo": "celta",
-      "probabilidad": 50,
-      "estado": "Rotación",
-      "rival": "ESP",
-      "local": false,
-      "edad": 27,
-      "lesionado": false
-    },
-    "hugo burcio": {
-      "slug": "hugo-burcio",
-      "ffId": "16803",
-      "nombreNorm": "hugo burcio",
+    "sergio carreira": {
+      "slug": "sergio-carreira",
+      "ffId": "7199",
+      "nombreNorm": "sergio carreira",
       "equipo": "celta",
       "probabilidad": 40,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
-      "edad": 20,
-      "lesionado": false
-    },
-    "andres antanon": {
-      "slug": "andres-antanon",
-      "ffId": "16802",
-      "nombreNorm": "andres antanon",
-      "equipo": "celta",
-      "probabilidad": 30,
-      "estado": "Reserva",
-      "rival": "ESP",
-      "local": false,
-      "edad": 19,
+      "edad": 26,
       "lesionado": false
     },
     "carl starfelt": {
@@ -1720,16 +1708,16 @@
       "edad": 31,
       "lesionado": false
     },
-    "couhaib driouech": {
-      "slug": "couhaib-driouech",
-      "ffId": "14199",
-      "nombreNorm": "couhaib driouech",
+    "hugo burcio": {
+      "slug": "hugo-burcio",
+      "ffId": "16803",
+      "nombreNorm": "hugo burcio",
       "equipo": "celta",
       "probabilidad": 30,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
-      "edad": 24,
+      "edad": 20,
       "lesionado": false
     },
     "jones elabdellaoui": {
@@ -1737,7 +1725,7 @@
       "ffId": "14980",
       "nombreNorm": "jones elabdellaoui",
       "equipo": "celta",
-      "probabilidad": 20,
+      "probabilidad": 30,
       "estado": "Reserva",
       "rival": "ESP",
       "local": false,
@@ -1749,23 +1737,35 @@
       "ffId": "1945",
       "nombreNorm": "borja iglesias",
       "equipo": "celta",
-      "probabilidad": 10,
+      "probabilidad": 30,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
       "edad": 33,
       "lesionado": false
     },
-    "hugo gonzalez": {
-      "slug": "hugo-gonzalez",
-      "ffId": "9744",
-      "nombreNorm": "hugo gonzalez",
+    "miguel roman": {
+      "slug": "miguel-roman",
+      "ffId": "13808",
+      "nombreNorm": "miguel roman",
       "equipo": "celta",
       "probabilidad": 10,
       "estado": "Rotación",
       "rival": "ESP",
       "local": false,
       "edad": 23,
+      "lesionado": false
+    },
+    "abdoulaye faye": {
+      "slug": "abdoulaye-faye",
+      "ffId": "12420",
+      "nombreNorm": "abdoulaye faye",
+      "equipo": "celta",
+      "probabilidad": 10,
+      "estado": "Reserva",
+      "rival": "ESP",
+      "local": false,
+      "edad": 22,
       "lesionado": false
     },
     "altay bayindir": {
@@ -1780,30 +1780,6 @@
       "edad": 28,
       "lesionado": false
     },
-    "miguel roman": {
-      "slug": "miguel-roman",
-      "ffId": "13808",
-      "nombreNorm": "miguel roman",
-      "equipo": "celta",
-      "probabilidad": 0,
-      "estado": "Rotación",
-      "rival": "ESP",
-      "local": false,
-      "edad": 23,
-      "lesionado": false
-    },
-    "abdoulaye faye": {
-      "slug": "abdoulaye-faye",
-      "ffId": "12420",
-      "nombreNorm": "abdoulaye faye",
-      "equipo": "celta",
-      "probabilidad": 0,
-      "estado": "Reserva",
-      "rival": "ESP",
-      "local": false,
-      "edad": 22,
-      "lesionado": false
-    },
     "ivan villar": {
       "slug": "ivan-villar",
       "ffId": "3255",
@@ -1814,6 +1790,18 @@
       "rival": "ESP",
       "local": false,
       "edad": 29,
+      "lesionado": false
+    },
+    "sebastian caceres": {
+      "slug": "sebastian-caceres",
+      "ffId": "13608",
+      "nombreNorm": "sebastian caceres",
+      "equipo": "celta",
+      "probabilidad": 10,
+      "estado": "Rotación",
+      "rival": "ESP",
+      "local": false,
+      "edad": 27,
       "lesionado": false
     },
     "alvaro nunez": {
@@ -1840,112 +1828,16 @@
       "edad": 39,
       "lesionado": false
     },
-    "pierreemerick aubameyang": {
-      "slug": "pierre-emerick-aubameyang",
-      "ffId": "3414",
-      "nombreNorm": "pierreemerick aubameyang",
-      "equipo": "deportivo",
-      "probabilidad": 80,
-      "estado": "Clave",
-      "rival": "ATH",
-      "local": null,
-      "edad": 37,
-      "lesionado": false
-    },
-    "bil nsongo": {
-      "slug": "bil-nsongo",
-      "ffId": "16863",
-      "nombreNorm": "bil nsongo",
-      "equipo": "deportivo",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "ATH",
-      "local": null,
-      "edad": 22,
-      "lesionado": false
-    },
-    "mario soriano": {
-      "slug": "mario-soriano",
-      "ffId": "8712",
-      "nombreNorm": "mario soriano",
-      "equipo": "deportivo",
-      "probabilidad": 60,
-      "estado": "Clave",
-      "rival": "ATH",
-      "local": null,
-      "edad": 24,
-      "lesionado": false
-    },
-    "marc casado": {
-      "slug": "marc-casado",
-      "ffId": "10217",
-      "nombreNorm": "marc casado",
-      "equipo": "deportivo",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "ATH",
-      "local": null,
-      "edad": 23,
-      "lesionado": false
-    },
-    "lorenzo amatucci": {
-      "slug": "lorenzo-amatucci",
-      "ffId": "11198",
-      "nombreNorm": "lorenzo amatucci",
-      "equipo": "deportivo",
-      "probabilidad": 70,
-      "estado": "Clave",
-      "rival": "ATH",
-      "local": null,
-      "edad": 22,
-      "lesionado": false
-    },
-    "david mella": {
-      "slug": "david-mella",
-      "ffId": "13975",
-      "nombreNorm": "david mella",
-      "equipo": "deportivo",
-      "probabilidad": 60,
-      "estado": "Rotación",
-      "rival": "ATH",
-      "local": null,
-      "edad": 21,
-      "lesionado": false
-    },
-    "giacomo quagliata": {
-      "slug": "giacomo-quagliata",
-      "ffId": "10473",
-      "nombreNorm": "giacomo quagliata",
+    "leo roman": {
+      "slug": "leo-roman",
+      "ffId": "9405",
+      "nombreNorm": "leo roman",
       "equipo": "deportivo",
       "probabilidad": 90,
       "estado": "Clave",
       "rival": "ATH",
       "local": null,
       "edad": 26,
-      "lesionado": false
-    },
-    "jose maria gimenez": {
-      "slug": "jose-maria-gimenez",
-      "ffId": "775",
-      "nombreNorm": "jose maria gimenez",
-      "equipo": "deportivo",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "ATH",
-      "local": null,
-      "edad": 31,
-      "lesionado": false
-    },
-    "miguel loureiro": {
-      "slug": "miguel-loureiro",
-      "ffId": "10478",
-      "nombreNorm": "miguel loureiro",
-      "equipo": "deportivo",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "ATH",
-      "local": null,
-      "edad": 30,
       "lesionado": false
     },
     "adria altimira": {
@@ -1960,16 +1852,112 @@
       "edad": 25,
       "lesionado": false
     },
-    "leo roman": {
-      "slug": "leo-roman",
-      "ffId": "9405",
-      "nombreNorm": "leo roman",
+    "miguel loureiro": {
+      "slug": "miguel-loureiro",
+      "ffId": "10478",
+      "nombreNorm": "miguel loureiro",
+      "equipo": "deportivo",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "ATH",
+      "local": null,
+      "edad": 30,
+      "lesionado": false
+    },
+    "jose maria gimenez": {
+      "slug": "jose-maria-gimenez",
+      "ffId": "775",
+      "nombreNorm": "jose maria gimenez",
+      "equipo": "deportivo",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "ATH",
+      "local": null,
+      "edad": 31,
+      "lesionado": false
+    },
+    "giacomo quagliata": {
+      "slug": "giacomo-quagliata",
+      "ffId": "10473",
+      "nombreNorm": "giacomo quagliata",
       "equipo": "deportivo",
       "probabilidad": 90,
       "estado": "Clave",
       "rival": "ATH",
       "local": null,
       "edad": 26,
+      "lesionado": false
+    },
+    "david mella": {
+      "slug": "david-mella",
+      "ffId": "13975",
+      "nombreNorm": "david mella",
+      "equipo": "deportivo",
+      "probabilidad": 60,
+      "estado": "Rotación",
+      "rival": "ATH",
+      "local": null,
+      "edad": 21,
+      "lesionado": false
+    },
+    "lorenzo amatucci": {
+      "slug": "lorenzo-amatucci",
+      "ffId": "11198",
+      "nombreNorm": "lorenzo amatucci",
+      "equipo": "deportivo",
+      "probabilidad": 70,
+      "estado": "Clave",
+      "rival": "ATH",
+      "local": null,
+      "edad": 22,
+      "lesionado": false
+    },
+    "marc casado": {
+      "slug": "marc-casado",
+      "ffId": "10217",
+      "nombreNorm": "marc casado",
+      "equipo": "deportivo",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "ATH",
+      "local": null,
+      "edad": 23,
+      "lesionado": false
+    },
+    "mario soriano": {
+      "slug": "mario-soriano",
+      "ffId": "8712",
+      "nombreNorm": "mario soriano",
+      "equipo": "deportivo",
+      "probabilidad": 60,
+      "estado": "Clave",
+      "rival": "ATH",
+      "local": null,
+      "edad": 24,
+      "lesionado": false
+    },
+    "bil nsongo": {
+      "slug": "bil-nsongo",
+      "ffId": "16863",
+      "nombreNorm": "bil nsongo",
+      "equipo": "deportivo",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "ATH",
+      "local": null,
+      "edad": 22,
+      "lesionado": false
+    },
+    "pierreemerick aubameyang": {
+      "slug": "pierre-emerick-aubameyang",
+      "ffId": "3414",
+      "nombreNorm": "pierreemerick aubameyang",
+      "equipo": "deportivo",
+      "probabilidad": 80,
+      "estado": "Clave",
+      "rival": "ATH",
+      "local": null,
+      "edad": 37,
       "lesionado": false
     },
     "yeremay hernandez": {
@@ -1981,7 +1969,7 @@
       "estado": "Clave",
       "rival": "ATH",
       "local": null,
-      "edad": 23,
+      "edad": 24,
       "lesionado": false
     },
     "diego villares": {
@@ -2176,18 +2164,6 @@
       "edad": 19,
       "lesionado": false
     },
-    "javi morcillo": {
-      "slug": "javi-morcillo",
-      "ffId": "17495",
-      "nombreNorm": "javi morcillo",
-      "equipo": "elche",
-      "probabilidad": 60,
-      "estado": "Importante",
-      "rival": "SEV",
-      "local": null,
-      "edad": 20,
-      "lesionado": false
-    },
     "german valera": {
       "slug": "german-valera",
       "ffId": "7658",
@@ -2205,23 +2181,23 @@
       "ffId": "7081",
       "nombreNorm": "fernando nino",
       "equipo": "elche",
-      "probabilidad": 60,
+      "probabilidad": 70,
       "estado": "Clave",
       "rival": "SEV",
       "local": null,
       "edad": 26,
       "lesionado": false
     },
-    "marc aguado": {
-      "slug": "marc-aguado",
-      "ffId": "10358",
-      "nombreNorm": "marc aguado",
+    "tete morente": {
+      "slug": "tete-morente",
+      "ffId": "6882",
+      "nombreNorm": "tete morente",
       "equipo": "elche",
       "probabilidad": 50,
       "estado": "Rotación",
       "rival": "SEV",
       "local": null,
-      "edad": 26,
+      "edad": 30,
       "lesionado": false
     },
     "gonzalo villar": {
@@ -2229,7 +2205,7 @@
       "ffId": "5227",
       "nombreNorm": "gonzalo villar",
       "equipo": "elche",
-      "probabilidad": 70,
+      "probabilidad": 50,
       "estado": "Clave",
       "rival": "SEV",
       "local": null,
@@ -2284,6 +2260,18 @@
       "edad": 26,
       "lesionado": false
     },
+    "javi morcillo": {
+      "slug": "javi-morcillo",
+      "ffId": "17495",
+      "nombreNorm": "javi morcillo",
+      "equipo": "elche",
+      "probabilidad": 50,
+      "estado": "Importante",
+      "rival": "SEV",
+      "local": null,
+      "edad": 20,
+      "lesionado": false
+    },
     "buba sangare": {
       "slug": "buba-sangare",
       "ffId": "12878",
@@ -2308,16 +2296,16 @@
       "edad": 39,
       "lesionado": false
     },
-    "martim neto": {
-      "slug": "martim-neto",
-      "ffId": "13883",
-      "nombreNorm": "martim neto",
+    "marc aguado": {
+      "slug": "marc-aguado",
+      "ffId": "10358",
+      "nombreNorm": "marc aguado",
       "equipo": "elche",
       "probabilidad": 50,
-      "estado": "Revulsivo",
+      "estado": "Rotación",
       "rival": "SEV",
       "local": null,
-      "edad": 23,
+      "edad": 26,
       "lesionado": false
     },
     "federico redondo": {
@@ -2332,12 +2320,24 @@
       "edad": 23,
       "lesionado": false
     },
+    "martim neto": {
+      "slug": "martim-neto",
+      "ffId": "13883",
+      "nombreNorm": "martim neto",
+      "equipo": "elche",
+      "probabilidad": 40,
+      "estado": "Revulsivo",
+      "rival": "SEV",
+      "local": null,
+      "edad": 23,
+      "lesionado": false
+    },
     "lucas cepeda": {
       "slug": "lucas-cepeda",
       "ffId": "17248",
       "nombreNorm": "lucas cepeda",
       "equipo": "elche",
-      "probabilidad": 50,
+      "probabilidad": 40,
       "estado": "Importante",
       "rival": "SEV",
       "local": null,
@@ -2349,7 +2349,7 @@
       "ffId": "5194",
       "nombreNorm": "grady diangana",
       "equipo": "elche",
-      "probabilidad": 40,
+      "probabilidad": 30,
       "estado": "Reserva",
       "rival": "SEV",
       "local": null,
@@ -2380,16 +2380,16 @@
       "edad": 24,
       "lesionado": false
     },
-    "tete morente": {
-      "slug": "tete-morente",
-      "ffId": "6882",
-      "nombreNorm": "tete morente",
+    "josan ferrandez": {
+      "slug": "josan",
+      "ffId": "1859",
+      "nombreNorm": "josan ferrandez",
       "equipo": "elche",
       "probabilidad": 30,
-      "estado": "Rotación",
+      "estado": "Reserva",
       "rival": "SEV",
       "local": null,
-      "edad": 30,
+      "edad": 37,
       "lesionado": false
     },
     "ali houary": {
@@ -2416,30 +2416,6 @@
       "edad": 29,
       "lesionado": false
     },
-    "josan ferrandez": {
-      "slug": "josan",
-      "ffId": "1859",
-      "nombreNorm": "josan ferrandez",
-      "equipo": "elche",
-      "probabilidad": 10,
-      "estado": "Reserva",
-      "rival": "SEV",
-      "local": null,
-      "edad": 37,
-      "lesionado": false
-    },
-    "ruben sanchez": {
-      "slug": "ruben-sanchez-1",
-      "ffId": "9695",
-      "nombreNorm": "ruben sanchez",
-      "equipo": "elche",
-      "probabilidad": 10,
-      "estado": "Revulsivo",
-      "rival": "SEV",
-      "local": null,
-      "edad": 25,
-      "lesionado": false
-    },
     "matia barzic": {
       "slug": "matia-barzic",
       "ffId": "14115",
@@ -2462,6 +2438,18 @@
       "rival": "SEV",
       "local": null,
       "edad": 23,
+      "lesionado": false
+    },
+    "bambo diaby": {
+      "slug": "bambo-diaby",
+      "ffId": "5022",
+      "nombreNorm": "bambo diaby",
+      "equipo": "elche",
+      "probabilidad": 0,
+      "estado": "Reserva",
+      "rival": "SEV",
+      "local": null,
+      "edad": 28,
       "lesionado": false
     },
     "adam boayar": {
@@ -2488,18 +2476,6 @@
       "edad": 23,
       "lesionado": false
     },
-    "bambo diaby": {
-      "slug": "bambo-diaby",
-      "ffId": "5022",
-      "nombreNorm": "bambo diaby",
-      "equipo": "elche",
-      "probabilidad": 0,
-      "estado": "Reserva",
-      "rival": "SEV",
-      "local": null,
-      "edad": 28,
-      "lesionado": false
-    },
     "facundo buonanotte": {
       "slug": "facundo-buonanotte",
       "ffId": "11214",
@@ -2510,6 +2486,18 @@
       "rival": "SEV",
       "local": null,
       "edad": 21,
+      "lesionado": false
+    },
+    "ruben sanchez": {
+      "slug": "ruben-sanchez-1",
+      "ffId": "9695",
+      "nombreNorm": "ruben sanchez",
+      "equipo": "elche",
+      "probabilidad": 0,
+      "estado": "Revulsivo",
+      "rival": "SEV",
+      "local": null,
+      "edad": 25,
       "lesionado": false
     },
     "roberto fernandez": {
@@ -2824,100 +2812,28 @@
       "edad": 23,
       "lesionado": false
     },
-    "david soria": {
-      "slug": "david-soria",
-      "ffId": "1919",
-      "nombreNorm": "david soria",
+    "andres garcia": {
+      "slug": "andres-garcia",
+      "ffId": "11916",
+      "nombreNorm": "andres garcia",
       "equipo": "getafe",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "RSO",
-      "local": false,
-      "edad": 33,
-      "lesionado": false
-    },
-    "saba sazonov": {
-      "slug": "saba-sazonov",
-      "ffId": "11905",
-      "nombreNorm": "saba sazonov",
-      "equipo": "getafe",
-      "probabilidad": 50,
-      "estado": "Reserva",
-      "rival": "RSO",
-      "local": false,
-      "edad": 24,
-      "lesionado": false
-    },
-    "zaid romero": {
-      "slug": "zaid-romero",
-      "ffId": "14210",
-      "nombreNorm": "zaid romero",
-      "equipo": "getafe",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "RSO",
-      "local": false,
-      "edad": 26,
-      "lesionado": false
-    },
-    "johan mojica": {
-      "slug": "johan-mojica",
-      "ffId": "899",
-      "nombreNorm": "johan mojica",
-      "equipo": "getafe",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "RSO",
-      "local": false,
-      "edad": 34,
-      "lesionado": false
-    },
-    "orel mangala": {
-      "slug": "orel-mangala",
-      "ffId": "10463",
-      "nombreNorm": "orel mangala",
-      "equipo": "getafe",
-      "probabilidad": 90,
+      "probabilidad": 80,
       "estado": "Importante",
       "rival": "RSO",
       "local": false,
-      "edad": 28,
+      "edad": 23,
       "lesionado": false
     },
-    "francho serrano": {
-      "slug": "francho-serrano",
-      "ffId": "7995",
-      "nombreNorm": "francho serrano",
+    "mario martin": {
+      "slug": "mario-martin",
+      "ffId": "11202",
+      "nombreNorm": "mario martin",
       "equipo": "getafe",
       "probabilidad": 70,
-      "estado": "Rotación",
+      "estado": "Importante",
       "rival": "RSO",
       "local": false,
-      "edad": 25,
-      "lesionado": false
-    },
-    "nemanja gudelj": {
-      "slug": "nemanja-gudelj",
-      "ffId": "7028",
-      "nombreNorm": "nemanja gudelj",
-      "equipo": "getafe",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "RSO",
-      "local": false,
-      "edad": 35,
-      "lesionado": false
-    },
-    "enes unal": {
-      "slug": "enes-unal",
-      "ffId": "3751",
-      "nombreNorm": "enes unal",
-      "equipo": "getafe",
-      "probabilidad": 80,
-      "estado": "Clave",
-      "rival": "RSO",
-      "local": false,
-      "edad": 29,
+      "edad": 22,
       "lesionado": false
     },
     "martin satriano": {
@@ -2932,28 +2848,100 @@
       "edad": 25,
       "lesionado": false
     },
-    "mario martin": {
-      "slug": "mario-martin",
-      "ffId": "11202",
-      "nombreNorm": "mario martin",
+    "enes unal": {
+      "slug": "enes-unal",
+      "ffId": "3751",
+      "nombreNorm": "enes unal",
       "equipo": "getafe",
       "probabilidad": 80,
-      "estado": "Importante",
+      "estado": "Clave",
       "rival": "RSO",
       "local": false,
-      "edad": 22,
+      "edad": 29,
       "lesionado": false
     },
-    "andres garcia": {
-      "slug": "andres-garcia",
-      "ffId": "11916",
-      "nombreNorm": "andres garcia",
+    "nemanja gudelj": {
+      "slug": "nemanja-gudelj",
+      "ffId": "7028",
+      "nombreNorm": "nemanja gudelj",
       "equipo": "getafe",
-      "probabilidad": 80,
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "RSO",
+      "local": false,
+      "edad": 35,
+      "lesionado": false
+    },
+    "francho serrano": {
+      "slug": "francho-serrano",
+      "ffId": "7995",
+      "nombreNorm": "francho serrano",
+      "equipo": "getafe",
+      "probabilidad": 70,
+      "estado": "Rotación",
+      "rival": "RSO",
+      "local": false,
+      "edad": 25,
+      "lesionado": false
+    },
+    "orel mangala": {
+      "slug": "orel-mangala",
+      "ffId": "10463",
+      "nombreNorm": "orel mangala",
+      "equipo": "getafe",
+      "probabilidad": 90,
       "estado": "Importante",
       "rival": "RSO",
       "local": false,
-      "edad": 23,
+      "edad": 28,
+      "lesionado": false
+    },
+    "johan mojica": {
+      "slug": "johan-mojica",
+      "ffId": "899",
+      "nombreNorm": "johan mojica",
+      "equipo": "getafe",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "RSO",
+      "local": false,
+      "edad": 34,
+      "lesionado": false
+    },
+    "zaid romero": {
+      "slug": "zaid-romero",
+      "ffId": "14210",
+      "nombreNorm": "zaid romero",
+      "equipo": "getafe",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "RSO",
+      "local": false,
+      "edad": 26,
+      "lesionado": false
+    },
+    "saba sazonov": {
+      "slug": "saba-sazonov",
+      "ffId": "11905",
+      "nombreNorm": "saba sazonov",
+      "equipo": "getafe",
+      "probabilidad": 50,
+      "estado": "Reserva",
+      "rival": "RSO",
+      "local": false,
+      "edad": 24,
+      "lesionado": false
+    },
+    "david soria": {
+      "slug": "david-soria",
+      "ffId": "1919",
+      "nombreNorm": "david soria",
+      "equipo": "getafe",
+      "probabilidad": 95,
+      "estado": "Clave",
+      "rival": "RSO",
+      "local": false,
+      "edad": 33,
       "lesionado": false
     },
     "dakonam djene": {
@@ -2968,6 +2956,18 @@
       "edad": 34,
       "lesionado": false
     },
+    "borja mayoral": {
+      "slug": "borja-mayoral",
+      "ffId": "1989",
+      "nombreNorm": "borja mayoral",
+      "equipo": "getafe",
+      "probabilidad": 40,
+      "estado": "Revulsivo",
+      "rival": "RSO",
+      "local": false,
+      "edad": 29,
+      "lesionado": false
+    },
     "ivan azon": {
       "slug": "ivan-azon",
       "ffId": "8782",
@@ -2980,16 +2980,16 @@
       "edad": 23,
       "lesionado": false
     },
-    "borja mayoral": {
-      "slug": "borja-mayoral",
-      "ffId": "1989",
-      "nombreNorm": "borja mayoral",
+    "jean ives valou": {
+      "slug": "jean-ives-valou",
+      "ffId": "14816",
+      "nombreNorm": "jean ives valou",
       "equipo": "getafe",
       "probabilidad": 30,
-      "estado": "Revulsivo",
+      "estado": "Reserva",
       "rival": "RSO",
       "local": false,
-      "edad": 29,
+      "edad": 20,
       "lesionado": false
     },
     "davinchi": {
@@ -3002,18 +3002,6 @@
       "rival": "RSO",
       "local": false,
       "edad": 19,
-      "lesionado": false
-    },
-    "jean ives valou": {
-      "slug": "jean-ives-valou",
-      "ffId": "14816",
-      "nombreNorm": "jean ives valou",
-      "equipo": "getafe",
-      "probabilidad": 10,
-      "estado": "Reserva",
-      "rival": "RSO",
-      "local": false,
-      "edad": 20,
       "lesionado": false
     },
     "daniel carvajal": {
@@ -3124,66 +3112,6 @@
       "edad": 33,
       "lesionado": false
     },
-    "roger brugue": {
-      "slug": "roger-brugue",
-      "ffId": "9157",
-      "nombreNorm": "roger brugue",
-      "equipo": "levante",
-      "probabilidad": 70,
-      "estado": "Clave",
-      "rival": "ALA",
-      "local": null,
-      "edad": 30,
-      "lesionado": false
-    },
-    "marc santos": {
-      "slug": "marc-santos",
-      "ffId": "18028",
-      "nombreNorm": "marc santos",
-      "equipo": "levante",
-      "probabilidad": 90,
-      "estado": "Reserva",
-      "rival": "ALA",
-      "local": null,
-      "edad": 16,
-      "lesionado": false
-    },
-    "ivan romero": {
-      "slug": "ivan-romero",
-      "ffId": "7629",
-      "nombreNorm": "ivan romero",
-      "equipo": "levante",
-      "probabilidad": 80,
-      "estado": "Clave",
-      "rival": "ALA",
-      "local": null,
-      "edad": 25,
-      "lesionado": false
-    },
-    "nacho perez": {
-      "slug": "nacho-perez-1",
-      "ffId": "16020",
-      "nombreNorm": "nacho perez",
-      "equipo": "levante",
-      "probabilidad": 90,
-      "estado": "Rotación",
-      "rival": "ALA",
-      "local": null,
-      "edad": 18,
-      "lesionado": false
-    },
-    "adrian de la fuente": {
-      "slug": "adrian-de-la-fuente",
-      "ffId": "6346",
-      "nombreNorm": "adrian de la fuente",
-      "equipo": "levante",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "ALA",
-      "local": null,
-      "edad": 27,
-      "lesionado": false
-    },
     "aissa mandi": {
       "slug": "aissa-mandi",
       "ffId": "1566",
@@ -3196,40 +3124,16 @@
       "edad": 35,
       "lesionado": false
     },
-    "jon ander olasagasti": {
-      "slug": "jon-ander-olasagasti",
-      "ffId": "8961",
-      "nombreNorm": "jon ander olasagasti",
+    "dani requena": {
+      "slug": "dani-requena",
+      "ffId": "12598",
+      "nombreNorm": "dani requena",
       "equipo": "levante",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "ALA",
-      "local": null,
-      "edad": 26,
-      "lesionado": false
-    },
-    "thiago fernandez": {
-      "slug": "thiago-fernandez",
-      "ffId": "17116",
-      "nombreNorm": "thiago fernandez",
-      "equipo": "levante",
-      "probabilidad": 70,
+      "probabilidad": 80,
       "estado": "Importante",
       "rival": "ALA",
       "local": null,
       "edad": 22,
-      "lesionado": false
-    },
-    "mathew ryan": {
-      "slug": "mat-ryan",
-      "ffId": "1743",
-      "nombreNorm": "mathew ryan",
-      "equipo": "levante",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "ALA",
-      "local": null,
-      "edad": 34,
       "lesionado": false
     },
     "karl etta eyong": {
@@ -3244,16 +3148,100 @@
       "edad": 23,
       "lesionado": false
     },
-    "dani requena": {
-      "slug": "dani-requena",
-      "ffId": "12598",
-      "nombreNorm": "dani requena",
+    "mathew ryan": {
+      "slug": "mat-ryan",
+      "ffId": "1743",
+      "nombreNorm": "mathew ryan",
       "equipo": "levante",
-      "probabilidad": 80,
+      "probabilidad": 95,
+      "estado": "Clave",
+      "rival": "ALA",
+      "local": null,
+      "edad": 34,
+      "lesionado": false
+    },
+    "thiago fernandez": {
+      "slug": "thiago-fernandez",
+      "ffId": "17116",
+      "nombreNorm": "thiago fernandez",
+      "equipo": "levante",
+      "probabilidad": 70,
       "estado": "Importante",
       "rival": "ALA",
       "local": null,
       "edad": 22,
+      "lesionado": false
+    },
+    "jon ander olasagasti": {
+      "slug": "jon-ander-olasagasti",
+      "ffId": "8961",
+      "nombreNorm": "jon ander olasagasti",
+      "equipo": "levante",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "ALA",
+      "local": null,
+      "edad": 26,
+      "lesionado": false
+    },
+    "roger brugue": {
+      "slug": "roger-brugue",
+      "ffId": "9157",
+      "nombreNorm": "roger brugue",
+      "equipo": "levante",
+      "probabilidad": 80,
+      "estado": "Clave",
+      "rival": "ALA",
+      "local": null,
+      "edad": 30,
+      "lesionado": false
+    },
+    "adrian de la fuente": {
+      "slug": "adrian-de-la-fuente",
+      "ffId": "6346",
+      "nombreNorm": "adrian de la fuente",
+      "equipo": "levante",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "ALA",
+      "local": null,
+      "edad": 27,
+      "lesionado": false
+    },
+    "nacho perez": {
+      "slug": "nacho-perez-1",
+      "ffId": "16020",
+      "nombreNorm": "nacho perez",
+      "equipo": "levante",
+      "probabilidad": 90,
+      "estado": "Rotación",
+      "rival": "ALA",
+      "local": null,
+      "edad": 18,
+      "lesionado": false
+    },
+    "ivan romero": {
+      "slug": "ivan-romero",
+      "ffId": "7629",
+      "nombreNorm": "ivan romero",
+      "equipo": "levante",
+      "probabilidad": 80,
+      "estado": "Clave",
+      "rival": "ALA",
+      "local": null,
+      "edad": 25,
+      "lesionado": false
+    },
+    "marc santos": {
+      "slug": "marc-santos",
+      "ffId": "18028",
+      "nombreNorm": "marc santos",
+      "equipo": "levante",
+      "probabilidad": 70,
+      "estado": "Reserva",
+      "rival": "ALA",
+      "local": null,
+      "edad": 16,
       "lesionado": false
     },
     "victor garcia": {
@@ -3280,6 +3268,18 @@
       "edad": 18,
       "lesionado": false
     },
+    "petar ratkov": {
+      "slug": "petar-ratkov",
+      "ffId": "11998",
+      "nombreNorm": "petar ratkov",
+      "equipo": "levante",
+      "probabilidad": 40,
+      "estado": "Revulsivo",
+      "rival": "ALA",
+      "local": null,
+      "edad": 23,
+      "lesionado": false
+    },
     "enzo bardelli": {
       "slug": "enzo-bardelli",
       "ffId": "18006",
@@ -3290,18 +3290,6 @@
       "rival": "ALA",
       "local": null,
       "edad": 25,
-      "lesionado": false
-    },
-    "petar ratkov": {
-      "slug": "petar-ratkov",
-      "ffId": "11998",
-      "nombreNorm": "petar ratkov",
-      "equipo": "levante",
-      "probabilidad": 30,
-      "estado": "Revulsivo",
-      "rival": "ALA",
-      "local": null,
-      "edad": 23,
       "lesionado": false
     },
     "hugo sotelo": {
@@ -3424,6 +3412,66 @@
       "edad": 26,
       "lesionado": false
     },
+    "david larrubia": {
+      "slug": "david-larrubia",
+      "ffId": "8780",
+      "nombreNorm": "david larrubia",
+      "equipo": "malaga",
+      "probabilidad": 70,
+      "estado": "Clave",
+      "rival": "BAR",
+      "local": null,
+      "edad": 24,
+      "lesionado": false
+    },
+    "diego murillo": {
+      "slug": "diego-murillo",
+      "ffId": "13979",
+      "nombreNorm": "diego murillo",
+      "equipo": "malaga",
+      "probabilidad": 70,
+      "estado": "Reserva",
+      "rival": "BAR",
+      "local": null,
+      "edad": 25,
+      "lesionado": false
+    },
+    "pablo martinez": {
+      "slug": "pablo-martinez",
+      "ffId": "7614",
+      "nombreNorm": "pablo martinez",
+      "equipo": "malaga",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "BAR",
+      "local": null,
+      "edad": 28,
+      "lesionado": false
+    },
+    "jose salinas": {
+      "slug": "jose-salinas",
+      "ffId": "8250",
+      "nombreNorm": "jose salinas",
+      "equipo": "malaga",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "BAR",
+      "local": null,
+      "edad": 26,
+      "lesionado": false
+    },
+    "jens cajuste": {
+      "slug": "jens-cajuste",
+      "ffId": "8536",
+      "nombreNorm": "jens cajuste",
+      "equipo": "malaga",
+      "probabilidad": 70,
+      "estado": "Reserva",
+      "rival": "BAR",
+      "local": null,
+      "edad": 27,
+      "lesionado": false
+    },
     "angel recio": {
       "slug": "angel-recio",
       "ffId": "15417",
@@ -3494,66 +3542,6 @@
       "rival": "BAR",
       "local": null,
       "edad": 20,
-      "lesionado": false
-    },
-    "jens cajuste": {
-      "slug": "jens-cajuste",
-      "ffId": "8536",
-      "nombreNorm": "jens cajuste",
-      "equipo": "malaga",
-      "probabilidad": 70,
-      "estado": "Reserva",
-      "rival": "BAR",
-      "local": null,
-      "edad": 27,
-      "lesionado": false
-    },
-    "jose salinas": {
-      "slug": "jose-salinas",
-      "ffId": "8250",
-      "nombreNorm": "jose salinas",
-      "equipo": "malaga",
-      "probabilidad": 50,
-      "estado": "Rotación",
-      "rival": "BAR",
-      "local": null,
-      "edad": 26,
-      "lesionado": false
-    },
-    "pablo martinez": {
-      "slug": "pablo-martinez",
-      "ffId": "7614",
-      "nombreNorm": "pablo martinez",
-      "equipo": "malaga",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "BAR",
-      "local": null,
-      "edad": 28,
-      "lesionado": false
-    },
-    "diego murillo": {
-      "slug": "diego-murillo",
-      "ffId": "13979",
-      "nombreNorm": "diego murillo",
-      "equipo": "malaga",
-      "probabilidad": 70,
-      "estado": "Reserva",
-      "rival": "BAR",
-      "local": null,
-      "edad": 25,
-      "lesionado": false
-    },
-    "david larrubia": {
-      "slug": "david-larrubia",
-      "ffId": "8780",
-      "nombreNorm": "david larrubia",
-      "equipo": "malaga",
-      "probabilidad": 70,
-      "estado": "Clave",
-      "rival": "BAR",
-      "local": null,
-      "edad": 24,
       "lesionado": false
     },
     "chupete": {
@@ -3760,37 +3748,85 @@
       "edad": 22,
       "lesionado": false
     },
-    "boyomo": {
-      "slug": "boyomo",
-      "ffId": "8695",
-      "nombreNorm": "boyomo",
+    "raul moro": {
+      "slug": "raul-moro",
+      "ffId": "7870",
+      "nombreNorm": "raul moro",
       "equipo": "osasuna",
-      "probabilidad": 80,
+      "probabilidad": 70,
+      "estado": "Rotación",
+      "rival": "RMD",
+      "local": false,
+      "edad": 24,
+      "lesionado": false
+    },
+    "ante budimir": {
+      "slug": "ante-budimir",
+      "ffId": "6635",
+      "nombreNorm": "ante budimir",
+      "equipo": "osasuna",
+      "probabilidad": 95,
+      "estado": "Clave",
+      "rival": "RMD",
+      "local": false,
+      "edad": 35,
+      "lesionado": false
+    },
+    "asier osambela": {
+      "slug": "asier-osambela",
+      "ffId": "12453",
+      "nombreNorm": "asier osambela",
+      "equipo": "osasuna",
+      "probabilidad": 50,
+      "estado": "Revulsivo",
+      "rival": "RMD",
+      "local": false,
+      "edad": 22,
+      "lesionado": false
+    },
+    "lucas torro": {
+      "slug": "lucas-torro",
+      "ffId": "1928",
+      "nombreNorm": "lucas torro",
+      "equipo": "osasuna",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "RMD",
+      "local": false,
+      "edad": 32,
+      "lesionado": false
+    },
+    "jorge herrando": {
+      "slug": "jorge-herrando",
+      "ffId": "7082",
+      "nombreNorm": "jorge herrando",
+      "equipo": "osasuna",
+      "probabilidad": 50,
+      "estado": "Reserva",
+      "rival": "RMD",
+      "local": false,
+      "edad": 25,
+      "lesionado": false
+    },
+    "aimar oroz": {
+      "slug": "aimar-oroz",
+      "ffId": "7203",
+      "nombreNorm": "aimar oroz",
+      "equipo": "osasuna",
+      "probabilidad": 90,
       "estado": "Importante",
       "rival": "RMD",
       "local": false,
       "edad": 25,
       "lesionado": false
     },
-    "valentin rosier": {
-      "slug": "valentin-rosier",
-      "ffId": "9531",
-      "nombreNorm": "valentin rosier",
+    "diego rico": {
+      "slug": "diego-rico",
+      "ffId": "3235",
+      "nombreNorm": "diego rico",
       "equipo": "osasuna",
       "probabilidad": 80,
-      "estado": "Importante",
-      "rival": "RMD",
-      "local": false,
-      "edad": 30,
-      "lesionado": false
-    },
-    "sergio herrera": {
-      "slug": "sergio-herrera",
-      "ffId": "6611",
-      "nombreNorm": "sergio herrera",
-      "equipo": "osasuna",
-      "probabilidad": 95,
-      "estado": "Importante",
+      "estado": "Reserva",
       "rival": "RMD",
       "local": false,
       "edad": 33,
@@ -3808,28 +3844,52 @@
       "edad": 32,
       "lesionado": false
     },
-    "diego rico": {
-      "slug": "diego-rico",
-      "ffId": "3235",
-      "nombreNorm": "diego rico",
+    "sergio herrera": {
+      "slug": "sergio-herrera",
+      "ffId": "6611",
+      "nombreNorm": "sergio herrera",
       "equipo": "osasuna",
-      "probabilidad": 80,
-      "estado": "Reserva",
+      "probabilidad": 95,
+      "estado": "Importante",
       "rival": "RMD",
       "local": false,
       "edad": 33,
       "lesionado": false
     },
-    "aimar oroz": {
-      "slug": "aimar-oroz",
-      "ffId": "7203",
-      "nombreNorm": "aimar oroz",
+    "valentin rosier": {
+      "slug": "valentin-rosier",
+      "ffId": "9531",
+      "nombreNorm": "valentin rosier",
       "equipo": "osasuna",
-      "probabilidad": 90,
+      "probabilidad": 80,
+      "estado": "Importante",
+      "rival": "RMD",
+      "local": false,
+      "edad": 30,
+      "lesionado": false
+    },
+    "boyomo": {
+      "slug": "boyomo",
+      "ffId": "8695",
+      "nombreNorm": "boyomo",
+      "equipo": "osasuna",
+      "probabilidad": 80,
       "estado": "Importante",
       "rival": "RMD",
       "local": false,
       "edad": 25,
+      "lesionado": false
+    },
+    "jon moncayola": {
+      "slug": "jon-moncayola",
+      "ffId": "7204",
+      "nombreNorm": "jon moncayola",
+      "equipo": "osasuna",
+      "probabilidad": 50,
+      "estado": "Clave",
+      "rival": "RMD",
+      "local": false,
+      "edad": 28,
       "lesionado": false
     },
     "moi gomez": {
@@ -3839,78 +3899,6 @@
       "equipo": "osasuna",
       "probabilidad": 50,
       "estado": "Importante",
-      "rival": "RMD",
-      "local": false,
-      "edad": 32,
-      "lesionado": false
-    },
-    "jon moncayola": {
-      "slug": "jon-moncayola",
-      "ffId": "7204",
-      "nombreNorm": "jon moncayola",
-      "equipo": "osasuna",
-      "probabilidad": 80,
-      "estado": "Clave",
-      "rival": "RMD",
-      "local": false,
-      "edad": 28,
-      "lesionado": false
-    },
-    "ruben garcia": {
-      "slug": "ruben-garcia",
-      "ffId": "660",
-      "nombreNorm": "ruben garcia",
-      "equipo": "osasuna",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "RMD",
-      "local": false,
-      "edad": 33,
-      "lesionado": false
-    },
-    "ante budimir": {
-      "slug": "ante-budimir",
-      "ffId": "6635",
-      "nombreNorm": "ante budimir",
-      "equipo": "osasuna",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "RMD",
-      "local": false,
-      "edad": 35,
-      "lesionado": false
-    },
-    "raul moro": {
-      "slug": "raul-moro",
-      "ffId": "7870",
-      "nombreNorm": "raul moro",
-      "equipo": "osasuna",
-      "probabilidad": 70,
-      "estado": "Rotación",
-      "rival": "RMD",
-      "local": false,
-      "edad": 24,
-      "lesionado": false
-    },
-    "jorge herrando": {
-      "slug": "jorge-herrando",
-      "ffId": "7082",
-      "nombreNorm": "jorge herrando",
-      "equipo": "osasuna",
-      "probabilidad": 50,
-      "estado": "Reserva",
-      "rival": "RMD",
-      "local": false,
-      "edad": 25,
-      "lesionado": false
-    },
-    "lucas torro": {
-      "slug": "lucas-torro",
-      "ffId": "1928",
-      "nombreNorm": "lucas torro",
-      "equipo": "osasuna",
-      "probabilidad": 40,
-      "estado": "Rotación",
       "rival": "RMD",
       "local": false,
       "edad": 32,
@@ -3986,18 +3974,6 @@
       "rival": "RMD",
       "local": false,
       "edad": 26,
-      "lesionado": false
-    },
-    "asier osambela": {
-      "slug": "asier-osambela",
-      "ffId": "12453",
-      "nombreNorm": "asier osambela",
-      "equipo": "osasuna",
-      "probabilidad": 10,
-      "estado": "Revulsivo",
-      "rival": "RMD",
-      "local": false,
-      "edad": 22,
       "lesionado": false
     },
     "rafa fernandez": {
@@ -4372,112 +4348,16 @@
       "edad": 23,
       "lesionado": false
     },
-    "emil audero": {
-      "slug": "emil-audero",
-      "ffId": "2413",
-      "nombreNorm": "emil audero",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 95,
-      "estado": "Importante",
-      "rival": "VIL",
-      "local": false,
-      "edad": 29,
-      "lesionado": false
-    },
-    "andrei ratiu": {
-      "slug": "andrei-florin",
-      "ffId": "6560",
-      "nombreNorm": "andrei ratiu",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "VIL",
-      "local": false,
-      "edad": 28,
-      "lesionado": false
-    },
-    "florian lejeune": {
-      "slug": "florian-lejeune",
-      "ffId": "863",
-      "nombreNorm": "florian lejeune",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "VIL",
-      "local": false,
-      "edad": 35,
-      "lesionado": false
-    },
-    "pathe ciss": {
-      "slug": "pathe-ciss",
-      "ffId": "7307",
-      "nombreNorm": "pathe ciss",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 90,
-      "estado": "Clave",
-      "rival": "VIL",
-      "local": false,
-      "edad": 32,
-      "lesionado": false
-    },
-    "adria pedrosa": {
-      "slug": "adria-pedrosa",
-      "ffId": "5587",
-      "nombreNorm": "adria pedrosa",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "VIL",
-      "local": false,
-      "edad": 28,
-      "lesionado": false
-    },
-    "isi palazon": {
-      "slug": "isi-palazon",
-      "ffId": "6957",
-      "nombreNorm": "isi palazon",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 70,
-      "estado": "Rotación",
-      "rival": "VIL",
-      "local": false,
-      "edad": 31,
-      "lesionado": false
-    },
-    "unai lopez": {
-      "slug": "unai-lopez",
-      "ffId": "1881",
-      "nombreNorm": "unai lopez",
+    "alvaro garcia": {
+      "slug": "alvaro-garcia",
+      "ffId": "867",
+      "nombreNorm": "alvaro garcia",
       "equipo": "rayo-vallecano",
       "probabilidad": 80,
       "estado": "Clave",
       "rival": "VIL",
       "local": false,
-      "edad": 31,
-      "lesionado": false
-    },
-    "gnangoro bouare": {
-      "slug": "gnangoro-bouare",
-      "ffId": "18273",
-      "nombreNorm": "gnangoro bouare",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 70,
-      "estado": "Revulsivo",
-      "rival": "VIL",
-      "local": false,
-      "edad": 22,
-      "lesionado": false
-    },
-    "jorge de frutos": {
-      "slug": "jorge-de-frutos",
-      "ffId": "6633",
-      "nombreNorm": "jorge de frutos",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "VIL",
-      "local": false,
-      "edad": 29,
+      "edad": 34,
       "lesionado": false
     },
     "sergio camello": {
@@ -4492,16 +4372,124 @@
       "edad": 25,
       "lesionado": false
     },
-    "alvaro garcia": {
-      "slug": "alvaro-garcia",
-      "ffId": "867",
-      "nombreNorm": "alvaro garcia",
+    "jorge de frutos": {
+      "slug": "jorge-de-frutos",
+      "ffId": "6633",
+      "nombreNorm": "jorge de frutos",
       "equipo": "rayo-vallecano",
-      "probabilidad": 80,
+      "probabilidad": 95,
       "estado": "Clave",
       "rival": "VIL",
       "local": false,
-      "edad": 34,
+      "edad": 29,
+      "lesionado": false
+    },
+    "oscar valentin": {
+      "slug": "scar-valentin",
+      "ffId": "6889",
+      "nombreNorm": "oscar valentin",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "VIL",
+      "local": false,
+      "edad": 32,
+      "lesionado": false
+    },
+    "mujaid sadick": {
+      "slug": "mujaid-sadick",
+      "ffId": "5228",
+      "nombreNorm": "mujaid sadick",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 50,
+      "estado": "Importante",
+      "rival": "VIL",
+      "local": false,
+      "edad": 26,
+      "lesionado": false
+    },
+    "isi palazon": {
+      "slug": "isi-palazon",
+      "ffId": "6957",
+      "nombreNorm": "isi palazon",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 70,
+      "estado": "Rotación",
+      "rival": "VIL",
+      "local": false,
+      "edad": 31,
+      "lesionado": false
+    },
+    "adria pedrosa": {
+      "slug": "adria-pedrosa",
+      "ffId": "5587",
+      "nombreNorm": "adria pedrosa",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "VIL",
+      "local": false,
+      "edad": 28,
+      "lesionado": false
+    },
+    "pathe ciss": {
+      "slug": "pathe-ciss",
+      "ffId": "7307",
+      "nombreNorm": "pathe ciss",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "VIL",
+      "local": false,
+      "edad": 32,
+      "lesionado": false
+    },
+    "florian lejeune": {
+      "slug": "florian-lejeune",
+      "ffId": "863",
+      "nombreNorm": "florian lejeune",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 95,
+      "estado": "Clave",
+      "rival": "VIL",
+      "local": false,
+      "edad": 35,
+      "lesionado": false
+    },
+    "andrei ratiu": {
+      "slug": "andrei-florin",
+      "ffId": "6560",
+      "nombreNorm": "andrei ratiu",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "VIL",
+      "local": false,
+      "edad": 28,
+      "lesionado": false
+    },
+    "emil audero": {
+      "slug": "emil-audero",
+      "ffId": "2413",
+      "nombreNorm": "emil audero",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 95,
+      "estado": "Importante",
+      "rival": "VIL",
+      "local": false,
+      "edad": 29,
+      "lesionado": false
+    },
+    "gnangoro bouare": {
+      "slug": "gnangoro-bouare",
+      "ffId": "18273",
+      "nombreNorm": "gnangoro bouare",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 50,
+      "estado": "Revulsivo",
+      "rival": "VIL",
+      "local": false,
+      "edad": 22,
       "lesionado": false
     },
     "pedro diaz": {
@@ -4514,30 +4502,6 @@
       "rival": "VIL",
       "local": false,
       "edad": 28,
-      "lesionado": false
-    },
-    "mujaid sadick": {
-      "slug": "mujaid-sadick",
-      "ffId": "5228",
-      "nombreNorm": "mujaid sadick",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 30,
-      "estado": "Importante",
-      "rival": "VIL",
-      "local": false,
-      "edad": 26,
-      "lesionado": false
-    },
-    "oscar valentin": {
-      "slug": "scar-valentin",
-      "ffId": "6889",
-      "nombreNorm": "oscar valentin",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 30,
-      "estado": "Rotación",
-      "rival": "VIL",
-      "local": false,
-      "edad": 32,
       "lesionado": false
     },
     "randy nteka": {
@@ -4557,11 +4521,23 @@
       "ffId": "8337",
       "nombreNorm": "georgiy tsitaishvili",
       "equipo": "rayo-vallecano",
-      "probabilidad": 20,
+      "probabilidad": 30,
       "estado": "Revulsivo",
       "rival": "VIL",
       "local": false,
       "edad": 26,
+      "lesionado": false
+    },
+    "alemao": {
+      "slug": "alemo",
+      "ffId": "11758",
+      "nombreNorm": "alemao",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 20,
+      "estado": "Revulsivo",
+      "rival": "VIL",
+      "local": false,
+      "edad": 28,
       "lesionado": false
     },
     "jozhua vertrouwd": {
@@ -4598,18 +4574,6 @@
       "rival": "VIL",
       "local": false,
       "edad": 24,
-      "lesionado": false
-    },
-    "alemao": {
-      "slug": "alemo",
-      "ffId": "11758",
-      "nombreNorm": "alemao",
-      "equipo": "rayo-vallecano",
-      "probabilidad": 10,
-      "estado": "Revulsivo",
-      "rival": "VIL",
-      "local": false,
-      "edad": 28,
       "lesionado": false
     },
     "rayane belaid": {
@@ -4672,6 +4636,18 @@
       "edad": 32,
       "lesionado": false
     },
+    "unai lopez": {
+      "slug": "unai-lopez",
+      "ffId": "1881",
+      "nombreNorm": "unai lopez",
+      "equipo": "rayo-vallecano",
+      "probabilidad": 0,
+      "estado": "Clave",
+      "rival": "VIL",
+      "local": false,
+      "edad": 31,
+      "lesionado": false
+    },
     "luiz felipe": {
       "slug": "luiz-felipe",
       "ffId": "5705",
@@ -4713,7 +4689,7 @@
       "ffId": "3758",
       "nombreNorm": "federico valverde",
       "equipo": "real-madrid",
-      "probabilidad": 80,
+      "probabilidad": 50,
       "estado": "Clave",
       "rival": "OSA",
       "local": null,
@@ -4768,28 +4744,28 @@
       "edad": 24,
       "lesionado": false
     },
+    "bernardo silva": {
+      "slug": "bernardo-silva",
+      "ffId": "3431",
+      "nombreNorm": "bernardo silva",
+      "equipo": "real-madrid",
+      "probabilidad": 99,
+      "estado": "Importante",
+      "rival": "OSA",
+      "local": null,
+      "edad": 32,
+      "lesionado": false
+    },
     "arda guler": {
       "slug": "arda-gler",
       "ffId": "11439",
       "nombreNorm": "arda guler",
       "equipo": "real-madrid",
-      "probabilidad": 80,
+      "probabilidad": 50,
       "estado": "Clave",
       "rival": "OSA",
       "local": null,
       "edad": 21,
-      "lesionado": false
-    },
-    "yan diomande": {
-      "slug": "yan-diomande",
-      "ffId": "15342",
-      "nombreNorm": "yan diomande",
-      "equipo": "real-madrid",
-      "probabilidad": 60,
-      "estado": "Rotación",
-      "rival": "OSA",
-      "local": null,
-      "edad": 20,
       "lesionado": false
     },
     "jude bellingham": {
@@ -4809,7 +4785,7 @@
       "ffId": "5565",
       "nombreNorm": "vinicius junior",
       "equipo": "real-madrid",
-      "probabilidad": 60,
+      "probabilidad": 99,
       "estado": "Importante",
       "rival": "OSA",
       "local": null,
@@ -4821,47 +4797,47 @@
       "ffId": "3429",
       "nombreNorm": "kylian mbappe",
       "equipo": "real-madrid",
-      "probabilidad": 70,
+      "probabilidad": 90,
       "estado": "Dios",
       "rival": "OSA",
       "local": null,
       "edad": 27,
       "lesionado": false
     },
-    "bernardo silva": {
-      "slug": "bernardo-silva",
-      "ffId": "3431",
-      "nombreNorm": "bernardo silva",
+    "yan diomande": {
+      "slug": "yan-diomande",
+      "ffId": "15342",
+      "nombreNorm": "yan diomande",
       "equipo": "real-madrid",
       "probabilidad": 50,
-      "estado": "Importante",
-      "rival": "OSA",
-      "local": null,
-      "edad": 32,
-      "lesionado": false
-    },
-    "antonio rudiger": {
-      "slug": "antonio-rudiger",
-      "ffId": "2536",
-      "nombreNorm": "antonio rudiger",
-      "equipo": "real-madrid",
-      "probabilidad": 40,
       "estado": "Rotación",
       "rival": "OSA",
       "local": null,
-      "edad": 33,
+      "edad": 20,
       "lesionado": false
     },
-    "brahim diaz": {
-      "slug": "brahim-diaz",
-      "ffId": "5035",
-      "nombreNorm": "brahim diaz",
+    "denzel dumfries": {
+      "slug": "denzel-dumfries",
+      "ffId": "6055",
+      "nombreNorm": "denzel dumfries",
       "equipo": "real-madrid",
-      "probabilidad": 30,
-      "estado": "Revulsivo",
+      "probabilidad": 50,
+      "estado": "Rotación",
       "rival": "OSA",
       "local": null,
-      "edad": 27,
+      "edad": 30,
+      "lesionado": false
+    },
+    "trent alexanderarnold": {
+      "slug": "trent-alexander-arnold",
+      "ffId": "4480",
+      "nombreNorm": "trent alexanderarnold",
+      "equipo": "real-madrid",
+      "probabilidad": 30,
+      "estado": "Reserva",
+      "rival": "OSA",
+      "local": null,
+      "edad": 28,
       "lesionado": false
     },
     "alvaro f carreras": {
@@ -4876,28 +4852,16 @@
       "edad": 23,
       "lesionado": false
     },
-    "trent alexanderarnold": {
-      "slug": "trent-alexander-arnold",
-      "ffId": "4480",
-      "nombreNorm": "trent alexanderarnold",
+    "antonio rudiger": {
+      "slug": "antonio-rudiger",
+      "ffId": "2536",
+      "nombreNorm": "antonio rudiger",
       "equipo": "real-madrid",
-      "probabilidad": 20,
-      "estado": "Reserva",
+      "probabilidad": 30,
+      "estado": "Rotación",
       "rival": "OSA",
       "local": null,
-      "edad": 28,
-      "lesionado": false
-    },
-    "carlos espi": {
-      "slug": "carlos-espi",
-      "ffId": "12870",
-      "nombreNorm": "carlos espi",
-      "equipo": "real-madrid",
-      "probabilidad": 20,
-      "estado": "Revulsivo",
-      "rival": "OSA",
-      "local": null,
-      "edad": 21,
+      "edad": 33,
       "lesionado": false
     },
     "eder militao": {
@@ -4912,16 +4876,28 @@
       "edad": 28,
       "lesionado": false
     },
-    "denzel dumfries": {
-      "slug": "denzel-dumfries",
-      "ffId": "6055",
-      "nombreNorm": "denzel dumfries",
+    "brahim diaz": {
+      "slug": "brahim-diaz",
+      "ffId": "5035",
+      "nombreNorm": "brahim diaz",
       "equipo": "real-madrid",
-      "probabilidad": 20,
-      "estado": "Rotación",
+      "probabilidad": 11,
+      "estado": "Revulsivo",
       "rival": "OSA",
       "local": null,
-      "edad": 30,
+      "edad": 27,
+      "lesionado": false
+    },
+    "carlos espi": {
+      "slug": "carlos-espi",
+      "ffId": "12870",
+      "nombreNorm": "carlos espi",
+      "equipo": "real-madrid",
+      "probabilidad": 10,
+      "estado": "Revulsivo",
+      "rival": "OSA",
+      "local": null,
+      "edad": 21,
       "lesionado": false
     },
     "ferland mendy": {
@@ -4936,18 +4912,6 @@
       "edad": 31,
       "lesionado": false
     },
-    "endrick": {
-      "slug": "endrick",
-      "ffId": "13564",
-      "nombreNorm": "endrick",
-      "equipo": "real-madrid",
-      "probabilidad": 10,
-      "estado": "Reserva",
-      "rival": "OSA",
-      "local": null,
-      "edad": 20,
-      "lesionado": false
-    },
     "andriy lunin": {
       "slug": "andriy-lunin",
       "ffId": "5526",
@@ -4958,6 +4922,18 @@
       "rival": "OSA",
       "local": null,
       "edad": 27,
+      "lesionado": false
+    },
+    "endrick": {
+      "slug": "endrick",
+      "ffId": "13564",
+      "nombreNorm": "endrick",
+      "equipo": "real-madrid",
+      "probabilidad": 1,
+      "estado": "Reserva",
+      "rival": "OSA",
+      "local": null,
+      "edad": 20,
       "lesionado": false
     },
     "raul asencio": {
@@ -5296,112 +5272,16 @@
       "edad": 29,
       "lesionado": false
     },
-    "lucas stassin": {
-      "slug": "lucas-stassin",
-      "ffId": "18437",
-      "nombreNorm": "lucas stassin",
-      "equipo": "sevilla",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "ELC",
-      "local": false,
-      "edad": 22,
-      "lesionado": false
-    },
-    "felix correia": {
-      "slug": "felix-correia",
-      "ffId": "8091",
-      "nombreNorm": "felix correia",
-      "equipo": "sevilla",
-      "probabilidad": 90,
-      "estado": "Importante",
-      "rival": "ELC",
-      "local": false,
-      "edad": 25,
-      "lesionado": false
-    },
-    "giorgi kochorashvili": {
-      "slug": "giorgi-kochorashvili-1",
-      "ffId": "7786",
-      "nombreNorm": "giorgi kochorashvili",
-      "equipo": "sevilla",
-      "probabilidad": 50,
-      "estado": "Rotación",
-      "rival": "ELC",
-      "local": false,
-      "edad": 27,
-      "lesionado": false
-    },
-    "ruben vargas": {
-      "slug": "ruben-vargas",
-      "ffId": "9125",
-      "nombreNorm": "ruben vargas",
-      "equipo": "sevilla",
-      "probabilidad": 80,
-      "estado": "Rotación",
-      "rival": "ELC",
-      "local": false,
-      "edad": 28,
-      "lesionado": false
-    },
-    "lucien agoume": {
-      "slug": "lucien-agoume",
-      "ffId": "7249",
-      "nombreNorm": "lucien agoume",
+    "odysseas vlachodimos": {
+      "slug": "odysseas-vlachodimos",
+      "ffId": "6235",
+      "nombreNorm": "odysseas vlachodimos",
       "equipo": "sevilla",
       "probabilidad": 95,
       "estado": "Clave",
       "rival": "ELC",
       "local": false,
-      "edad": 24,
-      "lesionado": false
-    },
-    "youssouf fofana": {
-      "slug": "youssouf-fofana",
-      "ffId": "9670",
-      "nombreNorm": "youssouf fofana",
-      "equipo": "sevilla",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "ELC",
-      "local": false,
-      "edad": 27,
-      "lesionado": false
-    },
-    "gabriel suazo": {
-      "slug": "gabriel-suazo",
-      "ffId": "12358",
-      "nombreNorm": "gabriel suazo",
-      "equipo": "sevilla",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "ELC",
-      "local": false,
-      "edad": 29,
-      "lesionado": false
-    },
-    "kike salas": {
-      "slug": "kike-salas",
-      "ffId": "9931",
-      "nombreNorm": "kike salas",
-      "equipo": "sevilla",
-      "probabilidad": 95,
-      "estado": "Clave",
-      "rival": "ELC",
-      "local": false,
-      "edad": 24,
-      "lesionado": false
-    },
-    "andres castrin": {
-      "slug": "andres-castrin",
-      "ffId": "13888",
-      "nombreNorm": "andres castrin",
-      "equipo": "sevilla",
-      "probabilidad": 80,
-      "estado": "Rotación",
-      "rival": "ELC",
-      "local": false,
-      "edad": 23,
+      "edad": 32,
       "lesionado": false
     },
     "juan iglesias": {
@@ -5416,28 +5296,112 @@
       "edad": 28,
       "lesionado": false
     },
-    "odysseas vlachodimos": {
-      "slug": "odysseas-vlachodimos",
-      "ffId": "6235",
-      "nombreNorm": "odysseas vlachodimos",
+    "andres castrin": {
+      "slug": "andres-castrin",
+      "ffId": "13888",
+      "nombreNorm": "andres castrin",
+      "equipo": "sevilla",
+      "probabilidad": 80,
+      "estado": "Rotación",
+      "rival": "ELC",
+      "local": false,
+      "edad": 23,
+      "lesionado": false
+    },
+    "kike salas": {
+      "slug": "kike-salas",
+      "ffId": "9931",
+      "nombreNorm": "kike salas",
       "equipo": "sevilla",
       "probabilidad": 95,
       "estado": "Clave",
       "rival": "ELC",
       "local": false,
-      "edad": 32,
+      "edad": 24,
       "lesionado": false
     },
-    "jon guridi": {
-      "slug": "jon-guridi",
-      "ffId": "3736",
-      "nombreNorm": "jon guridi",
+    "gabriel suazo": {
+      "slug": "gabriel-suazo",
+      "ffId": "12358",
+      "nombreNorm": "gabriel suazo",
       "equipo": "sevilla",
-      "probabilidad": 40,
+      "probabilidad": 95,
+      "estado": "Clave",
+      "rival": "ELC",
+      "local": false,
+      "edad": 29,
+      "lesionado": false
+    },
+    "youssouf fofana": {
+      "slug": "youssouf-fofana",
+      "ffId": "9670",
+      "nombreNorm": "youssouf fofana",
+      "equipo": "sevilla",
+      "probabilidad": 90,
+      "estado": "Clave",
+      "rival": "ELC",
+      "local": false,
+      "edad": 27,
+      "lesionado": false
+    },
+    "lucien agoume": {
+      "slug": "lucien-agoume",
+      "ffId": "7249",
+      "nombreNorm": "lucien agoume",
+      "equipo": "sevilla",
+      "probabilidad": 80,
+      "estado": "Clave",
+      "rival": "ELC",
+      "local": false,
+      "edad": 24,
+      "lesionado": false
+    },
+    "ruben vargas": {
+      "slug": "ruben-vargas",
+      "ffId": "9125",
+      "nombreNorm": "ruben vargas",
+      "equipo": "sevilla",
+      "probabilidad": 80,
       "estado": "Rotación",
       "rival": "ELC",
       "local": false,
-      "edad": 31,
+      "edad": 28,
+      "lesionado": false
+    },
+    "giorgi kochorashvili": {
+      "slug": "giorgi-kochorashvili-1",
+      "ffId": "7786",
+      "nombreNorm": "giorgi kochorashvili",
+      "equipo": "sevilla",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "ELC",
+      "local": false,
+      "edad": 27,
+      "lesionado": false
+    },
+    "felix correia": {
+      "slug": "felix-correia",
+      "ffId": "8091",
+      "nombreNorm": "felix correia",
+      "equipo": "sevilla",
+      "probabilidad": 90,
+      "estado": "Importante",
+      "rival": "ELC",
+      "local": false,
+      "edad": 25,
+      "lesionado": false
+    },
+    "lucas stassin": {
+      "slug": "lucas-stassin",
+      "ffId": "18437",
+      "nombreNorm": "lucas stassin",
+      "equipo": "sevilla",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "ELC",
+      "local": false,
+      "edad": 22,
       "lesionado": false
     },
     "isaac romero": {
@@ -5445,11 +5409,23 @@
       "ffId": "11680",
       "nombreNorm": "isaac romero",
       "equipo": "sevilla",
-      "probabilidad": 30,
+      "probabilidad": 50,
       "estado": "Rotación",
       "rival": "ELC",
       "local": false,
       "edad": 26,
+      "lesionado": false
+    },
+    "chidera ejuke": {
+      "slug": "chidera-ejuke",
+      "ffId": "12042",
+      "nombreNorm": "chidera ejuke",
+      "equipo": "sevilla",
+      "probabilidad": 30,
+      "estado": "Rotación",
+      "rival": "ELC",
+      "local": false,
+      "edad": 28,
       "lesionado": false
     },
     "arouna sangante": {
@@ -5464,16 +5440,16 @@
       "edad": 24,
       "lesionado": false
     },
-    "chidera ejuke": {
-      "slug": "chidera-ejuke",
-      "ffId": "12042",
-      "nombreNorm": "chidera ejuke",
+    "jon guridi": {
+      "slug": "jon-guridi",
+      "ffId": "3736",
+      "nombreNorm": "jon guridi",
       "equipo": "sevilla",
-      "probabilidad": 20,
+      "probabilidad": 30,
       "estado": "Rotación",
       "rival": "ELC",
       "local": false,
-      "edad": 28,
+      "edad": 31,
       "lesionado": false
     },
     "robbie ure": {
@@ -5956,25 +5932,85 @@
       "edad": 25,
       "lesionado": false
     },
-    "santiago mourino": {
-      "slug": "santiago-mourino",
-      "ffId": "11678",
-      "nombreNorm": "santiago mourino",
+    "carlos macia": {
+      "slug": "carlos-macia",
+      "ffId": "16938",
+      "nombreNorm": "carlos macia",
       "equipo": "villarreal",
       "probabilidad": 70,
       "estado": "Rotación",
       "rival": "RAY",
       "local": null,
-      "edad": 24,
+      "edad": 18,
       "lesionado": false
     },
-    "georges mikautadze": {
-      "slug": "georges-mikautadze",
-      "ffId": "12139",
-      "nombreNorm": "georges mikautadze",
+    "peter gulacsi": {
+      "slug": "peter-gulacsi",
+      "ffId": "3106",
+      "nombreNorm": "peter gulacsi",
       "equipo": "villarreal",
       "probabilidad": 90,
+      "estado": "Importante",
+      "rival": "RAY",
+      "local": null,
+      "edad": 36,
+      "lesionado": false
+    },
+    "carlos romero": {
+      "slug": "carlos-romero",
+      "ffId": "11172",
+      "nombreNorm": "carlos romero",
+      "equipo": "villarreal",
+      "probabilidad": 70,
       "estado": "Rotación",
+      "rival": "RAY",
+      "local": null,
+      "edad": 25,
+      "lesionado": false
+    },
+    "nicolas pepe": {
+      "slug": "nicolas-pepe",
+      "ffId": "7209",
+      "nombreNorm": "nicolas pepe",
+      "equipo": "villarreal",
+      "probabilidad": 50,
+      "estado": "Rotación",
+      "rival": "RAY",
+      "local": null,
+      "edad": 31,
+      "lesionado": false
+    },
+    "alberto moleiro": {
+      "slug": "alberto-moleiro",
+      "ffId": "9990",
+      "nombreNorm": "alberto moleiro",
+      "equipo": "villarreal",
+      "probabilidad": 70,
+      "estado": "Importante",
+      "rival": "RAY",
+      "local": null,
+      "edad": 23,
+      "lesionado": false
+    },
+    "alex freeman": {
+      "slug": "alex-freeman",
+      "ffId": "17275",
+      "nombreNorm": "alex freeman",
+      "equipo": "villarreal",
+      "probabilidad": 60,
+      "estado": "Rotación",
+      "rival": "RAY",
+      "local": null,
+      "edad": 22,
+      "lesionado": false
+    },
+    "tani oluwaseyi": {
+      "slug": "tani-oluwaseyi",
+      "ffId": "13440",
+      "nombreNorm": "tani oluwaseyi",
+      "equipo": "villarreal",
+      "probabilidad": 80,
+      "estado": "Revulsivo",
       "rival": "RAY",
       "local": null,
       "edad": 26,
@@ -5992,100 +6028,28 @@
       "edad": 30,
       "lesionado": false
     },
-    "tani oluwaseyi": {
-      "slug": "tani-oluwaseyi",
-      "ffId": "13440",
-      "nombreNorm": "tani oluwaseyi",
+    "georges mikautadze": {
+      "slug": "georges-mikautadze",
+      "ffId": "12139",
+      "nombreNorm": "georges mikautadze",
       "equipo": "villarreal",
-      "probabilidad": 80,
-      "estado": "Revulsivo",
+      "probabilidad": 90,
+      "estado": "Rotación",
       "rival": "RAY",
       "local": null,
       "edad": 26,
       "lesionado": false
     },
-    "alex freeman": {
-      "slug": "alex-freeman",
-      "ffId": "17275",
-      "nombreNorm": "alex freeman",
-      "equipo": "villarreal",
-      "probabilidad": 60,
-      "estado": "Rotación",
-      "rival": "RAY",
-      "local": null,
-      "edad": 22,
-      "lesionado": false
-    },
-    "alberto moleiro": {
-      "slug": "alberto-moleiro",
-      "ffId": "9990",
-      "nombreNorm": "alberto moleiro",
-      "equipo": "villarreal",
-      "probabilidad": 70,
-      "estado": "Importante",
-      "rival": "RAY",
-      "local": null,
-      "edad": 23,
-      "lesionado": false
-    },
-    "nicolas pepe": {
-      "slug": "nicolas-pepe",
-      "ffId": "7209",
-      "nombreNorm": "nicolas pepe",
-      "equipo": "villarreal",
-      "probabilidad": 50,
-      "estado": "Rotación",
-      "rival": "RAY",
-      "local": null,
-      "edad": 31,
-      "lesionado": false
-    },
-    "carlos romero": {
-      "slug": "carlos-romero",
-      "ffId": "11172",
-      "nombreNorm": "carlos romero",
+    "santiago mourino": {
+      "slug": "santiago-mourino",
+      "ffId": "11678",
+      "nombreNorm": "santiago mourino",
       "equipo": "villarreal",
       "probabilidad": 70,
       "estado": "Rotación",
       "rival": "RAY",
       "local": null,
-      "edad": 25,
-      "lesionado": false
-    },
-    "peter gulacsi": {
-      "slug": "peter-gulacsi",
-      "ffId": "3106",
-      "nombreNorm": "peter gulacsi",
-      "equipo": "villarreal",
-      "probabilidad": 90,
-      "estado": "Importante",
-      "rival": "RAY",
-      "local": null,
-      "edad": 36,
-      "lesionado": false
-    },
-    "carlos macia": {
-      "slug": "carlos-macia",
-      "ffId": "16938",
-      "nombreNorm": "carlos macia",
-      "equipo": "villarreal",
-      "probabilidad": 70,
-      "estado": "Rotación",
-      "rival": "RAY",
-      "local": null,
-      "edad": 18,
-      "lesionado": false
-    },
-    "tajon buchanan": {
-      "slug": "tajon-buchanan",
-      "ffId": "10638",
-      "nombreNorm": "tajon buchanan",
-      "equipo": "villarreal",
-      "probabilidad": 50,
-      "estado": "Importante",
-      "rival": "RAY",
-      "local": null,
-      "edad": 27,
+      "edad": 24,
       "lesionado": false
     },
     "pape gueye": {
@@ -6230,6 +6194,18 @@
       "rival": "RAY",
       "local": null,
       "edad": 21,
+      "lesionado": false
+    },
+    "tajon buchanan": {
+      "slug": "tajon-buchanan",
+      "ffId": "10638",
+      "nombreNorm": "tajon buchanan",
+      "equipo": "villarreal",
+      "probabilidad": 0,
+      "estado": "Importante",
+      "rival": "RAY",
+      "local": null,
+      "edad": 27,
       "lesionado": false
     },
     "nathandylan saliba": {
