@@ -1,7 +1,7 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-10T21:59:30.438Z",
+  "generatedAt": "2026-12-11T22:55:34.600Z",
   "total": 22,
   "porEquipo": {
     "15": {
@@ -34,7 +34,7 @@
       "jugados": 4,
       "puntos": 4
     },
-    "sevilla j15 j14 j13 j12 j11": {
+    "sevilla j16 j15 j14 j13 j12": {
       "pos": 5,
       "jugados": 5,
       "puntos": 5
@@ -104,7 +104,7 @@
       "jugados": 18,
       "puntos": 18
     },
-    "elche j15 j14 j13 j12 j11": {
+    "elche j16 j15 j14 j13 j12": {
       "pos": 19,
       "jugados": 19,
       "puntos": 19
