@@ -1,18 +1,13 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-13T20:57:28.117Z",
-  "total": 23,
+  "generatedAt": "2026-12-15T00:38:59.125Z",
+  "total": 22,
   "porEquipo": {
-    "15": {
-      "pos": 32,
-      "jugados": 19,
-      "puntos": -8
-    },
     "16": {
-      "pos": 22,
-      "jugados": 37,
-      "puntos": 25
+      "pos": 24,
+      "jugados": 31,
+      "puntos": 5
     },
     "17": {
       "pos": 21,
@@ -84,7 +79,7 @@
       "jugados": 13,
       "puntos": 13
     },
-    "espanyol j15 j14 j13 j12 j11": {
+    "espanyol j16 j15 j14 j13 j12": {
       "pos": 14,
       "jugados": 14,
       "puntos": 14
@@ -94,7 +89,7 @@
       "jugados": 15,
       "puntos": 15
     },
-    "celta j15 j14 j13 j12 j11": {
+    "celta j16 j15 j14 j13 j12": {
       "pos": 16,
       "jugados": 16,
       "puntos": 16
