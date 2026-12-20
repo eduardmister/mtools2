@@ -1,20 +1,30 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-19T11:32:06.600Z",
-  "total": 22,
+  "generatedAt": "2026-12-20T11:41:31.503Z",
+  "total": 24,
   "porEquipo": {
+    "10": {
+      "pos": 41,
+      "jugados": 27,
+      "puntos": 25
+    },
     "16": {
       "pos": 24,
       "jugados": 31,
       "puntos": 5
     },
     "17": {
-      "pos": 21,
-      "jugados": 48,
-      "puntos": 50
+      "pos": 22,
+      "jugados": 40,
+      "puntos": 30
     },
-    "barcelona j16 j15 j23 j14 j13": {
+    "18": {
+      "pos": 21,
+      "jugados": 51,
+      "puntos": 53
+    },
+    "barcelona j17 j16 j15 j23 j14": {
       "pos": 1,
       "jugados": 1,
       "puntos": 1
@@ -34,27 +44,27 @@
       "jugados": 4,
       "puntos": 4
     },
-    "sevilla j16 j15 j14 j13 j12": {
+    "sevilla j17 j16 j15 j14 j13": {
       "pos": 5,
       "jugados": 5,
       "puntos": 5
     },
-    "real sociedad j16 j15 j23 j14 j13": {
+    "villarreal j17 j16 j15 j14 j13": {
       "pos": 6,
       "jugados": 6,
       "puntos": 6
     },
-    "athletic j16 j8 j15 j14 j13": {
+    "real sociedad j17 j16 j15 j23 j14": {
       "pos": 7,
       "jugados": 7,
       "puntos": 7
     },
-    "villarreal j16 j15 j14 j13 j12": {
+    "athletic j16 j8 j15 j14 j13": {
       "pos": 8,
       "jugados": 8,
       "puntos": 8
     },
-    "racing j16 j15 j14 j13 j12": {
+    "espanyol j17 j16 j15 j14 j13": {
       "pos": 9,
       "jugados": 9,
       "puntos": 9
@@ -64,27 +74,27 @@
       "jugados": 10,
       "puntos": 10
     },
-    "deportivo j16 j15 j14 j13 j12": {
+    "racing j17 j16 j15 j14 j13": {
       "pos": 11,
       "jugados": 11,
       "puntos": 11
     },
-    "osasuna j16 j15 j14 j13 j12": {
+    "deportivo j16 j15 j14 j13 j12": {
       "pos": 12,
       "jugados": 12,
       "puntos": 12
     },
-    "rayo j16 j8 j15 j14 j13": {
+    "osasuna j17 j16 j15 j14 j13": {
       "pos": 13,
       "jugados": 13,
       "puntos": 13
     },
-    "espanyol j16 j15 j14 j13 j12": {
+    "rayo j16 j8 j15 j14 j13": {
       "pos": 14,
       "jugados": 14,
       "puntos": 14
     },
-    "valencia j16 j15 j14 j13 j12": {
+    "valencia j17 j16 j15 j14 j13": {
       "pos": 15,
       "jugados": 15,
       "puntos": 15
