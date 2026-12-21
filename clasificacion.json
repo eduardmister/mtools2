@@ -1,7 +1,7 @@
 {
   "format": 1,
   "fuente": "futbolfantasy",
-  "generatedAt": "2026-12-20T11:41:31.503Z",
+  "generatedAt": "2026-12-21T14:20:28.834Z",
   "total": 24,
   "porEquipo": {
     "10": {
@@ -15,9 +15,9 @@
       "puntos": 5
     },
     "17": {
-      "pos": 22,
-      "jugados": 40,
-      "puntos": 30
+      "pos": 25,
+      "jugados": 29,
+      "puntos": 9
     },
     "18": {
       "pos": 21,
@@ -29,12 +29,12 @@
       "jugados": 1,
       "puntos": 1
     },
-    "real madrid j16 j15 j23 j14 j13": {
+    "real madrid j17 j16 j15 j23 j14": {
       "pos": 2,
       "jugados": 2,
       "puntos": 2
     },
-    "atletico j16 j15 j23 j14 j13": {
+    "atletico j17 j16 j15 j23 j14": {
       "pos": 3,
       "jugados": 3,
       "puntos": 3
@@ -64,32 +64,32 @@
       "jugados": 8,
       "puntos": 8
     },
-    "espanyol j17 j16 j15 j14 j13": {
+    "alaves j17 j16 j15 j14 j13": {
       "pos": 9,
       "jugados": 9,
       "puntos": 9
     },
-    "alaves j16 j15 j14 j13 j12": {
+    "espanyol j17 j16 j15 j14 j13": {
       "pos": 10,
       "jugados": 10,
       "puntos": 10
     },
-    "racing j17 j16 j15 j14 j13": {
+    "rayo j17 j16 j8 j15 j14": {
       "pos": 11,
       "jugados": 11,
       "puntos": 11
     },
-    "deportivo j16 j15 j14 j13 j12": {
+    "racing j17 j16 j15 j14 j13": {
       "pos": 12,
       "jugados": 12,
       "puntos": 12
     },
-    "osasuna j17 j16 j15 j14 j13": {
+    "deportivo j17 j16 j15 j14 j13": {
       "pos": 13,
       "jugados": 13,
       "puntos": 13
     },
-    "rayo j16 j8 j15 j14 j13": {
+    "osasuna j17 j16 j15 j14 j13": {
       "pos": 14,
       "jugados": 14,
       "puntos": 14
@@ -99,27 +99,27 @@
       "jugados": 15,
       "puntos": 15
     },
-    "celta j16 j15 j14 j13 j12": {
+    "getafe j17 j16 j15 j14 j13": {
       "pos": 16,
       "jugados": 16,
       "puntos": 16
     },
-    "levante j16 j15 j14 j13 j12": {
+    "celta j17 j16 j15 j14 j13": {
       "pos": 17,
       "jugados": 17,
       "puntos": 17
     },
-    "getafe j16 j15 j14 j13 j12": {
+    "levante j17 j16 j15 j14 j13": {
       "pos": 18,
       "jugados": 18,
       "puntos": 18
     },
-    "elche j16 j15 j14 j13 j12": {
+    "elche j17 j16 j15 j14 j13": {
       "pos": 19,
       "jugados": 19,
       "puntos": 19
     },
-    "malaga j16 j15 j14 j13 j12": {
+    "malaga j17 j16 j15 j14 j13": {
       "pos": 20,
       "jugados": 20,
       "puntos": 20
