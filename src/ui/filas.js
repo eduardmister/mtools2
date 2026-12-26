@@ -4,14 +4,14 @@ import { idDeEscudo } from '../dominio/equipos.js';
 import { estaBlindado, valorClausula } from '../dominio/clausulas.js';
 import { conSigno, corto, decimal, duracion, euros, fechaHora, fechaLocal, haceCuanto, leerEuros, plural, porcentaje } from '../dominio/texto.js';
 import { alDia, amortizacion, cambioEn, racha, rango, ritmo } from '../dominio/valores.js';
-import { bajaDe, fichaExterna, reciente, rivalDe, serieDe, variacionHoy } from '../nucleo/consultas.js';
+import { bajaDe, fichaExterna, preverValor, reciente, rivalDe, serieDe, sumaDe, variacionHoy } from '../nucleo/consultas.js';
 import { ajustes, estado, margen, miPuja } from '../nucleo/estado.js';
 import { apuntarValores } from '../nucleo/ingesta.js';
+import { FILA } from '../nucleo/mercado.js';
 import { flecha, h, icono, nuestro, sinPropagar } from './dom.js';
 import { abrirFicha } from './ficha.js';
 
 export const SEL = {
-  mercado: 'li[data-price]',
   fila: '.player-row',
   foto: '.player-avatar[data-id_player]',
   nombre: '.info .name',
@@ -65,9 +65,12 @@ export function indicadores({ id, j, valor }, mercado, conDueno) {
   const baja = bajaDe(j, ext);
   if (baja) c.push(chip(baja.texto, null, baja.detalle, { clase: baja.suave || baja.tipo === 'duda' ? 'aviso' : 'mal', icono: baja.tipo === 'sancion' ? null : 'cruz' }));
 
+  const suma = sumaDe(id);
+  if (suma) c.push(chip('Tu once', '+' + decimal(suma), `Con él, tu mejor once sumaría ${decimal(suma)} puntos más en una jornada normal`, { clase: 'bien' }));
   if (mercado?.precio && !mercado.dueno) {
     const puja = miPuja();
-    if (!puja.estimada && puja.valor != null && mercado.precio > puja.valor) {
+    // Lo que ya has pujado por él está descontado de tu puja máxima.
+    if (!puja.estimada && puja.valor != null && mercado.precio > puja.valor + (mercado.puja || 0)) {
       c.push(chip('No te alcanza', null, `Piden ${euros(mercado.precio)} y tu puja máxima es ${euros(puja.valor)}`, { clase: 'mal' }));
     }
   }
@@ -96,7 +99,7 @@ export function indicadores({ id, j, valor }, mercado, conDueno) {
       { punto: rival.tono }));
   }
 
-  const precio = mercado?.precio && !mercado.dueno ? mercado.oferta || mercado.precio : conDueno && reciente(j, 24 * 7) ? clausula : null;
+  const precio = mercado?.precio && !mercado.dueno ? mercado.puja || mercado.precio : conDueno && reciente(j, 24 * 7) ? clausula : null;
   const am = vivos ? amortizacion(precio, valor, serie) : null;
   if (am && (am.dias > 0 ? am.dias <= 365 : !mercado)) {
     c.push(am.dias === 0
@@ -108,6 +111,8 @@ export function indicadores({ id, j, valor }, mercado, conDueno) {
     if (Math.abs(dif) >= 0.5) extra.push(chip('Precio', porcentaje(dif), `Piden ${euros(mercado.precio)} y vale ${euros(valor)}`, { clase: dif < 0 ? 'bien' : '' }));
   }
 
+  const previsto = preverValor(j);
+  if (previsto) extra.push(chip('En 7 d', porcentaje(previsto.pct, 0), `Se espera que en 7 días valga ${euros(previsto.valor * (1 + previsto.pct / 100))}: lo normal es entre ${corto(previsto.valor * (1 + previsto.bajo / 100))} y ${corto(previsto.valor * (1 + previsto.alto / 100))}`, { cambio: previsto.pct }));
   if (j.clausesRanking != null) extra.push(chip('Robos', 'n.º ' + j.clausesRanking, 'Puesto entre los jugadores más robados por cláusula'));
   if (ext?.apercibido) extra.push(chip('Apercibido', null, 'Una amarilla más y se pierde un partido', { clase: 'aviso' }));
   if (vivos) {
@@ -117,7 +122,7 @@ export function indicadores({ id, j, valor }, mercado, conDueno) {
     if (m) extra.push(chip(m === 'acelera' ? 'Acelera' : 'Se frena', null, `La subida de hoy es ${m === 'acelera' ? 'bastante mayor' : 'menos de la mitad'} que la media de los tres días anteriores`));
     for (const d of [7, 30]) {
       const x = cambioEn(serie, d);
-      if (x) extra.push(chip(d + ' d', porcentaje(x.pct), `Cambio en ${d} días: ${conSigno(x.cambio)}`, { cambio: x.cambio }));
+      if (x) extra.push(chip(`Últimos ${d} d`, porcentaje(x.pct), `Cambio en ${d} días: ${conSigno(x.cambio)}`, { cambio: x.cambio }));
     }
     const ra = rango(serie, valor, j.rango);
     if (ra?.desdeMax <= -20) extra.push(chip('Desde su máximo', porcentaje(ra.desdeMax, 0), 'Máximo: ' + euros(ra.max)));
@@ -203,7 +208,7 @@ export function pintarJugador(fila, mercado, planificar) {
 function enVentaDe(id) {
   let n = 0;
   let valor = 0;
-  document.querySelectorAll(SEL.mercado).forEach((li) => {
+  document.querySelectorAll(FILA).forEach((li) => {
     if (li.getAttribute('data-owner') !== id) return;
     n++;
     valor += estado.jugadores.get(li.querySelector(SEL.foto)?.getAttribute('data-id_player'))?.value || 0;

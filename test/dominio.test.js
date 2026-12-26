@@ -3,10 +3,16 @@ import { test } from 'node:test';
 import { margenDeDeuda } from '../src/config.js';
 import { infoClausula, subirPorEncimaDe, finBlindaje } from '../src/dominio/clausulas.js';
 import { crearIndice, emparejar, proximoRival } from '../src/dominio/externo.js';
+import { compensa, paraElOnce, paraGanar, ventasParaReunir } from '../src/dominio/fichajes.js';
+import { factorRival, mediaEsperada, mejorOnce, puntosEsperados, puntosQueAporta } from '../src/dominio/once.js';
+import { exposicion, modeloDeRiesgo, nivelDeRiesgo, seleccionInicial, subidas } from '../src/dominio/proteccion.js';
+import { primas, primasPorManager, recomendarPuja } from '../src/dominio/pujas.js';
+import { cambioDeValor, comparar } from '../src/dominio/novedades.js';
 import { alAlcance, hayOnce, planificar, pujaTrasCobrar } from '../src/dominio/planificador.js';
-import { corto, euros, fechaDeTexto, instanteDelFeed, leerEuros, normalizar } from '../src/dominio/texto.js';
-import { anotar, beneficio, depurar, ventasPorManager } from '../src/dominio/transacciones.js';
-import { alDia, amortizacion, cambioEn, racha, unirSeries } from '../src/dominio/valores.js';
+import { prever, tendencia } from '../src/dominio/prevision.js';
+import { corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, normalizar } from '../src/dominio/texto.js';
+import { anotar, anotarTraspasos, beneficio, darPorMirado, depurar, ponerValores, sinValorar, ventasPorManager } from '../src/dominio/transacciones.js';
+import { alDia, amortizacion, cambioEn, comprimir, descomprimir, impulso, racha, unirSeries } from '../src/dominio/valores.js';
 
 /* Plantilla real del 19/12/2026 (mister-planificador-fichajes.md, apartado 4). */
 const fila = ([nombre, position, value, clausula, compra, avg, enVenta]) => ({
@@ -213,4 +219,403 @@ test('a un jugador blindado no se lo pueden llevar', () => {
   assert.equal(alAlcance([j], 5e6).length, 1);
   assert.equal(alAlcance([{ ...j, blindaje: ahora + 1000e3 }], 5e6).length, 0);
   assert.equal(alAlcance([{ ...j, blindaje: ahora - 1000 }], 5e6).length, 1);
+});
+
+/* ---- Cuánto pujar ---- */
+const enero = (d) => `2026-01-${String(d).padStart(2, '0')}`;
+const el = (d) => Date.parse(enero(d) + 'T12:00:00');
+
+test('un mismo id en los dos lados no es de fiar', () => {
+  const m = {};
+  anotar(m, tx({ fromId: '9', fromName: 'Ana', toId: '9', toName: 'Leo', ts: 1, price: 5 }));
+  anotar(m, tx({ fromId: '3', fromName: 'Ana', toId: '9', toName: 'Leo', ts: 1, price: 5 }));
+  assert.deepEqual(Object.values(m).map((t) => [t.fromId, t.toId]), [['3', '9']]);
+});
+
+test('una puja se compara con el precio de salida; lo demás, con el valor del día', () => {
+  const serie = [[enero(5), 4e6], [enero(7), 4.8e6], [enero(8), 5e6], [enero(9), 5.5e6], [enero(10), 6e6]];
+  const valorado = (o, s = serie) => {
+    const m = depurar({ a: tx({ ts: el(10), price: 9e6, ...o }) });
+    ponerValores(m, () => s);
+    const [t] = Object.values(m);
+    return [t.valor, t.impulso];
+  };
+  const libre = { fromName: 'Mister', toName: 'Marta' };
+  assert.deepEqual(valorado(libre), [5e6, 0.25]);
+  assert.deepEqual(valorado({ fromName: 'Marta', toName: 'Mister' }), [6e6, 0.25]);
+  assert.deepEqual(valorado({ fromName: 'Marta', toName: 'Ana', esClausula: true }), [6e6, 0.25]);
+  // La fecha del feed baila un día: si paga justo la salida, se sabe cuál era.
+  assert.equal(valorado({ ...libre, price: 5.5e6 })[0], 5.5e6);
+  // Y nadie puede ofrecer menos.
+  assert.equal(valorado({ ...libre, price: 4.2e6 }, [[enero(8), 5e6], [enero(9), 4e6]])[0], 4e6);
+
+  // Releer el movimiento no pierde el valor, ni lo da por nuevo.
+  const m = depurar({ a: tx({ ts: el(10), price: 9e6, ...libre }) });
+  ponerValores(m, () => serie);
+  assert.equal(anotar(m, tx({ ts: el(11), price: 9e6, ...libre })), false);
+  assert.equal(Object.values(m)[0].valor, 5e6);
+});
+
+test('la ficha de un jugador corrige las fechas del feed y añade lo que faltaba', () => {
+  const m = depurar({
+    feed: tx({ playerId: '7', playerName: 'X', ts: el(11), price: 4e6, fromId: '1', fromName: 'Nombre viejo', toId: '2', toName: 'Ana', esClausula: true }),
+    otro: tx({ playerId: '8', ts: el(11), price: 4e6, fromName: 'Mister', toName: 'Ana' }),
+  });
+  const ficha = [
+    { date: '10 ene 2026', from: 'Nombre nuevo', to: 'Ana', id_uc_from: 1, id_uc_to: 2, price: 4e6, type: 'clause' },
+    { date: '5 ene 2026', from: 'Mister', to: 'Nombre nuevo', id_uc_from: 0, id_uc_to: 1, price: 2.2e6, type: 'normal' },
+    { date: 'ayer', from: 'Mister', to: 'Leo', price: 1 },
+  ];
+  const serie = [['2025-12-31', 1.6e6], [enero(3), 2e6], [enero(4), 2.05e6], [enero(7), 2.1e6], [enero(10), 2.6e6]];
+  assert.equal(anotarTraspasos(m, { id: 7, nombre: 'X' }, ficha, serie), 1);
+  const suyos = Object.values(m).filter((t) => t.playerId === '7').sort((a, b) => a.ts - b.ts);
+  assert.deepEqual(suyos.map((t) => [t.ts, t.valor, t.impulso]), [[el(5), 2e6, 0.25], [el(10), 2.6e6, 0.238]]);
+  // Leerla otra vez no repite nada, y el feed ya no puede estropear la fecha.
+  assert.equal(anotarTraspasos(m, { id: 7, nombre: 'X' }, ficha, serie), 0);
+  anotar(m, tx({ playerId: '7', ts: el(2), price: 2.2e6, fromName: 'Mister', toName: 'Nombre nuevo' }));
+  assert.equal(Object.keys(m).length, 3);
+  assert.equal(Object.values(m).find((t) => t.price === 2.2e6).ts, el(5));
+  assert.deepEqual(sinValorar(m), { clausulazos: [], fichajes: ['8'] });
+  darPorMirado(m, '8');
+  assert.deepEqual(sinValorar(m), { clausulazos: [], fichajes: [] });
+});
+
+test('sin valorar: clausulazos y pujas; las ventas no hacen falta', () => {
+  assert.deepEqual(sinValorar(depurar({
+    a: tx({ playerId: '1', ts: el(9), price: 1, fromName: 'Mister', toName: 'Ana' }),
+    b: tx({ playerId: '2', ts: el(8), price: 1, fromName: 'Leo', toName: 'Ana', esClausula: true }),
+    c: tx({ playerId: '3', ts: el(9), price: 1, fromName: 'Ana', toName: 'Mister' }),
+    d: tx({ playerId: '4', ts: el(9), price: 1, fromName: 'Mister', toName: 'Ana', valor: 1, impulso: 0 }),
+    e: tx({ playerId: '5', ts: el(10), price: 1, fromName: 'Mister', toName: 'Ana' }),
+  })), { clausulazos: ['2'], fichajes: ['5', '1'] });
+});
+
+const FICHAJES = Object.fromEntries(Array.from({ length: 80 }, (_, i) => {
+  const vuela = i >= 40;
+  return [i, {
+    playerId: String(i), price: Math.round(10e6 * (vuela ? 1.2 : 1) * (1 + (i % 40) / 400)), valor: 10e6, impulso: vuela ? 0.15 : 0,
+    fromName: 'Mister', toName: i % 2 ? 'Ana' : 'Leo', esClausula: false,
+  }];
+}));
+
+test('la muestra de pujas solo tiene fichajes a Mister', () => {
+  assert.equal(primas(FICHAJES).length, 80);
+  const otros = {
+    venta: { price: 5e6, valor: 5e6, fromName: 'Ana', toName: 'Mister' },
+    entreManagers: { price: 5e6, valor: 5e6, fromName: 'Ana', toName: 'Leo' },
+    clausulazo: { price: 9e6, valor: 5e6, fromName: 'Mister', toName: 'Leo', esClausula: true },
+    sinValor: { price: 5e6, fromName: 'Mister', toName: 'Leo' },
+    malFechado: { price: 5e6, valor: 5.5e6, fromName: 'Mister', toName: 'Leo' },
+  };
+  assert.equal(primas(otros).length, 0);
+  assert.equal(primasPorManager(FICHAJES).get('ana').n, 40);
+});
+
+test('puja recomendada: sube con el nivel, con el impulso, y nunca baja del valor', () => {
+  const muestra = primas(FICHAJES);
+  const quieto = recomendarPuja({ valor: 10e6, impulso: 0, muestra, rivales: [50e6, 10.2e6] });
+  const vuela = recomendarPuja({ valor: 10e6, impulso: 0.15, muestra, rivales: [50e6, 10.2e6] });
+  for (const r of [quieto, vuela]) {
+    const importes = r.opciones.map((o) => o.importe);
+    assert.deepEqual(importes, [...importes].sort((a, b) => a - b));
+    const s = r.superaA(r.recomendada.importe);
+    assert.ok(s >= 70 && s <= 80, String(s));
+  }
+  assert.ok(quieto.recomendada.importe < 10.8e6 && vuela.recomendada.importe > 12e6);
+  assert.deepEqual([quieto.superaA(9e6), quieto.superaA(20e6), vuela.recomendada.llegan], [0, 100, 1]);
+  const justa = recomendarPuja({ valor: 10e6, muestra: Array.from({ length: 20 }, () => ({ valor: 10e6, prima: 1, impulso: 0 })) });
+  assert.deepEqual(justa.opciones.map((o) => o.importe), [10e6]);
+});
+
+test('no hace falta pujar más que lo que puede pagar el rival más rico', () => {
+  const muestra = primas(FICHAJES);
+  const r = recomendarPuja({ valor: 10e6, impulso: 0.15, muestra, rivales: [10_050_000, 3e6] });
+  assert.deepEqual([r.recomendada.importe, r.recomendada.llegan], [10_050_001, 0]);
+  // Sin saber el saldo de alguno no se puede asegurar.
+  assert.ok(recomendarPuja({ valor: 10e6, impulso: 0.15, muestra, rivales: [10_050_000, Infinity] }).recomendada.importe > 11e6);
+});
+
+test('con pocos fichajes se usa la referencia y se dice', () => {
+  const pocos = primas(FICHAJES).slice(0, 5);
+  const r = recomendarPuja({ valor: 2e6, impulso: 0, muestra: pocos });
+  assert.deepEqual([r.n, r.superaA(3e6), r.recomendada.importe], [0, null, 2_200_000]);
+  assert.equal(recomendarPuja({ valor: 2e6, impulso: 0.2, muestra: pocos }).recomendada.importe, 3_300_000);
+  assert.equal(recomendarPuja({ valor: null, muestra: [] }), null);
+});
+
+test('previsión de valor: sigue la tendencia de hoy, y a más plazo más margen', () => {
+  const p = (hoy, dias) => prever(10e6, hoy, dias).pct;
+  assert.equal(p(0.98), 5.4);
+  assert.ok(p(1.3) > 5.4 && p(1.3) < 10.4);
+  for (const dias of [7, 14]) {
+    for (let x = -12; x < 20; x += 0.25) {
+      const { bajo, pct, alto } = prever(10e6, x, dias);
+      assert.ok(bajo < pct && pct < alto, `${x} % a ${dias} días`);
+      if (x < 4 || x > 6.5) assert.ok(p(x + 0.25, dias) >= pct, `no baja al subir más: ${x} % a ${dias} días`);
+    }
+  }
+  // Fuera de lo medido se queda en el extremo: no se inventa subidas del 200 %.
+  assert.equal(p(40), p(15));
+  assert.equal(p(-30), p(-8.9));
+  assert.deepEqual([null, undefined, NaN].map((x) => prever(10e6, x)), [null, null, null]);
+  assert.deepEqual([p(1), p(0.1), p(-1)].map(tendencia), ['sube', 'estable', 'baja']);
+  // Los baratos: nadie baja de 160.000, y tan cerca del mínimo no se puede prever.
+  const { bajo, pct, alto } = prever(320_000, -12);
+  assert.deepEqual([bajo, pct, Math.round(alto)], [-50, -48.9, -37]);
+  assert.deepEqual([prever(250_000, 5), prever(null, 5)], [null, null]);
+});
+
+test('impulso: cambio de valor en tres días, solo con datos de hoy', () => {
+  const dias = (n) => new Date(Date.now() - n * DIA).toLocaleDateString('sv-SE');
+  assert.equal(Math.round(impulso([[dias(3), 100], [dias(1), 105], [dias(0), 110]]) * 100), 10);
+  assert.equal(impulso([[dias(12), 100], [dias(9), 110]]), null);
+  assert.equal(impulso([[dias(0), 100]]), null);
+});
+
+/* ---- Mejor once ---- */
+test('puntos esperados: las bajas no suman y la titularidad manda', () => {
+  assert.equal(puntosEsperados({ media: 8, titularidad: 90, baja: 'lesion' }), 0);
+  assert.equal(puntosEsperados({ media: 8, titularidad: 90, baja: 'sancion' }), 0);
+  assert.equal(puntosEsperados({ media: 10, titularidad: 50, rival: { nivel: 3 } }), 5);
+  const peor = { pos: 1, local: false };
+  const mejor = { pos: 20, local: true };
+  assert.ok(puntosEsperados({ media: 5, titularidad: 90, rival: peor, posicion: 4 }) > puntosEsperados({ media: 5, titularidad: 50, rival: mejor, posicion: 4 }));
+  assert.ok(puntosEsperados({ media: 5, baja: 'duda' }) < puntosEsperados({ media: 5 }));
+  assert.equal(puntosEsperados({ media: null, titularidad: 90 }), 0);
+});
+
+test('con pocos partidos la media se acerca a la de su puesto', () => {
+  const e = (media, partidos) => mediaEsperada({ media, partidos, posicion: 2 });
+  assert.equal(e(7.3, null), 7.3); // sin saber cuántos ha jugado, la suya
+  assert.ok(e(7.3, 4) < 5.3 && e(7.3, 17) > 6);
+  assert.ok(e(2, 15) > 2 && e(2, 15) < 3.2);
+  assert.equal(e(0, 0), 4.3);
+  // El de 4 partidos deja de pasar por delante del que lleva toda la temporada.
+  const puntos = (media, partidos) => puntosEsperados({ media, partidos, titularidad: 80, posicion: 2 });
+  assert.ok(puntos(7.3, 4) < puntos(6.2, 17));
+});
+
+test('el rival pesa si es de los tres primeros, y más en defensa que en ataque', () => {
+  const contra = (pos, posicion) => factorRival({ pos, local: null }, posicion);
+  assert.ok(contra(1, 2) < contra(1, 3) && contra(1, 3) < contra(1, 4));
+  assert.ok(contra(15, 2) > contra(1, 2));
+  assert.ok(factorRival({ pos: 10, local: true }, 3) > factorRival({ pos: 10, local: false }, 3));
+  assert.deepEqual([factorRival(null, 2), factorRival({ pos: null, nivel: 3, local: null }, 2)], [1, 1]);
+  assert.ok(factorRival({ pos: null, nivel: 5, local: null }, 2) < 1);
+});
+
+test('lo que aporta cada uno: el suplente nada; el único portero, lo suyo', () => {
+  const a = puntosQueAporta(PLANTILLA, (x) => x.avg);
+  assert.equal(a.get('Prati'), 0);
+  assert.equal(a.get('Radu'), 4.6);
+  assert.equal(Math.max(...a.values()), a.get('Mbappé'));
+});
+
+test('mejor once: elige sistema, capitán y cambios', () => {
+  const puntos = (x) => (x.id === 'Baena' ? 0 : x.avg);
+  const r = mejorOnce(PLANTILLA, puntos);
+  assert.equal(r.once.length, 11);
+  assert.equal(r.once.filter((x) => x.jugador.position === 1).length, 1);
+  assert.equal(r.capitan.id, 'Mbappé');
+  assert.ok(!r.once.some((x) => x.id === 'Baena'));
+  assert.equal(r.diferencia, null); // no se sabe qué once hay puesto
+
+  // Ningún otro sistema da más.
+  const deLinea = (p) => PLANTILLA.filter((x) => x.position === p).map(puntos).sort((a, b) => b - a);
+  const suma = (l, n) => l.slice(0, n).reduce((a, b) => a + b, 0);
+  for (const [d, m, a] of [[3, 4, 3], [4, 3, 3], [4, 4, 2], [4, 5, 1], [5, 3, 2], [5, 4, 1], [3, 5, 2]]) {
+    assert.ok(r.total >= deLinea(1)[0] + suma(deLinea(2), d) + suma(deLinea(3), m) + suma(deLinea(4), a) - 1e-9);
+  }
+
+  const puesto = r.once.map((x) => (x.id === 'Fofana' ? 'Baena' : x.id));
+  const c = mejorOnce(PLANTILLA, puntos, puesto);
+  assert.deepEqual([c.entran.map((x) => x.id), c.salen.map((x) => x.id), Math.round(c.diferencia * 10)], [['Fofana'], ['Baena'], 60]);
+  assert.equal(mejorOnce(PLANTILLA.filter((x) => x.position !== 1), puntos), null);
+});
+
+test('a quién fichar: cuenta lo que mejora tu once, no lo bueno que es', () => {
+  const puntos = (x) => x.avg;
+  const nuevo = (id, position, avg) => ({ id, name: id, position, avg });
+  const c = (jugador, precio) => ({ jugador, precio, via: 'clausula' });
+  const r = paraElOnce(PLANTILLA, [
+    c(nuevo('Portero', 1, 6.6), 9e6), // releva a Radu (4,6)
+    c(nuevo('Suplente', 3, 4), 1e6), // no jugaría
+    c(nuevo('Delantero', 4, 7.1), 20e6), // cambia el sistema: sale un medio (5,4)
+    c(nuevo('Otro portero', 1, 6.6), 5e6),
+  ], puntos);
+  assert.deepEqual(r.map((x) => x.jugador.id), ['Otro portero', 'Portero', 'Delantero']); // a igualdad, antes el barato
+  assert.deepEqual(r.map((x) => [x.fuera.id, x.suma.toFixed(1)]), [['Radu', '2.0'], ['Radu', '2.0'], ['De Frutos', '1.7']]);
+  // Sin portero no hay once: se cuenta lo que hace cada uno.
+  const sinPortero = paraElOnce(PLANTILLA.slice(1), [c(nuevo('Medio', 3, 5), 1e6), c(nuevo('Portero', 1, 4), 1e6)], puntos);
+  assert.deepEqual(sinPortero.map((x) => [x.jugador.id, x.suma]), [['Medio', 5], ['Portero', 4]]);
+});
+
+const PLAN = { plantilla: PLANTILLA, puntosDe: (x) => x.avg, ingresoDe: (x) => x.value };
+test('ventas para reunir dinero: las que menos se notan en el once y, a igualdad, por lo justo', () => {
+  const ventas = (o) => { const r = ventasParaReunir({ ...PLAN, ...o }); return r && [r.ventas.map((x) => x.id).sort(), r.total.toFixed(1)]; };
+  assert.deepEqual(ventas({ falta: 0 }), [[], '73.2']);
+  assert.deepEqual(ventas({ falta: 4e6 }), [['Rosier'], '73.2']); // también valdría Ünal, que deja de más
+  assert.deepEqual(ventas({ falta: 9e6 }), [['Rosier', 'Ünal'], '73.2']); // dos suplentes, antes que un titular
+  assert.deepEqual(ventas({ falta: 9e6, sePuede: (x) => x.id !== 'Rosier' }), [['De Frutos'], '72.8']);
+  assert.deepEqual(ventas({ falta: 9e6, limite: 1 }), [['De Frutos'], '72.8']);
+  assert.equal(ventas({ falta: 90e6 }), null);
+  assert.equal(ventas({ falta: 5e6, sePuede: (x) => x.id === 'Radu' }), null); // sin portero no hay once
+});
+
+test('a quién fichar: descuenta a quién hay que vender para pagarlo', () => {
+  const c = (id, avg, precio, mas) => ({ jugador: { id, name: id, position: 4, avg }, precio, via: 'clausula', ...mas });
+  const { puntosDe, ingresoDe } = PLAN;
+  const r = paraElOnce(PLANTILLA, [c('Estrella', 9, 60e6), c('Bueno', 7.1, 20e6), c('Pujado', 7, 20e6, { propia: 15e6 }), c('Imposible', 12, 200e6)], puntosDe, { saldo: 5e6, ingresoDe });
+  const de = (id) => r.find((x) => x.jugador.id === id);
+  // El medio al que quita el sitio ya se puede vender sin que se note.
+  assert.deepEqual([de('Bueno').ventas.map((x) => x.id).sort(), de('Bueno').neto.toFixed(1)], [['De Frutos', 'Ünal'], '1.7']);
+  assert.deepEqual(de('Pujado').ventas, []); // lo que ya tiene en la puja no falta
+  assert.deepEqual([de('Imposible').ventas, compensa(de('Imposible')), compensa(de('Estrella'))], [null, false, false]);
+  assert.ok(de('Estrella').suma > de('Bueno').suma && de('Estrella').neto < 0);
+  assert.deepEqual(r.map((x) => x.jugador.id), ['Bueno', 'Pujado', 'Estrella', 'Imposible']);
+});
+
+test('ganar dinero: solo los que valdrán más de lo que cuestan', () => {
+  const c = (id, value, precio) => ({ jugador: { id, value }, precio, via: 'mercado' });
+  const hoy = { A: 1.73, B: 1.73, C: -1, D: null };
+  const r = paraGanar([c('A', 10e6, 10.5e6), c('B', 10e6, 12e6), c('C', 5e6, 5e6), c('D', 5e6, 1e6)],
+    (j) => prever(j.value, hoy[j.id]));
+  assert.deepEqual(r.map((x) => [x.jugador.id, Math.round(x.valdra), Math.round(x.gana)]), [['A', 11_040_000, 540_000]]);
+});
+
+test('el historial comprimido vuelve igual, con sus huecos y el cambio de hora', () => {
+  const serie = [['2026-10-23', 160_000], ['2026-10-24', 161_000], ['2026-10-26', 8_588_000], ['2026-11-02', 8_651_123]];
+  const c = comprimir(serie);
+  assert.deepEqual([c.d, c.v], ['2026-10-23', [160, 161, 0, 8588, 0, 0, 0, 0, 0, 0, 8651.123]]);
+  assert.deepEqual(descomprimir(JSON.parse(JSON.stringify(c))), serie);
+  assert.deepEqual(descomprimir(comprimir([])), []);
+});
+
+test('enumerar: con «e» delante de i', () => {
+  assert.deepEqual([[], ['Ana'], ['Ana', 'Leo'], ['Ana', 'Leo', 'Íñigo'], ['Ana', 'Ionuț']].map(enumerar), ['', 'Ana', 'Ana y Leo', 'Ana, Leo e Íñigo', 'Ana y Ionuț']);
+});
+
+test('novedades: quién cambia de manos, quién cae y qué cláusulas suben', () => {
+  const [YO, ANA, IKER] = ['1', '2', '3'];
+  const antes = { ts: 1, j: {
+    mio: [YO, 15e6, 10e6, ''], robado: [YO, 15e6, 10e6, ''], vendido: [YO, 15e6, 10e6, ''], curado: [YO, 9e6, 6e6, 'lesion'], sinDato: [YO, 9e6, 6e6, null],
+    pujado: 0, ganado: 0, fichado: 0, comprado: [ANA, 15e6, 10e6, null], suelto: [ANA, 3e6, 2e6, null], igual: 0,
+    subida: [ANA, 15e6, 10e6, null], bajada: [ANA, 20e6, 10e6, null], sigueAlValor: [ANA, 15e6, 10e6, null], caeConElValor: [IKER, 15e6, 10e6, null],
+  } };
+  const ahora = { ts: 2, j: {
+    mio: [YO, 15e6, 10.4e6, 'duda'], robado: [ANA, 16e6, 10e6, null], vendido: 0, curado: [YO, 9e6, 5.9e6, ''], sinDato: [YO, 9e6, 6e6, 'lesion'],
+    pujado: [IKER, 9e6, 6e6, null], ganado: [YO, 9e6, 6e6, ''], fichado: [ANA, 9e6, 6e6, null], comprado: [IKER, 15e6, 10e6, null], suelto: 0, igual: 0,
+    subida: [ANA, 20e6, 10e6, null], bajada: [ANA, 15e6, 10e6, null], sigueAlValor: [ANA, 18e6, 12e6, null], caeConElValor: [IKER, 12e6, 8e6, null],
+    nuevo: [ANA, 9e6, 6e6, null], // no se sabía nada de él: no es noticia
+  } };
+  const r = comparar(antes, ahora, { yo: YO, pujas: { pujado: 5e6, ganado: 7e6 } });
+  assert.deepEqual(r.map((x) => `${x.tipo} ${x.id}`), [
+    'perdido robado', 'ganado ganado', 'puja pujado', 'baja mio', 'alta curado', 'fichaje comprado', 'fichaje fichado', 'venta suelto', 'clausula subida', 'clausula bajada',
+  ]);
+  const de = (id) => r.find((x) => x.id === id);
+  assert.deepEqual(de('pujado'), { tipo: 'puja', id: 'pujado', a: IKER, puja: 5e6 });
+  assert.deepEqual([de('comprado').de, de('comprado').a, de('fichado').de], [ANA, IKER, null]);
+  assert.deepEqual([de('subida').antes, de('subida').ahora, de('mio').que], [15e6, 20e6, 'duda']);
+  assert.deepEqual(cambioDeValor(antes, ahora, YO), { total: 0.3e6, sube: { id: 'mio', cambio: 0.4e6 }, baja: { id: 'curado', cambio: -0.1e6 } });
+  // Sin saber quién eres, los libres no pasan a ser tuyos.
+  assert.ok(comparar(antes, ahora, { yo: null }).every((x) => !['ganado', 'perdido', 'baja', 'alta'].includes(x.tipo)));
+});
+
+test('mejor once: a igualdad de puntos no propone cambios', () => {
+  const iguales = PLANTILLA.map((x) => ({ ...x, id: x.name }));
+  const puesto = ['Radu', 'Rosier', 'Suazo', 'Vivian', 'Prati', 'Moi Gómez', 'Fofana', 'Sučić', 'Ünal', 'Mbappé', 'Ratkov'];
+  const r = mejorOnce(iguales, () => 5, puesto);
+  assert.deepEqual([r.entran.length, r.salen.length, r.diferencia], [0, 0, 0]);
+});
+
+/* ---- Plan de protección ---- */
+/** 120 jugadores con dueño: de todos los precios, unos subiendo y otros no. */
+const EXPUESTOS = Array.from({ length: 120 }, (_, i) => ({ valor: [0.6e6, 2e6, 6e6, 9e6, 15e6][i % 5], impulso: [-0.03, 0, 0.02, 0.1][i % 4], parte: 1 }));
+/** `n` clausulazos repartidos en los últimos `dias`. */
+const clausulazos = (n, dias = 40, x = {}) => Array.from({ length: n }, (_, i) =>
+  ({ playerId: String(i), playerName: 'J' + i, ts: Date.now() - (i / n) * dias * DIA, esClausula: true, price: 30e6, ...x }));
+
+test('riesgo: se llevan a los baratos que suben y a las estrellas, si pueden pagarlas', () => {
+  const modelo = modeloDeRiesgo(clausulazos(15), EXPUESTOS);
+  const p = (valor, impulso, parte = 1) => modelo.alMes({ valor, impulso, parte });
+  assert.equal(modelo.propio, false); // sin saber lo que valían, se usa la referencia
+  assert.ok(p(1e6, 0.12) > 2 * p(1e6, 0));
+  assert.ok(p(15e6, 0.01) > 2 * p(8e6, 0.01));
+  assert.ok(p(1e6, 0.12, 0.5) < p(1e6, 0.12));
+  assert.equal(p(1e6, 0.12, 0), 0);
+  const nose = p(1e6, null);
+  assert.ok(nose > p(1e6, 0) && nose < p(1e6, 0.12));
+});
+
+test('riesgo: entre todos suman los que cabe esperar al ritmo de la liga', () => {
+  const suma = (n) => {
+    const m = modeloDeRiesgo(clausulazos(n), EXPUESTOS);
+    return EXPUESTOS.reduce((a, x) => a - Math.log(1 - m.alMes(x)), 0) / ((n + 0.5) * (30 / 45));
+  };
+  for (const n of [0, 3, 20]) assert.ok(Math.abs(suma(n) - 1) < 1e-9, `${n}: ${suma(n)}`);
+  const caso = { valor: 0.6e6, impulso: 0.1, parte: 1 };
+  const con = (n, l = EXPUESTOS, o = {}) => modeloDeRiesgo(clausulazos(n), l, o).alMes(caso);
+  assert.deepEqual([nivelDeRiesgo(con(1)), nivelDeRiesgo(con(20))], ['muy bajo', 'alto']);
+  // Si solo se conoce a unos pocos, no se les carga todo a ellos.
+  assert.ok(con(20, EXPUESTOS.slice(0, 4), { conDueno: 120 }) < 0.4);
+  assert.ok(con(20, []) <= 1);
+});
+
+test('riesgo: con el historial a medio leer se supone el ritmo normal', () => {
+  const alMes = (n, faltan, mirada) => modeloDeRiesgo(clausulazos(n, 40, { mirada }), EXPUESTOS, { faltan }).alMes({ valor: 0.6e6, impulso: 0.1, parte: 1 });
+  assert.ok(alMes(1, 100, true) > 4 * alMes(1, 0, true));
+  // Si el feed ya ha enseñado más de lo normal, vale lo del feed.
+  assert.equal(alMes(20, 100, false), alMes(20, 0, false));
+});
+
+test('riesgo: con datos de la liga mandan los suyos, sobre todo los recientes', () => {
+  const suyos = clausulazos(12, 40, { valor: 9e6, impulso: 0 });
+  const m = modeloDeRiesgo(suyos, EXPUESTOS);
+  const medio = { valor: 9e6, impulso: 0, parte: 1 };
+  const barato = { valor: 0.6e6, impulso: 0.1, parte: 1 };
+  assert.deepEqual([m.propio, m.vistos, m.recientes, +m.maximo.toFixed(2)], [true, 12, 12, 3.33]);
+  assert.ok(m.alMes(medio) > 5 * m.alMes(barato));
+  const nombres = (x) => m.parecidos(x).map((t) => t.playerName);
+  assert.deepEqual([nombres(medio), nombres({ ...medio, id: '0' }), nombres(barato)], [['J0', 'J1'], ['J1', 'J2'], []]);
+
+  const deVerano = clausulazos(12, 40, { valor: 0.6e6, impulso: 0.1 }).map((x) => ({ ...x, ts: x.ts - 180 * DIA }));
+  const dos = modeloDeRiesgo([...suyos, ...deVerano], EXPUESTOS);
+  assert.deepEqual([dos.vistos, dos.recientes], [24, 12]);
+  assert.ok(dos.alMes(medio) > 2 * dos.alMes(barato));
+});
+
+test('subidas de cláusula: hasta ×4 y al precio de Mister', () => {
+  assert.deepEqual(subidas(j('Mbappé')), [
+    { tramos: 1, nueva: 109200000, coste: 6240000 }, { tramos: 2, nueva: 124800000, coste: 12480000 },
+  ]);
+  assert.equal(subirPorEncimaDe(j('Mbappé'), 130e6), null);
+});
+
+test('plan de protección: solo quien está al alcance, y sin pasarse del saldo', () => {
+  const dolor = new Map(PLANTILLA.map((x) => [x.id, x.avg / 2]));
+  const riesgoDe = ({ impulso, parte }) => (impulso > 0.05 ? 0.4 : 0.05) * parte;
+  const caso = { plantilla: PLANTILLA, rivales: [40e6, 22e6], riesgoDe, dolor, impulsoDe: () => 0.15 };
+  const l = exposicion(caso);
+  const de = (id) => l.find((x) => x.id === id);
+  assert.ok(!de('Mbappé')); // 93,6 M: no llega nadie
+  assert.deepEqual([de('Grimaldo').llegan, de('G. Martín').llegan], [1, 2]);
+  // Subirla solo sirve si dejan de llegar: 27,8 y 34,7 M aún las paga uno; 41,7 M, ninguno.
+  assert.deepEqual([de('G. Martín').riesgo, de('G. Martín').propuesta.tramos, de('G. Martín').propuesta.riesgo], [0.4, 3, 0]);
+  assert.equal(exposicion({ ...caso, plantilla: PLANTILLA.map((x) => ({ ...x, blindaje: Date.now() + 1e6 })) }).length, 0);
+  assert.equal(exposicion({ ...caso, rivales: [] }).length, 0);
+
+  for (const saldo of [0, 3e6, 8e6, 100e6]) {
+    const s = seleccionInicial(l, saldo);
+    const coste = l.filter((x) => s.has(x.id)).reduce((a, x) => a + x.propuesta.coste, 0);
+    assert.ok(coste <= saldo && s.size <= 3, `saldo ${saldo}: ${coste}`);
+  }
+  assert.ok(seleccionInicial(l, 100e6).size > 0);
+  assert.equal(seleccionInicial(l, -5e6).size, 0);
+  // Si hay poco riesgo, o no se notaría en el once, no se propone gastar.
+  assert.equal(seleccionInicial(exposicion({ ...caso, impulsoDe: () => 0 }), 100e6).size, 0);
+  assert.equal(seleccionInicial(exposicion({ ...caso, dolor: new Map() }), 100e6).size, 0);
+  // Tampoco si ni al máximo dejarían de llegar.
+  const ricos = exposicion({ ...caso, rivales: [900e6, 900e6] });
+  assert.ok(ricos.every((x) => x.propuesta === null) && ricos.some((x) => x.opciones.length));
+  assert.equal(seleccionInicial(ricos, 100e6).size, 0);
 });

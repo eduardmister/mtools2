@@ -82,6 +82,6 @@ export function proximoRival(d, clasificacion = {}) {
   }
   return {
     codigo: d.rival, nombre, local: d.local ?? null, pos: fila?.pos ?? null,
-    ...(NIVELES[nivel] || { texto: null, tono: 'mute' }),
+    nivel, ...(NIVELES[nivel] || { texto: null, tono: 'mute' }),
   };
 }

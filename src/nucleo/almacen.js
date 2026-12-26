@@ -2,12 +2,13 @@
 import { CONFIG } from '../config.js';
 import { crearIndice } from '../dominio/externo.js';
 import { diasEntre, fechaDeTexto, fechaLocal } from '../dominio/texto.js';
-import { anotar, depurar } from '../dominio/transacciones.js';
+import { anotar, depurar, ponerValores } from '../dominio/transacciones.js';
+import { comprimir, descomprimir } from '../dominio/valores.js';
 import { anotarRegistro, cambio, estado, fallo } from './estado.js';
-import { apuntarValores, leerParte } from './ingesta.js';
+import { apuntarValores, leerParte, sumarPlantilla } from './ingesta.js';
 
 /** Lo que depende de la liga. Quien juega en varias tiene una copia de cada. */
-const POR_LIGA = new Set(['transfers', 'clauses', 'players', 'squad', 'liga', 'saldos', 'jornada']);
+const POR_LIGA = new Set(['transfers', 'clauses', 'players', 'squad', 'manager', 'liga', 'saldos', 'jornada', 'lecturas', 'novedades']);
 let sufijo = '';
 const clave = (k) => CONFIG.prefijo + k + (POR_LIGA.has(k) ? sufijo : '');
 const leerLocal = (k, vacio) => {
@@ -25,10 +26,19 @@ export function elegirLiga(id) {
   }
   sufijo = principal === String(id) ? '' : '_' + id;
 }
+/**
+ * Cuándo se leyó todo por última vez (`completa`) y cuándo se intentó
+ * (`intento`). Se lee siempre del navegador, para que dos pestañas no repitan.
+ */
+export const lecturas = () => leerLocal('lecturas', {});
+export function apuntarLectura(cual) {
+  try { localStorage.setItem(clave('lecturas'), JSON.stringify({ ...lecturas(), [cual]: Date.now() })); } catch { /* sin espacio */ }
+}
+
 /** Lo que cambia de un día para otro. Con datos viejos se usa como mucho de referencia. */
-const VOLATILES = ['value', 'points', 'avg', 'clause', 'clausesRanking', 'dueno', 'enVenta', 'compra', 'parte', 'blindaje', 'partido'];
+const VOLATILES = ['value', 'points', 'avg', 'clause', 'clausesRanking', 'dueno', 'enVenta', 'compra', 'parte', 'blindaje', 'partido', 'puja', 'salida', 'cierre'];
 /** En estos, null es un dato: sin dueño, sin lesión, sin blindaje. */
-const ANULABLES = new Set(['dueno', 'parte', 'blindaje']);
+const ANULABLES = new Set(['dueno', 'parte', 'blindaje', 'puja', 'salida', 'cierre']);
 const FIJOS = ['name', 'position', 'teamId', 'pointsHistory', 'rango'];
 
 const jugadoresAGuardar = () => Object.fromEntries(
@@ -40,24 +50,35 @@ const jugadoresAGuardar = () => Object.fromEntries(
   }),
 );
 
+const cadaUno = (o, f) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, f(x)]));
+
 const PARTES = {
-  history: () => estado.historial,
+  history: () => cadaUno(estado.historial, ({ n, s }) => ({ n, ...comprimir(s) })),
   transfers: () => estado.transacciones,
   players: jugadoresAGuardar,
   squad: () => estado.yo.plantilla,
+  manager: () => estado.yo.id,
   liga: () => estado.liga,
   saldos: () => estado.saldos,
   jornada: () => estado.jornada,
+  novedades: () => estado.novedades,
 };
+/** Huella de lo último que se guardó de cada parte, para no reescribir lo que no cambia. */
 const guardado = {};
+function huella(texto) {
+  let h = texto.length;
+  for (let i = 0; i < texto.length; i++) h = (Math.imul(h, 31) + texto.charCodeAt(i)) | 0;
+  return h;
+}
 
 function guardarYa() {
   for (const [k, dato] of Object.entries(PARTES)) {
     try {
       const texto = JSON.stringify(dato());
-      if (guardado[k] === texto.length + texto.slice(-200)) continue;
+      const h = huella(texto);
+      if (guardado[k] === h) continue;
       localStorage.setItem(clave(k), texto);
-      guardado[k] = texto.length + texto.slice(-200);
+      guardado[k] = h;
     } catch (e) {
       fallo('el guardado de ' + k, e);
     }
@@ -77,17 +98,22 @@ export function guardarAhora() {
 const clausulazosAntiguos = (c) => Object.values(c || {}).map((t) => ({ ...t, esClausula: true }));
 
 export function cargar() {
-  estado.historial = leerLocal('history', {});
+  // Hasta la 1.0 cada valor iba con su fecha.
+  estado.historial = cadaUno(leerLocal('history', {}), (x) => ({ n: x?.n, s: x?.s || descomprimir(x || {}) }));
   // 0.x guardaba los clausulazos aparte y repetía las transacciones.
   const antes = { ...leerLocal('transfers', {}) };
   clausulazosAntiguos(leerLocal('clauses', {})).forEach((t, i) => { antes['clausulazo' + i] = t; });
   estado.transacciones = depurar(antes);
   estado.yo.plantilla = leerLocal('squad', []).map(String);
+  // Sin saber quién eres, tu propio equipo contaría como un rival más.
+  estado.yo.id = leerLocal('manager', null);
   Object.assign(estado.liga, leerLocal('liga', {}));
   estado.saldos = leerLocal('saldos', {});
   const jornada = leerLocal('jornada', null);
   if (jornada?.inicio > Date.now()) estado.jornada = jornada;
+  Object.assign(estado.novedades, leerLocal('novedades', {}));
   for (const [id, j] of Object.entries(leerLocal('players', {}))) estado.jugadores.set(id, { ...j, id });
+  sumarPlantilla();
 }
 
 /* ---- Copia de datos (archivo y GitHub) ---- */
@@ -123,6 +149,8 @@ export function importar(copia) {
   if (suya && estado.liga.id && String(suya) !== String(estado.liga.id)) throw new Error('la copia es de otra liga');
   const deCopia = Date.parse(copia.generatedAt) || 0;
   const hoy = fechaLocal();
+  /** Todos los valores de la copia, también los que ya no se guardan. */
+  const enteras = new Map();
 
   for (const [id, crudo] of Object.entries(copia.players)) {
     const p = copia.format >= 3 ? crudo : convertirV2(crudo);
@@ -141,9 +169,10 @@ export function importar(copia) {
     }
     estado.jugadores.set(id, j);
     const puntos = (p.valuesChart?.points || [])
-      .map((x) => [fechaDeTexto(x.date), x.value])
-      .filter(([f]) => f && diasEntre(f, hoy) < CONFIG.diasHistorico);
-    if (puntos.length) apuntarValores(id, j.name, puntos);
+      .map((x) => [fechaDeTexto(x.date), x.value]).filter(([f]) => f);
+    enteras.set(id, puntos);
+    const recientes = puntos.filter(([f]) => diasEntre(f, hoy) < CONFIG.diasHistorico);
+    if (recientes.length) apuntarValores(id, j.name, recientes);
   }
   for (const [id, h] of Object.entries(copia.history || {})) {
     if (!Array.isArray(h?.s)) continue;
@@ -152,6 +181,7 @@ export function importar(copia) {
     apuntarValores(id, null, propios); // lo leído aquí manda sobre la copia
   }
   for (const t of [...Object.values(copia.transfers || {}), ...clausulazosAntiguos(copia.clauses)]) anotar(estado.transacciones, t);
+  ponerValores(estado.transacciones, (id) => [...(enteras.get(String(id)) || []), ...(copia.history?.[id]?.s || [])]);
   for (const [id, s] of Object.entries(copia.rivalBalances || {})) {
     const nuevo = { nombre: s.nombre ?? s.name ?? null, saldo: s.saldo, pujaMax: s.pujaMax ?? s.maxBid, valor: s.valor ?? null, visto: s.visto || deCopia };
     if (nuevo.visto > (estado.saldos[id]?.visto || 0)) estado.saldos[id] = nuevo;

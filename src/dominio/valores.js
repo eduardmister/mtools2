@@ -14,6 +14,19 @@ export function unirSeries(series, maxDias = 400) {
   return s.filter(([f]) => diasEntre(f, ultimo) < maxDias);
 }
 
+/**
+ * Una serie, en la cuarta parte de letras: su primer día y los valores seguidos,
+ * en miles (0 = ese día falta). Safari deja guardar poco, y son 90 días de más de
+ * 500 jugadores.
+ */
+export function comprimir(serie) {
+  const v = [];
+  for (const [f, valor] of serie) v[diasEntre(serie[0][0], f)] = valor / 1000;
+  return { d: serie[0]?.[0] ?? null, v: Array.from(v, (x) => x || 0) };
+}
+export const descomprimir = ({ d, v }) =>
+  (v || []).map((x, i) => [new Date(Date.parse(d) + i * 864e5).toISOString().slice(0, 10), Math.round(x * 1000)]).filter((x) => x[1]);
+
 /** ¿El último dato es de hoy o de ayer? Con datos viejos no se habla de tendencias. */
 export const alDia = (serie, hoy = fechaLocal()) =>
   !!serie?.length && diasEntre(serie[serie.length - 1][0], hoy) <= 1;
@@ -72,6 +85,12 @@ export function ritmo(serie) {
 export function subidaDiaria(serie) {
   const c = cambioEn(serie, 7) || cambioEn(serie, 3) || cambioEn(serie, 1);
   return c ? c.cambio / c.dias : null;
+}
+
+/** Cambio en tres días, en tanto por uno: lo que mejor anuncia pujas altas y clausulazos. */
+export function impulso(serie) {
+  const c = alDia(serie) ? cambioEn(serie, 3) : null;
+  return c ? c.pct / 100 : null;
 }
 
 /** Dónde está el valor entre el mínimo y el máximo conocidos. */

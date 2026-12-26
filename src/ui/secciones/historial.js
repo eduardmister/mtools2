@@ -14,7 +14,7 @@ export function historial(repintar) {
   return [
     segmentos('Qué ver', [['ventas', 'Ventas'], ['clausulas', 'Clausulazos']], ver.vista, (v) => { ver.vista = v; repintar(); }),
     ver.vista === 'ventas' ? ventas() : clausulas(),
-    nota(`${plural(total, 'movimiento leído', 'movimientos leídos')} en el feed. Solo cuenta lo que ha pasado por tu pantalla.`),
+    nota(`${plural(total, 'movimiento leído', 'movimientos leídos')} en el feed y en las fichas de los jugadores.`),
   ];
 }
 

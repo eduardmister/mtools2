@@ -1,12 +1,19 @@
 /**
  * Tráfico con Mister.
  *  - Escucha: lee las respuestas que la web ya pide por su cuenta.
- *  - Consulta: `pedir` solo admite las rutas de lectura de PERMITIDAS. No hay
- *    forma de pujar, vender ni tocar cláusulas desde aquí.
+ *  - Consulta: `pedir` solo admite las rutas de lectura de PERMITIDAS, y
+ *    `pedirMercado` carga la pantalla «Mercado» como hace la web al tocar su
+ *    enlace. No hay forma de pujar, vender ni tocar cláusulas desde aquí.
  */
 import { CONFIG } from '../config.js';
-import { estado, fallo } from './estado.js';
+import { darPorMirado } from '../dominio/transacciones.js';
+import { cambioEn } from '../dominio/valores.js';
+import { apuntarLectura } from './almacen.js';
+import { fichasPendientes } from './consultas.js';
+import { anotarRegistro, cambio, estado, fallo } from './estado.js';
 import { guardarPlantilla, procesar } from './ingesta.js';
+import { guardarMercado } from './mercado.js';
+import { antesDeLeer, trasLeer } from './novedades.js';
 
 const PERMITIDAS = new Set([
   'player-community-info', 'sw/users-balances', 'sw/competition', 'sw/players',
@@ -98,39 +105,64 @@ export function dejarDeEscuchar() {
   deshacer = [];
 }
 
-/** Consulta de solo lectura con el $.ajax de la página, que ya lleva la sesión. */
-export async function pedir(ruta, datos) {
-  if (!PERMITIDAS.has(ruta)) throw new Error('Ruta no permitida: ' + ruta);
+/** Con el $.ajax de la página, que ya lleva la sesión. */
+async function preguntar(opciones) {
   const $ = window.jQuery || window.$;
   if (!$?.ajax) throw new Error('la página no ofrece su cliente de datos');
   return new Promise((ok, mal) => {
     $.ajax({
-      url: '/ajax/' + ruta, type: 'POST', data: datos, dataType: 'json',
-      success: ok,
+      type: 'POST', ...opciones,
+      // La respuesta la guarda `escuchar`, que puede enterarse después: se le deja acabar.
+      success: (r) => setTimeout(ok, 0, r),
       error: (x) => mal(new Error(x?.status ? 'Mister ha respondido ' + x.status : 'sin conexión')),
     });
   });
 }
 
+/** Consulta de solo lectura. */
+export async function pedir(ruta, datos) {
+  if (!PERMITIDAS.has(ruta)) throw new Error('Ruta no permitida: ' + ruta);
+  return preguntar({ url: '/ajax/' + ruta, data: datos, dataType: 'json' });
+}
+/** Los que están hoy en el mercado. No sale en las consultas: solo en su pantalla. */
+export async function pedirMercado() {
+  const html = await preguntar({ url: '/market', dataType: 'html', headers: { 'Partial-Request': true } });
+  const n = guardarMercado(new DOMParser().parseFromString(html, 'text/html'));
+  anotarRegistro(n ? `Mercado: ${n} jugadores` : 'La pantalla del mercado no traía jugadores');
+  cambio();
+}
+
 export const pedirJugador = (id) => pedir('player-community-info', { id_player: id });
+/** Ficha completa: añade la gráfica de valores y todos sus traspasos en la liga. */
+export const pedirFicha = (id) => pedir('sw/players', { post: 'players', id, comments: 0 });
 export const pedirCalendario = () => pedir('sw/competition', { post: 'competition' });
 export const pedirSaldos = () => pedir('sw/users-balances', { post: 'users-balances' });
 
-/** Actualización completa que lanza el usuario con un botón. */
+/** Actualización completa: la lanza el usuario con un botón, o automatico.js si los datos son viejos. */
 export const tarea = { activa: false, hechas: 0, total: 0, error: null, terminada: null };
 const POR_PAGINA = 50;
 
 export async function actualizar(alAvanzar = () => {}) {
   if (tarea.activa) return;
-  const ficha = (id) => () => pedirJugador(id);
+  /**
+   * La ficha completa pesa más: solo si faltan sus traspasos o no se sabe cómo
+   * ha cambiado su valor. Se mira al ir a pedirla, con la lista ya leída.
+   */
+  const ficha = (id) => () => {
+    const j = estado.jugadores.get(id);
+    const leida = !!j?.historia && j.historia === j.dueno?.id;
+    return leida && cambioEn(estado.historial[id]?.s, 3) ? pedirJugador(id) : pedirFicha(id);
+  };
   /** Lista de la liga por páginas: dueño y cláusula de todos los jugadores. */
   const vistos = new Set();
+  let listaEntera = false;
   const pagina = (n) => async () => {
     const r = await pedir('sw/players', { post: 'players', filters: { position: 0 }, offset: n * POR_PAGINA, order: 3, name: '' });
     const ids = (r?.data?.players || []).map((p) => String(p.id));
     const nuevos = ids.filter((id) => !vistos.has(id));
     nuevos.forEach((id) => vistos.add(id));
     if (nuevos.length === POR_PAGINA && n < 14) return cola.unshift(pagina(n + 1));
+    listaEntera = true;
     // Con la lista entera se sabe la plantilla exacta, sin los que ya se vendieron.
     const mios = [...vistos].filter((id) => estado.yo.id && estado.jugadores.get(id)?.dueno?.id === estado.yo.id);
     if (mios.length >= 5) {
@@ -138,15 +170,33 @@ export async function actualizar(alAvanzar = () => {}) {
       guardarPlantilla(mios);
       cola.push(...mios.filter((id) => !antes.has(id)).map(ficha));
     }
+    // Ya se puede comparar con la visita anterior: lo que falta solo añade detalles.
+    trasLeer();
+    cola.push(...historia());
   };
-  const cola = [pedirSaldos, pedirCalendario, pagina(0), ...estado.yo.plantilla.map(ficha)];
+  /**
+   * Traspasos de la liga con su fecha y lo que valía cada jugador entonces: unas
+   * pocas fichas cada vez. Tras la primera vuelta, solo los que cambian de dueño.
+   */
+  const historia = () => fichasPendientes().filter((id) => !estado.yo.plantilla.includes(id)).slice(0, CONFIG.fichasPorLectura).map((id) => async () => {
+    try { await pedirFicha(id); } catch (e) { if (!/ha respondido/.test(e.message)) throw e; }
+    // Aunque Mister no la dé, no se vuelve a pedir hasta que cambie de dueño.
+    darPorMirado(estado.transacciones, id);
+    const j = estado.jugadores.get(id);
+    if (j) j.historia = j.dueno?.id || 'libre';
+  });
+  const cola = [pedirSaldos, pedirCalendario, pedirMercado, pagina(0), ...estado.yo.plantilla.map(ficha)];
 
+  apuntarLectura('intento');
+  antesDeLeer();
   Object.assign(tarea, { activa: true, hechas: 0, total: cola.length, error: null });
   alAvanzar();
   let seguidos = 0;
   while (cola.length && tarea.activa && seguidos < 3) {
+    const paso = cola.shift();
     try {
-      await cola.shift()();
+      // En el móvil la conexión falla a ratos: cada consulta se intenta dos veces.
+      await paso().catch(() => dormir(CONFIG.pausaMs * 2).then(() => tarea.activa && paso()));
       seguidos = 0;
     } catch (e) {
       tarea.error = e.message;
@@ -157,8 +207,10 @@ export async function actualizar(alAvanzar = () => {}) {
     alAvanzar();
     if (cola.length) await dormir(CONFIG.pausaMs);
   }
-  const entera = tarea.activa && seguidos < 3;
+  const entera = tarea.activa && seguidos < 3 && listaEntera;
+  if (entera) apuntarLectura('completa');
   Object.assign(tarea, { activa: false, terminada: entera ? Date.now() : tarea.terminada });
   alAvanzar();
+  cambio();
 }
 export const cancelar = () => { tarea.activa = false; };

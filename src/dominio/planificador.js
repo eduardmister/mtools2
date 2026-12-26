@@ -6,12 +6,12 @@
  *   vender a un jugador de valor v por p, bajando antes su cláusula (reembolso r):
  *       saldo += p + r        puja máxima += p + r − margen × v
  */
-import { REGLAS } from '../config.js';
+import { CONFIG, REGLAS } from '../config.js';
 import { estaBlindado, infoClausula, subirPorEncimaDe, valorClausula } from './clausulas.js';
 
 const POR = 1, DF = 2, MC = 3, DL = 4;
 /** Alineaciones de Mister: [defensas, medios, delanteros]. */
-const SISTEMAS = [[3, 4, 3], [3, 5, 2], [4, 3, 3], [4, 4, 2], [4, 5, 1], [5, 3, 2], [5, 4, 1]];
+export const SISTEMAS = [[3, 4, 3], [3, 5, 2], [4, 3, 3], [4, 4, 2], [4, 5, 1], [5, 3, 2], [5, 4, 1]];
 
 /** ¿Se puede hacer un once con estos jugadores? */
 export function hayOnce(plantilla) {
@@ -20,7 +20,7 @@ export function hayOnce(plantilla) {
 }
 
 /** Lo que aporta vender a un jugador. */
-export function aporteVenta(j, margen, factor = REGLAS.ofertaMinima, compra = null) {
+function aporteVenta(j, margen, factor = REGLAS.ofertaMinima, compra = null) {
   const precio = j.value * factor;
   const reembolso = infoClausula(j, compra)?.reembolso || 0;
   return { precio, reembolso, saldo: precio + reembolso, puja: precio + reembolso - margen * j.value };
@@ -31,7 +31,7 @@ export function aporteVenta(j, margen, factor = REGLAS.ofertaMinima, compra = nu
  * motivos. Es una guía para ordenar, no una predicción.
  *
  * `extra(j)` aporta lo que se sabe fuera de Mister:
- *   { titularidad, lesionado, duda, sancionado, semana (% de cambio de valor) }
+ *   { titularidad, lesionado, duda, sancionado, semana (% que se espera que cambie su valor en 7 días) }
  */
 export function valorarVenta(plantilla, extra = () => ({})) {
   const medias = plantilla.map((j) => Number(j.avg) || 0);
@@ -119,8 +119,12 @@ export function planificar(o) {
 
   const todas = [];
   const probar = (desde, elegidas) => {
-    if (elegidas.length) todas.push(cerrar(elegidas));
-    if (elegidas.length === limite) return;
+    if (elegidas.length) {
+      const plan = cerrar(elegidas);
+      todas.push(plan);
+      if (plan.llega) return; // con uno más se vendería de sobra
+    }
+    if (elegidas.length === Math.min(limite, CONFIG.ventasPorPlan)) return;
     for (let i = desde; i < candidatos.length; i++) probar(i + 1, [...elegidas, candidatos[i]]);
   };
   probar(0, []);

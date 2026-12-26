@@ -13,20 +13,36 @@ globalThis.window = {
   $: { ajax: (o) => { pedidas.push(o); setTimeout(() => o.success(responder(o))); } },
 };
 
+/** Filas de la pantalla del mercado: lo que se encuentra al leer su HTML. */
+let filasDelMercado = [];
+globalThis.DOMParser = class { parseFromString() { return { querySelectorAll: () => filasDelMercado }; } };
+const filaDeMercado = ({ id, precio, dueno = '0', fin, puja }) => ({
+  getAttribute: (k) => ({ 'data-price': String(precio), 'data-owner': dueno, 'data-ends': String(fin / 1000) })[k] ?? null,
+  querySelector: (s) => (s === '[data-id_player]' ? { getAttribute: () => id } : /btn--accent/.test(s) && puja ? { textContent: puja } : null),
+});
+
 const { estado, margen, miPuja, ajustes } = await import('../src/nucleo/estado.js');
 const { guardarJugador, guardarPlantilla, guardarSesion, procesar } = await import('../src/nucleo/ingesta.js');
 const { cargar, crearCopia, elegirLiga, guardarAhora, importar } = await import('../src/nucleo/almacen.js');
-const { bajaDe, rivalDe, valorDe } = await import('../src/nucleo/consultas.js');
-const { dejarDeEscuchar, escuchar, pedir } = await import('../src/nucleo/red.js');
+const { bajaDe, fichajesParaPuntuar, fichasPendientes, pujaPropia, rivalDe, salidaDe, valorDe } = await import('../src/nucleo/consultas.js');
+const { actualizar, dejarDeEscuchar, escuchar, pedir, pedirMercado, tarea } = await import('../src/nucleo/red.js');
+const { enMercado, guardarMercado } = await import('../src/nucleo/mercado.js');
+const { antesDeLeer, marcarVistas, novedades, porVer, trasLeer } = await import('../src/nucleo/novedades.js');
+const { tocaActualizar, ultimoMercado } = await import('../src/nucleo/automatico.js');
+const { lecturas } = await import('../src/nucleo/almacen.js');
+const { CONFIG } = await import('../src/config.js');
 
 beforeEach(() => {
   caja.clear();
   pedidas.length = 0;
+  filasDelMercado = [];
   estado.jugadores.clear();
   Object.assign(estado, { saldos: {}, historial: {}, transacciones: {}, jornada: null, saldo: { actual: null, futuro: null, pujaMax: null } });
+  estado.novedades = { base: null, previa: null, pujas: {}, vistas: 0, firma: '' };
   Object.assign(estado.yo, { id: null, valorEquipo: null, plantilla: [] });
   Object.assign(estado.liga, { id: null, nombre: null, codigoDeuda: null, limiteVentas: null, cierreHoras: null });
   ajustes.margen = 'auto';
+  ajustes.intocables = [];
 });
 
 test('solo se pueden pedir rutas de lectura', async () => {
@@ -191,8 +207,10 @@ test('cada liga guarda lo suyo y no acepta la copia de otra', () => {
   assert.throws(() => importar(copia), /otra liga/);
   guardarPlantilla([5]);
   guardarAhora();
-  entrar(10, 1);
-  assert.deepEqual(estado.yo.plantilla, ['1', '2']);
+  // Al volver se sabe quién eres antes de que la página lo diga.
+  elegirLiga(10);
+  cargar();
+  assert.deepEqual([estado.yo.id, estado.yo.plantilla], ['1', ['1', '2']]);
   elegirLiga(10);
 });
 
@@ -202,4 +220,248 @@ test('una copia más nueva puede dejar libre a un jugador; una vieja no le devue
   assert.equal(estado.jugadores.get('9').dueno, null);
   importar({ format: 3, generatedAt: new Date(2000).toISOString(), players: { 9: { name: 'X', dueno: { id: '1' }, visto: 2000 } } });
   assert.equal(estado.jugadores.get('9').dueno, null);
+});
+
+test('actualización automática: cuándo toca', () => {
+  const a = (h, m = 0, dia = 10) => new Date(2026, 11, dia, h, m).getTime();
+  const toca = (ahora, completa, intento = completa) => tocaActualizar({ ahora, completa, intento });
+  assert.equal(ultimoMercado(a(12)), a(5, 20));
+  assert.equal(ultimoMercado(a(3)), a(5, 20, 9));
+  assert.equal(toca(a(12), undefined), true); // nunca se ha leído
+  assert.equal(toca(a(12), a(10)), false);
+  assert.equal(toca(a(18), a(10)), true); // más de seis horas
+  assert.equal(toca(a(7), a(3)), true); // ha cambiado el mercado por medio
+  assert.equal(toca(a(4), a(1)), false);
+  assert.equal(toca(a(18), a(10), a(17, 30)), false); // falló hace media hora: no insiste
+  assert.equal(toca(a(19), a(10), a(17, 30)), true);
+});
+
+test('una lectura a medias no cuenta como completa', async () => {
+  const pausa = CONFIG.pausaMs;
+  CONFIG.pausaMs = 0;
+  const ajax = window.$.ajax;
+  try {
+    window.$.ajax = (o) => setTimeout(() => o.error({ status: 500 }));
+    await actualizar();
+    assert.equal(tarea.activa, false);
+    assert.match(tarea.error, /500/);
+    assert.ok(lecturas().intento > 0);
+    assert.equal(lecturas().completa, undefined);
+    window.$.ajax = ajax;
+    await actualizar();
+    assert.ok(lecturas().completa > 0);
+    assert.equal(tarea.error, null);
+  } finally {
+    window.$.ajax = ajax;
+    CONFIG.pausaMs = pausa;
+  }
+});
+
+test('una consulta que falla se repite una vez; sin la lista entera, la lectura no es completa', async () => {
+  const { ajax } = window.$;
+  const pausa = CONFIG.pausaMs;
+  CONFIG.pausaMs = 0;
+  // Dos páginas: la primera, llena.
+  const lista = (n) => ({ data: { players: Array.from({ length: n ? 3 : 50 }, (_, i) => ({ id: n + i + 1, name: 'J' + (n + i + 1), value: 1e6, id_uc: 9, uc_name: 'Ana' })) } });
+  let fallos;
+  window.$.ajax = (o) => {
+    pedidas.push(o);
+    if (o.data?.offset === 50 && fallos-- > 0) return setTimeout(() => o.error({ status: 500 }));
+    const json = o.data?.offset == null ? { data: {} } : lista(o.data.offset);
+    procesar(o.url, 200, json, { metodo: 'POST' });
+    return setTimeout(() => o.success(json));
+  };
+  const segunda = () => pedidas.filter((o) => o.data?.offset === 50).length;
+  try {
+    estado.yo.id = '1';
+    fallos = 2;
+    await actualizar();
+    assert.deepEqual([segunda(), lecturas().completa, estado.novedades.previa], [2, undefined, null]);
+    assert.equal(tarea.error, 'Mister ha respondido 500');
+    fallos = 1;
+    await actualizar();
+    assert.deepEqual([segunda(), tarea.error, estado.jugadores.size], [4, null, 53]);
+    assert.ok(lecturas().completa > 0);
+    assert.equal(Object.keys(estado.novedades.previa.j).length, 53);
+  } finally {
+    window.$.ajax = ajax;
+    CONFIG.pausaMs = pausa;
+  }
+});
+
+test('la puja que ya tienes por un jugador no se cuenta dos veces', () => {
+  Object.assign(estado.saldo, { actual: 28e6, futuro: 6e6, pujaMax: 47e6 });
+  const conPuja = { id: 42, name: 'X', value: 11e6, bid: { isActive: 1, amount: 11_100_000 } };
+  guardarJugador(conPuja);
+  assert.equal(pujaPropia(estado.jugadores.get('42')), 11_100_000);
+  guardarJugador({ id: 42, bid: { isActive: 0, amount: null } });
+  assert.equal(pujaPropia(estado.jugadores.get('42')), 0);
+  // Leída antes de resolverse: ya no queda nada comprometido.
+  guardarJugador(conPuja);
+  estado.saldo.futuro = 28e6;
+  assert.equal(pujaPropia(estado.jugadores.get('42')), 0);
+});
+
+test('cada actualización valora unos cuantos traspasos antiguos y no los vuelve a pedir', async () => {
+  const pausa = CONFIG.pausaMs;
+  CONFIG.pausaMs = 0;
+  const cuando = Date.parse('2026-08-10T12:00:00');
+  for (let i = 1; i <= CONFIG.fichasPorLectura + 3; i++) {
+    estado.transacciones[i] = { playerId: String(i), playerName: 'J' + i, price: 3e6, esClausula: true, fromName: 'Ana', toName: 'Leo', ts: cuando + i };
+  }
+  responder = (o) => {
+    const { id } = o.data || {};
+    if (!id) return { data: {} };
+    const json = { data: {
+      player: { id, name: 'J' + id, value: 2e6 },
+      owners: { 0: { date: '11 ago 2026', from: 'Ana', to: 'Leo', price: 3e6, type: 'clause' } },
+      values_chart: { points: [{ date: '8 ago 2026', value: 1.6e6 }, { date: '11 ago 2026', value: 2e6 }] },
+    } };
+    procesar(o.url, 200, json, { metodo: 'POST' });
+    return json;
+  };
+  const fichas = () => pedidas.filter((o) => o.data?.id).length;
+  await actualizar();
+  assert.equal(fichas(), CONFIG.fichasPorLectura);
+  const valorados = Object.values(estado.transacciones).filter((t) => t.valor);
+  assert.deepEqual([valorados.length, valorados[0].valor, valorados[0].impulso, valorados[0].exacta], [CONFIG.fichasPorLectura, 2e6, 0.25, true]);
+  await actualizar();
+  assert.equal(fichas(), CONFIG.fichasPorLectura + 3);
+  await actualizar();
+  assert.equal(fichas(), CONFIG.fichasPorLectura + 3);
+  assert.equal(Object.keys(estado.transacciones).length, CONFIG.fichasPorLectura + 3);
+  CONFIG.pausaMs = pausa;
+  responder = () => ({ data: {} });
+});
+
+test('se lee la ficha de quien cambia de dueño, y una sola vez', () => {
+  const lista = (id, dueno) => guardarJugador({ id, name: 'J' + id, value: 1e6 * id, id_uc: dueno, uc_name: dueno && 'M' + dueno });
+  const completa = (id) => guardarJugador({ id }, { values_chart: { points: [{ date: '1 ene 2026', value: 1e6 }] } });
+  lista(1, 5); lista(2, 5); lista(3, null);
+  assert.deepEqual(fichasPendientes(), ['2', '1']);
+  completa(1); completa(2); completa(3);
+  assert.deepEqual(fichasPendientes(), []);
+  lista(1, 6); lista(2, null); lista(3, null);
+  assert.deepEqual(fichasPendientes(), ['2', '1']); // cambia de mánager, y vendido a Mister
+  completa(1); completa(2);
+  assert.deepEqual(fichasPendientes(), []);
+});
+
+test('el mercado se lee de su pantalla: quien ya no sale deja de estar en venta', async () => {
+  const fin = Math.ceil(Date.now() / 1000) * 1000 + 36e5;
+  guardarJugador({ id: 1, name: 'Libre', value: 5e6 });
+  guardarJugador({ id: 2, name: 'De otro', value: 8e6 });
+  guardarJugador({ id: 3, name: 'Ya vendido', value: 3e6, market: { id: 9, price: 3e6 } });
+  filasDelMercado = [filaDeMercado({ id: '1', precio: 4.9e6, fin, puja: '5.140.220' }), filaDeMercado({ id: '2', precio: 8e6, dueno: '77', fin })];
+  await pedirMercado();
+  const j = (id) => estado.jugadores.get(id);
+  assert.deepEqual([pedidas[0].url, pedidas[0].type, pedidas[0].data], ['/market', 'POST', undefined]);
+  assert.deepEqual([j('1').salida, j('1').cierre, j('1').puja], [4.9e6, fin, 5140220]);
+  assert.deepEqual(['1', '2', '3'].map((id) => enMercado(j(id))), [true, true, false]);
+  assert.equal(enMercado(j('1'), fin + 1), false);
+  // Si llega otra página (la de entrar, por ejemplo), no se vacía lo que se sabía.
+  filasDelMercado = [];
+  assert.equal(guardarMercado(new DOMParser().parseFromString('')), 0);
+  assert.equal(enMercado(j('1')), true);
+});
+
+test('a quién fichar hoy: los que se pueden conseguir, y a quién vender para pagarlos', () => {
+  const fin = Math.ceil(Date.now() / 1000) * 1000 + 36e5;
+  estado.yo.id = '1';
+  // Un once de 4-3-3 y dos suplentes: el portero 20 y el defensa 21, los más baratos.
+  const mios = [1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4].map((position, i) => ({ id: i + 1, position, avg: 4 }));
+  mios.push({ id: 20, position: 1, avg: 3, value: 7e6 }, { id: 21, position: 2, avg: 3, value: 6e6 });
+  for (const j of mios) guardarJugador({ name: 'J' + j.id, value: 10e6, points: 60, id_uc: 1, ...j });
+  guardarPlantilla(mios.map((j) => j.id));
+  const de = (id, mas) => guardarJugador({ id, name: 'J' + id, position: 4, avg: 9, points: 135, value: 20e6, id_uc: 2, uc_name: 'Ana', clause: 30e6, ...mas });
+  de(50); // cláusula
+  de(51, { shield: '3 horas' });
+  de(52, { status: 'injury' });
+  de(53, { id_uc: null, clause: null }); // libre, en el mercado
+  de(54, { id_uc: null, clause: null }); // libre, sin salir al mercado
+  de(55, { clause: 90e6 }); // lo vende su dueño
+  filasDelMercado = [filaDeMercado({ id: '53', precio: 20e6, fin }), filaDeMercado({ id: '55', precio: 20e6, dueno: '2', fin })];
+  guardarMercado(new DOMParser().parseFromString(''));
+  Object.assign(estado.saldo, { actual: 25e6, futuro: 25e6, pujaMax: 60e6 });
+  estado.version++;
+  const ver = () => Object.fromEntries(fichajesParaPuntuar().map((c) => [c.jugador.id, [c.via, c.precio, c.ventas?.map((j) => j.id)]]));
+  const r = ver();
+  assert.deepEqual(Object.keys(r).sort(), ['50', '53', '55']);
+  assert.deepEqual([r[50], r[55]], [['clausula', 30e6, ['21']], ['oferta', 21e6, []]]);
+  assert.deepEqual([r[53][0], r[53][1] > 20e6], ['mercado', true]);
+  // Marcado como «no vender»: se propone a otro.
+  ajustes.intocables = ['21'];
+  assert.deepEqual(ver()[50][2], ['20']);
+  // Con las cláusulas cerradas, solo los que están en venta.
+  estado.jornada = { numero: 3, inicio: Date.now() + 36e5 };
+  estado.version++;
+  assert.deepEqual(Object.keys(ver()).sort(), ['53', '55']);
+});
+
+test('novedades: desde la última vez que se vieron, aunque se cierre Mister entre medias', (t) => {
+  let hora = Date.parse('2026-12-20T09:00:00');
+  t.mock.method(Date, 'now', () => hora);
+  Object.assign(estado.yo, { id: '1', plantilla: ['10'] });
+  const de = (id, dueno, mas) => guardarJugador({ id, name: 'J' + id, value: 10e6, id_uc: dueno, uc_name: 'M' + dueno, clause: 15e6, ...mas });
+  const leer = (horas, cambios = () => {}) => { hora += horas * 36e5; antesDeLeer(); cambios(); trasLeer(); };
+  const tipos = () => { const n = novedades(); return [...n.tuyas, ...n.liga].map((x) => x.tipo + x.id); };
+
+  assert.equal(novedades(), null);
+  de(10, 1); de(20, 2); de(30, null); de(40, 2);
+  leer(0);
+  const primera = hora;
+  assert.deepEqual([tipos(), porVer()], [[], false]);
+
+  // Pujas después de la primera lectura; por la mañana se lo ha llevado otro.
+  hora += 36e5;
+  estado.jugadores.get('30').puja = 6e6;
+  leer(20, () => { de(30, 2); estado.jugadores.get('30').puja = null; de(20, 2, { clause: 20e6 }); });
+  assert.deepEqual([tipos(), porVer(), novedades().tuyas[0].puja], [['puja30', 'clausula20'], true, 6e6]);
+
+  // Mientras no se vean, se acumulan.
+  leer(10, () => de(40, 3));
+  assert.deepEqual(tipos(), ['puja30', 'fichaje40', 'clausula20']);
+  marcarVistas();
+  assert.equal(porVer(), false);
+
+  // Vistas hace poco: siguen ahí, y no avisan otra vez.
+  leer(1);
+  assert.deepEqual([tipos().length, porVer(), novedades().desde], [3, false, primera]);
+
+  // Más tarde, y tras cerrar y volver a abrir, solo sale lo nuevo.
+  const ultima = hora;
+  guardarAhora();
+  estado.novedades = { base: null, previa: null, pujas: {}, vistas: 0, firma: '' };
+  cargar();
+  leer(8, () => de(20, null));
+  assert.deepEqual([tipos(), porVer(), novedades().desde, estado.novedades.pujas], [['venta20'], true, ultima, {}]);
+});
+
+test('el historial se guarda comprimido, y el de la 1.0 se sigue leyendo', () => {
+  caja.set('mistertools_history', JSON.stringify({ 7: { n: 'Ana', s: [['2026-12-01', 5e6], ['2026-12-03', 6e6]] } }));
+  caja.set('mistertools_squad', '["7"]');
+  caja.set('mistertools_players', '{"7":{"name":"Ana","value":6000000}}');
+  cargar();
+  const antes = structuredClone(estado.historial);
+  assert.deepEqual(antes[7], { n: 'Ana', s: [['2026-12-01', 5e6], ['2026-12-03', 6e6]] });
+  assert.equal(estado.yo.valorEquipo, 6e6); // sin esperar a leerlo otra vez
+  guardarAhora();
+  assert.equal(caja.get('mistertools_history'), '{"7":{"n":"Ana","d":"2026-12-01","v":[5000,0,6000]}}');
+  cargar();
+  assert.deepEqual(estado.historial, antes);
+});
+
+test('se guarda cualquier cambio, aunque no cambie la longitud ni esté al final', () => {
+  for (let id = 1; id < 9; id++) guardarJugador({ id, name: 'Jugador ' + id, value: 5e6 });
+  guardarAhora();
+  estado.jugadores.get('2').value = 6e6;
+  guardarAhora();
+  assert.equal(JSON.parse(localStorage.getItem(CONFIG.prefijo + 'players'))['2'].value, 6e6);
+});
+
+test('la puja se calcula sobre el precio de salida mientras está en el mercado', () => {
+  guardarJugador({ id: 4, name: 'X', value: 11e6, market: { id: 1, price: 10.5e6 } });
+  assert.equal(salidaDe(estado.jugadores.get('4')), 10.5e6);
+  guardarJugador({ id: 4, market: null });
+  assert.equal(salidaDe(estado.jugadores.get('4')), 11e6);
 });

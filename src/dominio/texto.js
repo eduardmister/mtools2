@@ -28,6 +28,11 @@ export const conSigno = (n, formato = euros) => (vacio(n) ? '—' : signo(n) + f
 export const decimal = (n, d = 1) => (vacio(n) ? '—' : Number(n).toFixed(d).replace('.', ',').replace('-', MINUS));
 export const porcentaje = (n, d = 1) => (vacio(n) ? '—' : signo(n) + decimal(n, d) + ' %');
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+/** ["Ana", "Leo", "Iker"] -> "Ana, Leo e Iker" */
+export function enumerar(l) {
+  const ultimo = l[l.length - 1] ?? '';
+  return l.length < 2 ? ultimo : `${l.slice(0, -1).join(', ')} ${/^h?i(?![aeiou])/.test(normalizar(ultimo)) ? 'e' : 'y'} ${ultimo}`;
+}
 
 /** Letras "small caps" que algunos mánagers usan en el nombre -> letra normal. */
 const VERSALITAS = Object.fromEntries(
@@ -63,6 +68,8 @@ export const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 
 
 export const fechaCorta = (ms) =>
   (ms ? new Date(ms).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—');
+/** "20 dic" */
+export const diaMes = (ms) => new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 export const fechaHora = (ms) =>
   new Date(ms).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 

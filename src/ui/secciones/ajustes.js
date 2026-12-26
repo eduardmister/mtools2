@@ -43,6 +43,7 @@ export function ajustesSeccion(repintar) {
       interruptor('Tecla 1 para volver atrás', null, 'atajoAtras', repintar)),
 
     h('div.mini-list', {}, etiqueta('Tus datos'),
+      interruptor('Actualizar los datos solo', `Al abrir Mister, si tienen más de ${CONFIG.horasEntreLecturas} horas o ha cambiado el mercado`, 'autoActualizar', repintar),
       h('div.botones', {},
         botonAsync('Descargar plantilla (CSV)', async () => exportarPlantilla()),
         botonAsync('Guardar copia', async () => { exportarArchivo(); return 'Descargada'; }),

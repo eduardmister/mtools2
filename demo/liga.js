@@ -52,7 +52,7 @@ const crear = (id, e, o) => {
   return {
     id: String(id), name: o.name || mayusculas(e.nombreNorm), position: o.position, id_team: idEquipo(e?.equipo) || 1, value: valor, previousValue: valor - (e?.cambio || 0),
     points: Math.round((o.avg || 5) * 17), avg: o.avg ?? e?.media ?? 0, clause: { floor: base, multiplier: o.mult, value: Math.round(base * o.mult), percentage: (o.mult - 1) * 100 },
-    owner: o.owner, market: { id: o.venta ? id : null, price: valor }, clausesRank: o.rank ?? null, injury: BAJAS[e?.sancionado ? 'sancion' : e?.lesion] || [], slug: e?.slug || 'jugador',
+    owner: o.owner, market: { id: o.venta ? id : null, price: valor - 2 * (e?.cambio || 0) }, clausesRank: o.rank ?? null, injury: BAJAS[e?.sancionado ? 'sancion' : e?.lesion] || [], slug: e?.slug || 'jugador',
   };
 };
 
@@ -76,34 +76,62 @@ const saldo = (m) => ({ id: m.id, name: m.name, balance: m.balance, value: valor
 export const managers = MANAGERS.map((m) => ({ ...saldo(m), points: m.points, jugadores: plantillaDe(m.id).length }));
 
 const buscar = (n) => jugadores.find((j) => normalizar(j.name).includes(n));
-const mov = (jugador, de, a, price, date, clausula) => ({ jugador, de, a, price, date, clausula });
+const mov = (jugador, de, a, price, dias, date, clausula) => ({ jugador, de, a, price, dias, date, clausula });
 const nombre = Object.fromEntries(MANAGERS.map((m) => [m.id, m.name]));
+const conNombres = (m) => ({ ...m, deNombre: nombre[m.de] || 'Mister', aNombre: nombre[m.a] || 'Mister' });
+const [robado, vendido, mio] = [jugadores[20], ...jugadores.filter((j) => !j.owner)];
+robado.owner = '102';
 export const feed = [
-  mov(buscar('lamine'), '102', '101', 80_000_176, '3 h', true),
-  mov(buscar('baena'), YO, null, 17_337_870, '1 d'),
-  mov(jugadores[20], '103', '102', 31_250_000, '2 d', true),
-  mov(jugadores[25], '104', null, 9_810_000, '4 d'),
-  mov(jugadores[20], null, '103', 18_400_000, '2 sem'),
-  mov(jugadores[25], null, '104', 11_200_000, '3 sem'),
-  mov(buscar('baena'), null, YO, 14_791_150, '1 mes'),
-].map((m) => ({ ...m, deNombre: nombre[m.de] || 'Mister', aNombre: nombre[m.a] || 'Mister' }));
+  mov(buscar('lamine'), '102', '101', 80_000_176, 0, '3 h', true),
+  mov(mio, YO, null, 17_337_870, 1, '1 d'),
+  mov(robado, '103', '102', 31_250_000, 2, '2 d', true),
+  mov(vendido, '104', null, 9_810_000, 4, '4 d'),
+  mov(robado, null, '103', 18_400_000, 15, '2 sem'),
+  mov(vendido, null, '104', 11_200_000, 22, '3 sem'),
+  mov(mio, null, YO, 14_791_150, 31, '1 mes'),
+].map(conNombres);
 
 const duenoDe = (id) => (id ? { id, name: nombre[id] } : null);
-const serie = (j) => {
-  const v = historico.valores[j.slug] || [];
-  return v.map((x, i) => ({ date: new Date(historico.fechas[i]).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }), value: x * 1000 })).filter((p) => p.value);
+const ULTIMO = historico.fechas.length - 1;
+const fechaMister = (i) => new Date(historico.fechas[i]).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const serie = (j) => (historico.valores[j.slug] || []).map((x, i) => ({ date: fechaMister(i), value: x * 1000 })).filter((p) => p.value);
+
+/**
+ * Traspasos de un jugador, como los da su ficha. Los que no salen en el feed son
+ * inventados: llegan de Mister por algo más que su precio de salida, y a uno de
+ * cada cuatro se lo ha llevado luego otro pagando su cláusula.
+ */
+function traspasos(j) {
+  const hace = (dias) => (historico.valores[j.slug]?.[ULTIMO - dias] || 0) * 1000;
+  let l = feed.filter((m) => m.jugador === j);
+  if (!l.length && j.owner) {
+    const n = Number(j.id);
+    const dias = 12 + ((n * 7) % 40);
+    const prima = 1 + ((n * 13) % 10) / 60 + 2 * Math.max(0, hace(dias + 2) / hace(dias + 5) - 1);
+    const antes = n % 4 ? j.owner : MANAGERS.find((m) => m.id !== j.owner && m.id !== YO).id;
+    l = [mov(j, null, antes, Math.round(hace(dias + 2) * prima), dias)];
+    if (antes !== j.owner) l.push(mov(j, antes, j.owner, Math.round(hace(1 + (n % 11)) * 1.5), 1 + (n % 11), '', true));
+  }
+  return Object.fromEntries(l.map(conNombres).map((m, i) => [i, {
+    date: fechaMister(ULTIMO - m.dias), from: m.deNombre, to: m.aNombre, id_uc_from: m.de, id_uc_to: m.a, price: m.price, type: m.clausula ? 'clause' : 'market',
+  }]));
+}
+const ficha = (id) => {
+  const j = jugadores.find((x) => x.id === String(id));
+  return j && { ...j, owner: duenoDe(j.owner), clausesRanking: j.clausesRank, transfer: j.owner ? { price: j.clause.floor } : null };
 };
 
 /** Respuestas de /ajax/, con la misma forma que las de Mister. */
 export const ajax = {
-  'player-community-info': ({ id_player: id }) => {
-    const j = jugadores.find((x) => x.id === id);
-    if (!j) return null;
-    const pts = serie(j);
-    return { player: { ...j, owner: duenoDe(j.owner), clausesRanking: j.clausesRank, transfer: j.owner ? { price: j.clause.floor } : null }, values_chart: { points: pts, max: pts.reduce((a, b) => (b.value > a.value ? b : a), pts[0]), min: pts.reduce((a, b) => (b.value < a.value ? b : a), pts[0]) } };
-  },
+  'player-community-info': ({ id_player: id }) => { const player = ficha(id); return player && { player }; },
   'sw/users-balances': () => ({ balances: MANAGERS.map(saldo) }),
-  'sw/players': ({ offset }) => {
+  'sw/players': ({ offset, id }) => {
+    if (id) {
+      const player = ficha(id);
+      const points = player && serie(player);
+      const extremo = (f) => points.reduce((a, b) => (f(b.value, a.value) ? b : a), points[0]);
+      return player && { player, owners: traspasos(jugadores.find((j) => j.id === id)), values_chart: { points, max: extremo((x, y) => x > y), min: extremo((x, y) => x < y) } };
+    }
     const n = Number(offset) || 0;
     return { players: [...jugadores].sort((a, b) => b.value - a.value).slice(n, n + 50).map(({ clause, owner, market, injury, previousValue, ...j }) => ({
       ...j, clause: clause.value, shield: 0, id_uc: owner, uc_name: nombre[owner] ?? null, is_mine: owner === YO ? 1 : 0, id_market: null,
@@ -125,7 +153,10 @@ export const ajax = {
     return { progression: { users: MANAGERS.map((m) => ({ user: { id_uc: m.id, name: m.name, total_points: m.points }, progression: progresion[m.id] })), gameweeks: Array.from({ length: n }, (_, i) => 'J' + jornada(i + 1)) } };
   },
 };
+/** Tu puja por un jugador libre: Mister la descuenta del saldo futuro y de la puja máxima. */
+const deseado = jugadores.filter((j) => !j.owner && j.market.id)[4];
+export const puja = { id: deseado.id, importe: Math.round(deseado.market.price * 1.03) };
 export const inicial = () => ({
-  yo: YO, managers, jugadores, feed, ahora,
-  balance: { current: MANAGERS[0].balance, future: MANAGERS[0].balance, maxDebt: saldo(MANAGERS[0]).maxDebt },
+  yo: YO, managers, jugadores, feed, ahora, puja,
+  balance: { current: MANAGERS[0].balance, future: MANAGERS[0].balance - puja.importe, maxDebt: saldo(MANAGERS[0]).maxDebt - puja.importe },
 });

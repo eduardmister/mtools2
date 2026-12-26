@@ -1,6 +1,8 @@
 /** Lee y completa la pantalla de Mister que haya delante. */
+import { completarValores } from '../nucleo/consultas.js';
 import { ajustes, cambio, estado, fallo } from '../nucleo/estado.js';
-import { guardarMiSaldo, guardarPlantilla, guardarSaldo } from '../nucleo/ingesta.js';
+import { guardarMiSaldo, guardarPlantilla, guardarSaldo, sumarPlantilla } from '../nucleo/ingesta.js';
+import { FILA, apuntarEnVenta, leerFilaDeMercado } from '../nucleo/mercado.js';
 import { pintarAlineacion } from './alineacion.js';
 import { quitar } from './dom.js';
 import { pintarEvolucion } from './evolucion.js';
@@ -11,7 +13,6 @@ import { aplicarTema } from './tema.js';
 
 /** Un fallo en una parte no impide las demás. */
 const paso = (nombre, f) => { try { return f(); } catch (e) { fallo(nombre, e); return null; } };
-const entero = (el, attr) => parseInt(el.getAttribute(attr), 10) || null;
 
 /** Pantalla "Equipo": la plantilla propia y quién está en venta. */
 function leerMiEquipo() {
@@ -31,8 +32,7 @@ function leerMiEquipo() {
   const antes = estado.yo.plantilla.join();
   guardarPlantilla(ids);
   document.querySelectorAll(SEL.fila).forEach(leerFila);
-  const valores = estado.yo.plantilla.map((id) => estado.jugadores.get(id)?.value);
-  if (valores.every(Boolean)) estado.yo.valorEquipo = valores.reduce((a, b) => a + b, 0);
+  sumarPlantilla();
   return estado.yo.plantilla.join() !== antes;
 }
 
@@ -42,28 +42,29 @@ const leerMiSaldo = () => {
   return b && typeof b === 'object' ? guardarMiSaldo(b) : false;
 };
 
+function leerMovimientos() {
+  const nuevos = leerFeed();
+  if (nuevos) completarValores();
+  return nuevos > 0;
+}
+
 function pintarFilas(planificar) {
   if (!ajustes.indicadores) {
     quitar('indicadores');
     quitar('variacion');
     return;
   }
-  document.querySelectorAll(SEL.mercado).forEach((li) => {
+  // Primero se leen todas: así las cuentas de la liga entera se hacen una vez y no por fila.
+  document.querySelectorAll(SEL.fila).forEach(leerFila);
+  document.querySelectorAll(FILA).forEach((li) => {
     const fila = li.querySelector(SEL.fila);
-    if (!fila) return;
-    const fin = entero(li, 'data-ends');
-    const dueno = li.getAttribute('data-owner')?.trim();
-    // El botón verde de pujar lleva escrita tu puja.
-    const puja = li.querySelector('.btn-bid.btn--accent[data-popup="bid"]');
-    pintarJugador(fila, {
-      precio: entero(li, 'data-price'),
-      dueno: dueno && dueno !== '0' ? dueno : null,
-      fin: fin && (fin < 1e12 ? fin * 1000 : fin),
-      oferta: puja ? parseInt(puja.textContent.replace(/\D/g, ''), 10) || null : null,
-    }, planificar);
+    const m = fila && leerFilaDeMercado(li);
+    if (!m) return;
+    apuntarEnVenta(m);
+    pintarJugador(fila, m, planificar);
   });
   document.querySelectorAll(SEL.fila).forEach((fila) => {
-    if (fila.closest(SEL.mercado)) return;
+    if (fila.closest(FILA)) return;
     if (fila.querySelector(SEL.usuario)) pintarManager(fila);
     else if (fila.querySelector(SEL.foto)) pintarJugador(fila, null, planificar);
   });
@@ -74,7 +75,7 @@ export function repasar(planificar) {
   const cambios = [
     paso('el saldo', leerMiSaldo),
     paso('tu equipo', leerMiEquipo),
-    paso('el feed', leerFeed),
+    paso('el feed', leerMovimientos),
   ].some(Boolean);
   paso('los saldos', () => leerSaldosDePantalla(guardarSaldo));
   paso('las filas', () => pintarFilas(planificar));

@@ -50,5 +50,7 @@ export function subirPorEncimaDe(j, limite, compra = null) {
   if (!c) return null;
   const paso = c.base * REGLAS.tramo;
   const tramos = c.actual > limite ? 0 : Math.floor((limite - c.actual) / paso) + 1;
+  // Mister no deja pasar de ×4: si ni así basta, no se puede proteger.
+  if (tramos && c.multiplicador + tramos * REGLAS.tramo > REGLAS.multiplicadorMaximo + 0.01) return null;
   return { tramos, nueva: c.actual + tramos * paso, coste: Math.round(tramos * c.base * REGLAS.costeTramo) };
 }

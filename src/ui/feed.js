@@ -1,9 +1,11 @@
 /** Feed de Inicio: guarda compras, ventas y clausulazos y enseña el beneficio. */
-import { corto, euros, instanteDelFeed, leerEuros, normalizar, plural, porcentaje } from '../dominio/texto.js';
+import { conSigno, corto, euros, fechaCorta, instanteDelFeed, leerEuros, normalizar, plural, porcentaje } from '../dominio/texto.js';
 import { anotar, beneficio, claveTx } from '../dominio/transacciones.js';
 import { estado } from '../nucleo/estado.js';
-import { flecha, h } from './dom.js';
+import { flecha, h, sinPropagar } from './dom.js';
 import { colocar } from './filas.js';
+import { linea, lista } from './piezas.js';
+import { abrirVentana } from './ventana.js';
 
 const idUsuario = (a) => a?.getAttribute('href')?.match(/users\/(\d+)/)?.[1] || null;
 
@@ -30,6 +32,12 @@ export function leerTarjeta(el) {
   };
 }
 
+const abrirBeneficio = (b) => abrirVentana(b.venta.playerName || 'Venta', lista(`Venta de ${b.venta.fromName}`,
+  linea('Comprado', `${euros(b.compra.price)} · ${fechaCorta(b.compra.ts)}`),
+  linea('Vendido', `${euros(b.venta.price)} · ${fechaCorta(b.venta.ts)}`),
+  linea(b.total >= 0 ? 'Gana' : 'Pierde', `${conSigno(b.total)}${b.pct == null ? '' : ` (${porcentaje(b.pct, 0)})`}`, { tono: b.total >= 0 ? 'pos' : 'neg' }),
+  linea('Lo ha tenido', plural(b.dias, 'día', 'días'))));
+
 /** Devuelve cuántas transacciones eran nuevas. */
 export function leerFeed() {
   let nuevas = 0;
@@ -42,9 +50,10 @@ export function leerFeed() {
       const precio = el.querySelector('.price');
       const b = beneficio(estado.transacciones, estado.transacciones[claveTx(tx)]);
       colocar(precio.parentNode, 'beneficio', b ? `${b.total}|${b.dias}` : '', () =>
-        h('span.mst-chip.' + (b.total >= 0 ? 'mst-bien' : 'mst-mal'), {
+        h('button.mst-chip.' + (b.total >= 0 ? 'mst-bien' : 'mst-mal'), {
+          type: 'button', onclick: sinPropagar(() => abrirBeneficio(b)),
           title: `Comprado por ${euros(b.compra.price)}, vendido por ${euros(b.venta.price)} tras ${plural(b.dias, 'día', 'días')}`,
-        }, flecha(b.total), h('b', {}, corto(Math.abs(b.total))), b.pct != null && ` ${porcentaje(b.pct, 0)}`, ` · ${b.dias} d`));
+        }, flecha(b.total), h('b', {}, corto(Math.abs(b.total))), h('span.mst-detalle', {}, `${b.pct == null ? '' : porcentaje(b.pct, 0) + ' · '}${b.dias} d`)));
     }
   }
   return nuevas;

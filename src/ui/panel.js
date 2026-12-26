@@ -1,6 +1,7 @@
 /** Panel flotante (hoja inferior en el móvil) con cinco secciones. */
 import { haceCuanto } from '../dominio/texto.js';
 import { ajustar, ajustes, alCambiar, estado, fallo } from '../nucleo/estado.js';
+import { porVer } from '../nucleo/novedades.js';
 import { h, icono, marca, nuestro } from './dom.js';
 import { cambiarTema } from './tema.js';
 import { capa } from './ventana.js';
@@ -61,6 +62,7 @@ export function pintarPanel() {
     el?.focus({ preventScroll: true });
     if (cursor != null) el?.setSelectionRange?.(cursor, cursor);
   }
+  panel.querySelector('[data-tab="resumen"]').classList.toggle('con-novedad', clave !== 'resumen' && porVer());
   const visto = ultimaLectura();
   panel.querySelector('.frescura').textContent = visto ? 'Leído ' + haceCuanto(visto) : 'Sin datos aún';
   panel.querySelector('.jornada').textContent = estado.jornada?.numero ? 'J' + estado.jornada.numero : '';
@@ -116,13 +118,21 @@ function apartarBoton() {
   const encima = [...document.querySelectorAll('.sw')].some((e) => e.offsetWidth > 0);
   if (boton.classList.contains('mst-aparte') !== encima) boton.classList.toggle('mst-aparte', encima);
 }
+/** Un punto en el botón cuando hay novedades sin ver. */
+function avisarNovedades() {
+  const hay = porVer();
+  if (boton.classList.contains('mst-novedad') === hay) return;
+  boton.classList.toggle('mst-novedad', hay);
+  boton.setAttribute('aria-label', hay ? 'Abrir MisterTools: hay novedades' : 'Abrir MisterTools');
+}
 export function ponerBoton() {
-  if (boton?.isConnected) return apartarBoton();
+  if (boton?.isConnected) { avisarNovedades(); return apartarBoton(); }
   boton = nuestro(h('button.mst-abrir', {
     type: 'button', title: 'MisterTools', 'aria-label': 'Abrir MisterTools', 'aria-expanded': 'false',
     onclick: () => (panel ? cerrarPanel() : abrirPanel()),
   }, marca(24)), 'boton');
   document.body.append(boton);
+  avisarNovedades();
   apartarBoton();
 }
 export function quitarPanel() {

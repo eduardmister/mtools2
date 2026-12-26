@@ -1,11 +1,20 @@
 /**
  * Compras, ventas y clausulazos leídos del feed.
  * Registro: { ts, playerId, playerName, price, esClausula, fromId, fromName, toId, toName }
+ * y, si se saben:
+ *   valor    lo que valía el jugador al hacerse; en una puja, su precio de salida
+ *   impulso  lo que había cambiado su valor en los tres días anteriores (0,05 = +5 %)
+ *   exacta   la fecha viene de la ficha del jugador, no del feed
+ *   mirada   ya se ha buscado en su ficha: no hay que volver a pedirla
  */
-import { normalizar } from './texto.js';
+import { fechaDeTexto, fechaLocal, normalizar } from './texto.js';
 
 const quien = (id, nombre) => normalizar(nombre) || String(id || '?');
 const esMister = (nombre) => normalizar(nombre) === 'mister';
+const DIA = 864e5;
+
+/** Alguien se lo lleva pujando a Mister. */
+export const esFichajeLibre = (t) => !t.esClausula && esMister(t.fromName) && !!t.toName && !esMister(t.toName);
 
 /**
  * Identidad de una transacción. NO incluye la fecha: el feed solo dice "hace
@@ -28,17 +37,101 @@ const juntar = (a, b) => ({
   fromName: a.fromName || b.fromName || null,
   toId: a.toId || b.toId || null,
   toName: a.toName || b.toName || null,
-  // El feed redondea la antigüedad hacia abajo: la más antigua es la más exacta.
-  ts: Math.min(a.ts || Infinity, b.ts || Infinity),
+  // Manda la fecha de la ficha. El feed redondea la antigüedad hacia abajo: de
+  // dos lecturas suyas, la más antigua es la más exacta.
+  ts: a.exacta ? a.ts : b.exacta ? b.ts : Math.min(a.ts || Infinity, b.ts || Infinity),
+  ...Object.fromEntries(['valor', 'impulso', 'exacta', 'mirada'].map((k) => [k, a[k] ?? b[k]]).filter(([, v]) => v != null)),
 });
 
 /** Añade a `mapa` y dice si era nueva. */
 export function anotar(mapa, tx) {
   if (!tx || tx.price == null) return false;
+  // Hay tarjetas del feed que repiten el mismo enlace en los dos lados: no se sabe de quién es.
+  if (tx.fromId && tx.fromId === tx.toId) tx = { ...tx, fromId: null, toId: null };
   const k = claveTx(tx);
   const previa = mapa[k];
   mapa[k] = juntar(tx, previa || tx);
   return !previa;
+}
+
+/**
+ * Valor e impulso del jugador al hacerse el movimiento, o null.
+ *  - Puja: el precio de salida, que es lo que valía al salir al mercado, dos
+ *    días antes de resolverse. No se puede ofrecer menos: medido en 145 fichajes
+ *    reales, ninguno baja de ahí y muchos lo pagan justo.
+ *  - Venta o cláusula: el valor de ese día.
+ */
+function alHacerse(t, serie) {
+  const puja = esFichajeLibre(t);
+  // La fecha del feed está redondeada: puede bailar un día.
+  const dias = puja ? [-2, -1] : t.exacta ? [0] : [0, -1, 1];
+  const valorEn = (d) => serie.get(fechaLocal(t.ts + d * DIA));
+  const hay = dias.filter(valorEn);
+  const dia = (puja ? hay.find((d) => valorEn(d) === t.price) ?? hay.find((d) => valorEn(d) <= t.price) : null) ?? hay[0];
+  if (dia == null) return null;
+  const antes = valorEn(dia - 3);
+  return { valor: valorEn(dia), ...(antes ? { impulso: Math.round((valorEn(dia) / antes - 1) * 1000) / 1000 } : {}) };
+}
+
+/** Completa valor e impulso en los movimientos que no los tienen. `serieDe(id)` -> [[fecha, valor]]. */
+export function ponerValores(mapa, serieDe) {
+  const series = new Map();
+  let n = 0;
+  for (const t of Object.values(mapa)) {
+    if (!t.playerId || !t.ts || (t.valor && t.impulso != null)) continue;
+    if (!series.has(t.playerId)) series.set(t.playerId, new Map(serieDe(t.playerId) || []));
+    const r = alHacerse(t, series.get(t.playerId));
+    if (!r || (t.valor && r.impulso == null)) continue;
+    Object.assign(t, r);
+    n++;
+  }
+  return n;
+}
+
+/**
+ * Traspasos de un jugador según su ficha: traen la fecha exacta y también los
+ * que nunca han pasado por el feed. Devuelve cuántos eran nuevos.
+ * @param {{date, from, to, price, type, id_uc_from, id_uc_to}[]} traspasos
+ * @param {[string, number][]} serie  valores de la gráfica de la ficha
+ */
+export function anotarTraspasos(mapa, { id, nombre }, traspasos, serie) {
+  const esSuyo = (t) => (t.playerId ? String(t.playerId) === String(id) : normalizar(t.playerName) === normalizar(nombre));
+  const mismo = (idA, a, idB, b) => (idA && idB ? String(idA) === String(idB) : normalizar(a) === normalizar(b));
+  let n = 0;
+  for (const o of traspasos) {
+    const fecha = fechaDeTexto(o.date);
+    if (!fecha || !(o.price > 0)) continue;
+    const tx = {
+      ts: Date.parse(fecha + 'T12:00:00'), exacta: true, playerId: String(id), playerName: nombre || null,
+      price: Number(o.price), esClausula: o.type === 'clause',
+      fromId: o.id_uc_from ? String(o.id_uc_from) : null, fromName: o.from || null,
+      toId: o.id_uc_to ? String(o.id_uc_to) : null, toName: o.to || null,
+    };
+    // El mismo leído en el feed, aunque un mánager se haya cambiado el nombre.
+    const previo = Object.entries(mapa).find(([, t]) => esSuyo(t) && t.price === tx.price && !!t.esClausula === tx.esClausula
+      && Math.abs(t.ts - tx.ts) < 40 * DIA && mismo(t.fromId, t.fromName, tx.fromId, tx.fromName) && mismo(t.toId, t.toName, tx.toId, tx.toName));
+    if (previo) {
+      const [k, t] = previo;
+      delete mapa[k];
+      Object.assign(tx, { fromName: t.fromName || tx.fromName, toName: t.toName || tx.toName, valor: t.valor, impulso: t.impulso });
+    }
+    if (anotar(mapa, tx) && !previo) n++;
+  }
+  // Con la fecha exacta, el valor puede ser el de otro día: se mira otra vez.
+  const valores = new Map(serie || []);
+  for (const t of Object.values(mapa)) if (esSuyo(t)) Object.assign(t, alHacerse(t, valores), { mirada: true });
+  return n;
+}
+
+/** Ids de jugadores con clausulazos o pujas sin valorar, de lo más reciente a lo más antiguo. */
+export function sinValorar(mapa) {
+  const l = Object.values(mapa).filter((t) => !t.mirada && t.playerId && (!t.valor || t.impulso == null)).sort((a, b) => b.ts - a.ts);
+  const ids = (f) => [...new Set(l.filter(f).map((t) => String(t.playerId)))];
+  return { clausulazos: ids((t) => t.esClausula), fichajes: ids(esFichajeLibre) };
+}
+/** Su ficha ya no se puede leer: para no volver a pedirla cada vez. */
+export function darPorMirado(mapa, id) {
+  for (const t of Object.values(mapa)) if (String(t.playerId) === String(id)) t.mirada = true;
 }
 
 /** Limpia un registro guardado (con claves antiguas y repetidos). */

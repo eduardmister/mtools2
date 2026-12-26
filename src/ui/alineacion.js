@@ -1,13 +1,14 @@
 /** Pantalla de alineación: vista por jugador, resumen y avisos del once. */
 import { CONFIG } from '../config.js';
 import { idDeEscudo } from '../dominio/equipos.js';
-import { corto, decimal, plural } from '../dominio/texto.js';
-import { bajaDe, fichaExterna, miPlantilla, rivalDe, valorDe, variacionHoy } from '../nucleo/consultas.js';
+import { corto, decimal } from '../dominio/texto.js';
+import { bajaDe, fichaExterna, miPlantilla, previsionDe, rivalDe, valorDe, variacionHoy } from '../nucleo/consultas.js';
 import { ajustar, ajustes, estado } from '../nucleo/estado.js';
 import { h, icono, sinPropagar } from './dom.js';
 import { abrirFicha } from './ficha.js';
 import { exportarPlantilla } from './csv.js';
 import { colocar } from './filas.js';
+import { abrirMejorOnce, resumenOnce } from './once.js';
 import { nota } from './piezas.js';
 import { abrirVentana } from './ventana.js';
 
@@ -85,18 +86,25 @@ export function pintarAlineacion() {
   }
 
   const once = jugadores.filter((x) => x.titular).slice(0, 11);
+  // El once puesto, para compararlo con el mejor. Solo si es el tuyo.
+  const mios = new Set(estado.yo.plantilla);
+  if (once.length === 11 && once.every((x) => mios.has(x.id))) {
+    estado.yo.once = once.map((x) => x.id);
+    estado.yo.capitan = once.find((x) => x.capitan)?.id || null;
+  }
+  const mejor = resumenOnce();
   const conDato = once.filter((x) => x.ext?.probabilidad != null);
   const suma = (l, f) => l.reduce((a, x) => a + (Number(f(x)) || 0), 0);
   const conMedia = once.filter((x) => x.media);
   const cifras = [
     ['Titulares probables', `${conDato.filter((x) => x.ext.probabilidad >= CONFIG.titularidad.alta).length} de ${once.length}`],
     conDato.length && ['Titularidad media', Math.round(suma(conDato, (x) => x.ext.probabilidad) / conDato.length) + ' %'],
-    conMedia.length && ['Puntos esperados', decimal(suma(conMedia, (x) => x.media)), `Suma de las medias de ${plural(conMedia.length, 'jugador', 'jugadores')}`],
+    conMedia.length && ['Puntos esperados', decimal(suma(once, (x) => previsionDe(x.j).puntos)), 'Lo que cabe esperar de su media × probabilidad de ser titular, según el rival y el campo. Sin el extra del capitán'],
     ['Valor del once', corto(suma(once, (x) => x.valor))],
   ].filter(Boolean);
   const lista = avisos(once);
 
-  const firma = JSON.stringify([ajustes.vistaAlineacion, cifras, lista, miPlantilla().length]);
+  const firma = JSON.stringify([ajustes.vistaAlineacion, cifras, lista, miPlantilla().length, mejor && [mejor.titulo, mejor.detalle]]);
   colocar(campo.parentNode, 'alineacion', firma, () => h('div.mst-caja', {},
     h('div.mst-barra', {},
       Object.entries(VISTAS).map(([k, t]) => h('button.mst-vista' + (k === ajustes.vistaAlineacion ? '.mst-on' : ''), {
@@ -107,5 +115,7 @@ export function pintarAlineacion() {
         type: 'button', title: 'Descargar tu plantilla para Excel', 'aria-label': 'Descargar tu plantilla en CSV', onclick: sinPropagar(() => { try { exportarPlantilla(); } catch (e) { abrirVentana('Plantilla en CSV', nota('No se ha podido: ' + e.message + '.')); } }),
       }, icono.bajar(12), h('span', {}, 'CSV'))),
     h('div.mst-cifras', {}, cifras.map(([n, v, t]) => h('div', { title: t }, h('b', {}, v), h('span', {}, n)))),
+    mejor && h('button.mst-mejor', { type: 'button', onclick: sinPropagar(abrirMejorOnce) },
+      h('span', {}, h('b', {}, mejor.mejora ? 'Puedes mejorar tu once: ' : 'Mejor once: ', mejor.titulo), h('small', {}, mejor.detalle)), h('span.mst-ver', {}, 'Ver')),
     lista.length > 0 && h('ul.mst-avisos', {}, lista.map(([tono, t]) => h('li', {}, h('i.mst-punto.mst-p-' + tono, { 'aria-hidden': 'true' }), t)))), (n) => campo.before(n));
 }

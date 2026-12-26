@@ -2,8 +2,8 @@
 import { CONFIG, REGLAS, margenDeDeuda } from '../config.js';
 
 export const estado = {
-  /** id de mánager (id_uc), nombre, valor del equipo y ids de la plantilla propia */
-  yo: { id: null, nombre: null, valorEquipo: null, plantilla: [] },
+  /** id de mánager (id_uc), nombre, valor del equipo, ids de la plantilla y, si se ha visto, el once puesto */
+  yo: { id: null, nombre: null, valorEquipo: null, plantilla: [], once: [], capitan: null },
   saldo: { actual: null, futuro: null, pujaMax: null },
   liga: { id: null, nombre: null, codigoDeuda: null, limiteVentas: null, cierreHoras: null },
   /** id -> jugador (ver nucleo/ingesta.js) */
@@ -20,6 +20,8 @@ export const estado = {
   clasificacion: {},
   /** { numero, inicio (ms) } de la próxima jornada */
   jornada: null,
+  /** Fotos de la liga para saber qué ha cambiado (ver nucleo/novedades.js). */
+  novedades: { base: null, previa: null, pujas: {}, vistas: 0, firma: '' },
   progresion: null,
   /** Sube cada vez que entran datos nuevos. */
   version: 0,
@@ -32,6 +34,7 @@ const PREDETERMINADOS = {
   indicadores: true,       // indicadores en las filas de jugadores
   verTodos: false,         // sin "+N"
   atajoAtras: true,        // tecla 1 = volver atrás
+  autoActualizar: true,    // leer los datos solos cuando son viejos
   margen: 'auto',          // auto | 0 | 0.25 | 0.5 | sin-limite
   vistaAlineacion: 'titularidad',
   seccion: 'resumen',

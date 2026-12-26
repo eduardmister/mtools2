@@ -1,9 +1,11 @@
 /** Arranque de MisterTools. Es lo que carga el marcador. */
 import { CONFIG } from './config.js';
-import { cargar, cargarCopiaRemota, cargarExterno, elegirLiga, exportarArchivo, guardarAhora, guardarPronto } from './nucleo/almacen.js';
+import { cargar, cargarCopiaRemota, cargarExterno, elegirLiga, exportarArchivo, guardarAhora, guardarPronto, lecturas } from './nucleo/almacen.js';
+import { actualizarSiToca } from './nucleo/automatico.js';
+import { completarValores } from './nucleo/consultas.js';
 import { ajustes, alCambiar, anotarRegistro, cambio, cargarAjustes, estado, fallo } from './nucleo/estado.js';
 import { guardarSesion } from './nucleo/ingesta.js';
-import { dejarDeEscuchar, escuchar, pedirCalendario, pedirSaldos } from './nucleo/red.js';
+import { dejarDeEscuchar, escuchar, pedirCalendario, pedirSaldos, tarea } from './nucleo/red.js';
 import { esNuestro, h, nuestro } from './ui/dom.js';
 import { abrirPanel, planificarFichaje, ponerBoton, quitarPanel } from './ui/panel.js';
 import { repasar } from './ui/pantalla.js';
@@ -26,6 +28,7 @@ function arrancar() {
   elegirLiga(window._FG_user?.id_community);
   cargar();
   guardarSesion(window._FG_user);
+  tarea.terminada = lecturas().completa || null;
   document.head.append(nuestro(h('style', {}, estilosTema + estilosPagina), 'estilos'));
 
   let espera = null;
@@ -55,8 +58,10 @@ function arrancar() {
     else if (history.length > 1) history.back();
   });
   oir(window, 'pagehide', guardarAhora);
+  // Al cambiar de aplicación, el iPhone puede cerrar la página sin más aviso que este.
+  oir(document, 'visibilitychange', () => { if (document.hidden) guardarAhora(); });
   // Los contadores ("cierra en 12 min") y el tema de Mister cambian solos.
-  const reloj = setInterval(() => { if (!document.hidden) programar(); }, 60_000);
+  const reloj = setInterval(() => { if (!document.hidden) { programar(); actualizarSiToca(); } }, 60_000);
   deshacer.push(() => clearInterval(reloj));
 
   const cerrar = () => {
@@ -80,8 +85,11 @@ function arrancar() {
   ponerBoton();
   repasar(planificarFichaje);
   cargarCopiaRemota().catch((e) => anotarRegistro('Copia compartida: ' + e.message))
-    .then(cargarExterno).catch((e) => fallo('los datos de FutbolFantasy', e)).then(cambio);
+    .then(cargarExterno).catch((e) => fallo('los datos de FutbolFantasy', e))
+    .then(() => { completarValores(); cambio(); });
   const consultas = setTimeout(async () => {
+    // Si los datos son viejos se lee todo; si no, solo lo que más cambia.
+    if (actualizarSiToca()) return;
     try {
       await pedirSaldos();
       if (!estado.jornada) await pedirCalendario();

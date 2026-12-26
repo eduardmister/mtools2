@@ -19,18 +19,26 @@ export function quitarCapa() {
   raiz = null;
 }
 
-/** Ventana modal (hoja inferior en el móvil). */
+/** Ventana modal (hoja inferior en el móvil). Devuelve cómo cerrarla y cómo cambiar lo que enseña. */
 export function abrirVentana(titulo, ...contenido) {
   const antes = document.activeElement;
   const cerrar = () => { fondo.remove(); antes?.focus?.({ preventScroll: true }); };
   const boton = h('button.icon-btn', { type: 'button', 'aria-label': 'Cerrar', onclick: cerrar }, icono.cerrar());
+  const cuerpo = h('div.panel-body', {}, contenido);
   const fondo = h('div.fondo', {
     onclick: (e) => { if (e.target === fondo) cerrar(); },
     onkeydown: (e) => { if (e.key === 'Escape') cerrar(); },
   }, h('section.ventana', { role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo },
     h('header.panel-header', {}, h('h2.brand-name', {}, titulo), boton),
-    h('div.panel-body', {}, contenido)));
+    cuerpo));
   capa().append(fondo);
   boton.focus({ preventScroll: true });
-  return cerrar;
+  return {
+    cerrar,
+    cambiar(...nuevo) {
+      const y = cuerpo.scrollTop;
+      cuerpo.replaceChildren(...h('div', {}, nuevo).childNodes);
+      cuerpo.scrollTop = y;
+    },
+  };
 }

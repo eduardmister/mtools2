@@ -45,6 +45,7 @@ i.mst-baja { border-top: 5px solid var(--mst-neg); }
 .mst-abrir:hover { border-color: var(--mst-body); }
 /* Zona de toque de 44 px sin agrandar el dibujo. */
 .mst-abrir::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+.mst-abrir.mst-novedad::before { content: ''; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--mst-neg); border: 2px solid var(--mst-card); }
 
 /* Cajas en alineación, ficha, perfil y clasificación */
 .mst-caja {
@@ -65,6 +66,11 @@ i.mst-baja { border-top: 5px solid var(--mst-neg); }
 .mst-cifras div { background: var(--mst-card-alt); border: 1px solid var(--mst-borde); border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column-reverse; gap: 3px; }
 .mst-cifras b { font-size: 13px; font-weight: 600; color: var(--mst-ink); }
 .mst-cifras span { font-size: 11px; color: var(--mst-label); }
+.mst-mejor { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin: 0; padding: 9px 12px; text-align: left; font: inherit; font-size: 12px; line-height: 1.4; color: var(--mst-ink); background: var(--mst-card-alt); border: 1px solid var(--mst-borde); border-radius: 12px; cursor: pointer; }
+.mst-mejor:hover { border-color: var(--mst-borde-card); }
+.mst-mejor b { font-weight: 600; }
+.mst-mejor small { display: block; font-size: 11px; color: var(--mst-label); }
+.mst-ver { flex-shrink: 0; font-size: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .mst-avisos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .mst-avisos li { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--mst-ink); }
 .mst-avisos .mst-punto { transform: translateY(-1px); }
@@ -103,19 +109,23 @@ i.mst-baja { border-top: 5px solid var(--mst-neg); }
 .mst-s5 { color: var(--mst-s5); } .mst-s6 { color: var(--mst-s6); } .mst-s7 { color: var(--mst-s7); } .mst-s8 { color: var(--mst-s8); }
 .mst-lectura { font-size: 11px; color: var(--mst-body); min-height: 16px; }
 
-.mst-abrir:focus-visible, .mst-vista:focus-visible, .mst-chip:focus-visible, .mst-nombre:focus-visible { outline: 2px solid var(--mst-ink); outline-offset: 2px; }
+.mst-abrir:focus-visible, .mst-vista:focus-visible, .mst-mejor:focus-visible, .mst-chip:focus-visible, .mst-nombre:focus-visible { outline: 2px solid var(--mst-ink); outline-offset: 2px; }
 
 @media (max-width: 600px) {
   /* Con más datos por fila, el texto salta de línea antes que empujar fuera
-     de la pantalla el botón "Gestionar" / "En venta" de Mister. */
-  .player-row { flex-wrap: wrap; }
-  .player-row > a.player { min-width: 0; flex: 1 1 220px; }
-  .player-row .info { min-width: 0; }
-  .player-row .underName { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
-  .player-row .streak-rival { flex-wrap: wrap; }
-  .player-row .streak-rival .rival { overflow: visible; flex-shrink: 0; }
-  .player-row .player-btns { flex-shrink: 0; }
-  .card-transfer .flow { flex-wrap: wrap; }
+     de la pantalla el botón "Gestionar" / "En venta" de Mister. Solo en las
+     filas con indicadores: las demás se quedan como las pinta Mister. */
+  .player-row:has(> .mst-fila) { flex-wrap: wrap; }
+  .player-row:has(> .mst-fila) > a.player { min-width: 0; flex: 1 1 220px; }
+  .player-row:has(> .mst-fila) .info { min-width: 0; }
+  .player-row:has(> .mst-fila) .underName { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+  .player-row:has(> .mst-fila) .streak-rival { flex-wrap: wrap; }
+  .player-row:has(> .mst-fila) .streak-rival .rival { overflow: visible; flex-shrink: 0; }
+  .player-row:has(> .mst-fila) .player-btns { flex-shrink: 0; }
+  /* Ventas del feed: todo en una línea. El detalle se abre al tocar el importe. */
+  .card-transfer .flow:has(> .mst-chip) { gap: 5px; }
+  .card-transfer .flow > .mst-chip { padding: 0 6px; gap: 3px; flex-shrink: 0; }
+  .mst-detalle { display: none; }
   .player-row > .mst-fila { gap: 4px; margin-top: 8px; }
   .player-row > .mst-fila > .mst-chip { padding: 0 6px; }
   .mst-chip.mst-mas { height: 28px; padding: 0 8px; }
@@ -124,5 +134,10 @@ i.mst-baja { border-top: 5px solid var(--mst-neg); }
   .mst-vista { min-height: 36px; padding: 0 10px; }
   .mst-barra { gap: 4px; }
   .mst-csv span { display: none; }
+}
+@media (max-width: 385px) {
+  .card-transfer .flow:has(> .mst-chip) { gap: 3px; margin-left: 6px; }
+  .card-transfer .flow:has(> .mst-chip) .price { font-size: 14px; }
+  .card-transfer .flow > .mst-chip { padding: 0 5px; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .mst-serie, .mst-abrir { transition: none; } }

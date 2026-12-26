@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { construir } from '../build.js';
 import { ajax, historico, inicial } from './liga.js';
+import { mercado } from './piezas.js';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.dirname(aqui);
@@ -28,8 +29,7 @@ const servidor = createServer(async (req, res) => {
       return data ? enviar(200, { status: 'ok', data }) : enviar(404, { status: 'error' });
     }
     if (pathname === '/demo/inicial.json') return enviar(200, inicial());
-    if (pathname === '/demo/mister.js') return await archivo(path.join(aqui, 'mister.js'));
-    if (pathname === '/demo/mister.css') return await archivo(path.join(aqui, 'mister.css'));
+    if (['/demo/mister.js', '/demo/mister.css', '/demo/piezas.js'].includes(pathname)) return await archivo(path.join(aqui, path.basename(pathname)));
     if (pathname === '/demo/mistertools.js') return await archivo(await construir({ demo: true }));
     if (pathname === '/datos/historico.json') return enviar(200, historico);
     if (pathname.startsWith('/teams/')) return enviar(200, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#89a"/></svg>', 'image/svg+xml');
@@ -37,6 +37,8 @@ const servidor = createServer(async (req, res) => {
       const f = pathname.slice(7);
       return DATOS.includes(f) ? await archivo(path.join(raiz, f)) : enviar(404, {});
     }
+    // La web carga sus pantallas por POST; a MisterTools solo le hace falta esta.
+    if (pathname === '/market' && req.method === 'POST') return enviar(200, mercado(inicial()), 'text/html');
     // Cualquier otra ruta es una pantalla de la web.
     return await archivo(path.join(aqui, 'index.html'));
   } catch (e) {

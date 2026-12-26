@@ -5,6 +5,7 @@
 import { CONFIG } from '../config.js';
 import { finBlindaje } from '../dominio/clausulas.js';
 import { diasEntre, fechaDeTexto, fechaLocal } from '../dominio/texto.js';
+import { anotarTraspasos } from '../dominio/transacciones.js';
 import { unirSeries } from '../dominio/valores.js';
 import { anotarRegistro, cambio, estado } from './estado.js';
 
@@ -69,7 +70,11 @@ export function guardarJugador(p, mas = {}) {
   const parte = leerParte(p, j.parte);
   if (parte !== undefined) j.parte = parte;
   // Mister manda siempre `market`; si no está en venta, viene sin id.
-  if ('market' in p) j.enVenta = p.market?.id != null;
+  if ('market' in p) {
+    j.enVenta = p.market?.id != null;
+    j.salida = j.enVenta ? num(p.market.price) : null;
+  }
+  if ('bid' in p) j.puja = p.bid?.isActive ? num(p.bid.amount) : null;
   // Las listas ponen siempre 0: solo la ficha sabe si no está blindado.
   const escudo = p.clause?.shield ?? (p.shield || undefined);
   if (escudo !== undefined) j.blindaje = finBlindaje(escudo);
@@ -89,9 +94,14 @@ export function guardarJugador(p, mas = {}) {
   const hoy = fechaLocal();
   const serie = [];
   const g = mas.values_chart || p.values_chart;
-  for (const pt of g?.points || []) {
-    const f = fechaDeTexto(pt.date);
-    if (f && diasEntre(f, hoy) < CONFIG.diasHistorico) serie.push([f, pt.value]);
+  const grafica = (g?.points || []).map((pt) => [fechaDeTexto(pt.date), pt.value]).filter(([f]) => f);
+  serie.push(...grafica.filter(([f]) => diasEntre(f, hoy) < CONFIG.diasHistorico));
+  // Los traspasos se valoran con la gráfica entera, que llega al principio de la temporada.
+  const traspasos = Object.values(mas.owners || {}).filter((o) => o?.price);
+  if (grafica.length) {
+    anotarTraspasos(estado.transacciones, { id, nombre: j.name }, traspasos, grafica);
+    // Mientras no cambie de dueño, sus traspasos ya se saben todos.
+    j.historia = j.dueno?.id || 'libre';
   }
   if (g?.max && g?.min) j.rango = { max: g.max.value, min: g.min.value };
   const ayer = num(primero(p.previousValue, p.prev_value));
@@ -129,6 +139,11 @@ export function guardarMiSaldo(b) {
 
 export function guardarPlantilla(ids) {
   estado.yo.plantilla = [...new Set(ids.map(String))];
+}
+/** El valor del equipo es la suma de los tuyos, si se sabe de todos. */
+export function sumarPlantilla() {
+  const valores = estado.yo.plantilla.map((id) => estado.jugadores.get(id)?.value);
+  if (valores.length && valores.every(Boolean)) estado.yo.valorEquipo = valores.reduce((a, b) => a + b, 0);
 }
 
 function leerLigas(ligas) {

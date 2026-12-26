@@ -1,28 +1,17 @@
 /** Resumen: cómo estás ahora y qué conviene mirar. */
 import { CONFIG } from '../../config.js';
-import { corto, duracion, euros, fechaHora, haceCuanto, plural } from '../../dominio/texto.js';
-import { alAlcance, hayOnce } from '../../dominio/planificador.js';
-import { bajaDe, compraDe, externoDe, miPlantilla, rivales } from '../../nucleo/consultas.js';
-import { cierreHoras, estado, miPuja } from '../../nucleo/estado.js';
-import { actualizar, cancelar, tarea } from '../../nucleo/red.js';
+import { corto, decimal, duracion, euros, fechaHora, haceCuanto, plural } from '../../dominio/texto.js';
+import { hayOnce } from '../../dominio/planificador.js';
+import { bajaDe, externoDe, fichajesParaGanar, fichajesParaPuntuar, meLlega, miPlantilla, previsionPropia, rivales } from '../../nucleo/consultas.js';
+import { ajustar, cierreHoras, estado, miPuja } from '../../nucleo/estado.js';
 import { h } from '../dom.js';
-import { abrirFicha } from '../ficha.js';
-import { boton, dato, etiqueta, linea, lista, nota, vacio } from '../piezas.js';
-
-/** Botón de actualización con su avance. Se usa también en el planificador. */
-export function actualizacion(repintar) {
-  if (tarea.activa) {
-    return h('div.mini-list', {},
-      etiqueta(`Leyendo datos de Mister…`, `${tarea.hechas} de ${tarea.total}`),
-      h('div.avance', {}, h('i', { style: `width:${(tarea.hechas / tarea.total) * 100}%` })),
-      boton('Parar', () => { cancelar(); repintar(); }));
-  }
-  return h('div.mini-list', {},
-    boton('Actualizar datos', () => actualizar(repintar), '.principal'),
-    tarea.error
-      ? h('p.nota.neg', {}, 'No se ha podido leer todo: ' + tarea.error + '. Los datos anteriores siguen aquí.')
-      : nota(tarea.terminada ? `Actualizado ${haceCuanto(tarea.terminada)}.` : 'Consulta saldos, calendario, plantilla y cláusulas. Solo lee: no cambia nada en Mister.'));
-}
+import { abrirMejorOnce, resumenOnce } from '../once.js';
+import { dato, etiqueta, linea, vacio } from '../piezas.js';
+import { actualizacion } from './actualizacion.js';
+import { comoSeConsigue, precioDe, queVendes } from './fichar.js';
+import { verMercado } from './mercado.js';
+import { novedades } from './novedades.js';
+import { proteccion } from './proteccion.js';
 
 const futuroDistinto = () => estado.saldo.futuro != null && estado.saldo.actual != null && estado.saldo.futuro !== estado.saldo.actual;
 const avisoFila = (tono, titulo, texto) => h('div.mini-row', {}, h('span', {}, h('b.' + tono, {}, titulo), h('small', {}, texto)));
@@ -49,6 +38,24 @@ function avisos(plantilla) {
   return r;
 }
 
+/** Menos que esto no merece un aviso. */
+const MERECE = { puntos: 0.3, euros: 100_000 };
+/** Lo mejor de hoy para puntuar y para ganar dinero, y los que conviene vender antes de que bajen. */
+function oportunidades(repintar) {
+  const fila = (titulo, detalle, ...donde) => h('button.mini-row', { type: 'button', onclick: () => { verMercado(...donde); ajustar('seccion', 'mercado'); repintar(); } },
+    h('span', {}, h('b', {}, titulo), h('small.num', {}, detalle)), h('strong', {}, 'Ver'));
+  const puntos = fichajesParaPuntuar().find((c) => c.neto >= MERECE.puntos);
+  const dinero = fichajesParaGanar().find((c) => meLlega(c) && c.gana >= MERECE.euros);
+  const bajan = previsionPropia().filter((x) => x.tendencia === 'baja' && x.cambia <= -MERECE.euros).sort((a, b) => a.cambia - b.cambia);
+  const quienes = bajan.slice(0, 2).map((x) => x.jugador.name).join(', ') + (bajan.length > 2 ? ` y ${bajan.length - 2} más` : '');
+  const filas = [
+    puntos && fila(`${puntos.jugador.name} sumaría ${decimal(puntos.neto)} puntos a tu once`, [comoSeConsigue(puntos), precioDe(puntos), queVendes(puntos)].filter(Boolean).join(' · '), 'fichar', 'puntos'),
+    dinero && fila(`${dinero.jugador.name} valdría ${corto(dinero.gana)} más en 7 días`, `${comoSeConsigue(dinero)} · ${precioDe(dinero)}`, 'fichar', 'dinero'),
+    bajan.length > 0 && fila(`${plural(bajan.length, 'jugador tuyo va', 'jugadores tuyos van')} a bajar de valor`, `${quienes} · unos ${corto(-bajan.reduce((a, x) => a + x.cambia, 0))} menos en 7 días`, 'vender', 'dinero'),
+  ].filter(Boolean);
+  return filas.length > 0 && h('div.mini-list', {}, etiqueta('Mercado de hoy'), filas);
+}
+
 export function resumen(repintar) {
   const plantilla = miPlantilla();
   const puja = miPuja();
@@ -59,8 +66,7 @@ export function resumen(repintar) {
   const j = estado.jornada;
   const lista1 = avisos(plantilla);
   const tope = otros[0];
-  const expuestos = tope ? alAlcance(plantilla, tope.pujaMax, compraDe) : [];
-  const quienes = (c) => otros.filter((r) => r.pujaMax >= c).map((r) => r.nombre);
+  const once = resumenOnce();
 
   return [
     h('div.kpi-grid', {},
@@ -69,16 +75,12 @@ export function resumen(repintar) {
       dato(puja.estimada ? 'Puja máx. (est.)' : 'Puja máxima', euros(puja.valor), 'Lo que puedes gastar: saldo más el margen de deuda de la liga')),
     futuroDistinto() && linea('Si ganas tus pujas te quedan', euros(estado.saldo.futuro), { tono: estado.saldo.futuro < 0 ? 'neg' : null }),
     j && linea(`Jornada ${j.numero}`, `en ${duracion(j.inicio - Date.now())}`, { titulo: fechaHora(j.inicio) }),
+    novedades(),
     lista1.length > 0 && h('div.mini-list', {}, etiqueta('Avisos'), lista1),
-    expuestos.length > 0 && h('div.mini-list', {},
-      etiqueta('Te los pueden quitar', plural(expuestos.length, 'jugador', 'jugadores')),
-      expuestos.slice(0, 6).map(({ jugador, clausula }) => {
-        const q = quienes(clausula);
-        return h('button.mini-row', { type: 'button', title: q.join(', '), onclick: () => abrirFicha(jugador.id) },
-          h('span', {}, h('b', {}, jugador.name), h('small', {}, q.length > 2 ? `llegan ${q.length} rivales` : `${q.length === 1 ? 'llega' : 'llegan'} ${q.join(' y ')}`)),
-          h('strong.num', {}, corto(clausula)));
-      }),
-      expuestos.length > 6 && nota(`Y ${expuestos.length - 6} más. Salen primero los de mejor media.`)),
+    once && h('div.mini-list', {}, etiqueta('Mejor once'),
+      h('button.mini-row', { type: 'button', onclick: abrirMejorOnce }, h('span', {}, h('b', {}, once.titulo), h('small', {}, once.detalle)), h('strong', {}, 'Ver'))),
+    plantilla.length > 0 && oportunidades(repintar),
+    proteccion(plantilla, repintar),
     otros.length > 0 && h('details', { 'data-id': 'rivales' },
       h('summary', {}, h('span', {}, 'Saldos de los rivales'), h('strong.num', {}, 'hasta ' + corto(tope.pujaMax))),
       h('div.dentro', {}, otros.map((r) => h('div.mini-row', { title: `Leído ${haceCuanto(r.visto)}` },

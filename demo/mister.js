@@ -1,33 +1,28 @@
 /** Pantallas de mentira con las mismas clases y atributos que lee MisterTools. */
+import { POS, esc, escudo, eur, fila, mercado } from './piezas.js';
+
 const D = await (await fetch('/demo/inicial.json')).json();
 window._FG_user = { balance: D.balance };
 /** Como el $.ajax de la web: por XMLHttpRequest. */
 const serializar = (d, pre) => Object.entries(d || {}).map(([k, v]) => { const n = pre ? `${pre}[${k}]` : k; return v && typeof v === 'object' ? serializar(v, n) : encodeURIComponent(n) + '=' + encodeURIComponent(v); }).join('&');
-window.$ = { ajax({ url, type, data, success, error }) {
+window.$ = { ajax({ url, type, data, dataType, headers, success, error }) {
   const x = new XMLHttpRequest();
   x.open(type, url);
   x.setRequestHeader('content-type', 'application/x-www-form-urlencoded');
-  x.onload = () => (x.status < 400 ? success(JSON.parse(x.responseText)) : error(x));
+  Object.entries(headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v));
+  x.onload = () => (x.status < 400 ? success(dataType === 'html' ? x.responseText : JSON.parse(x.responseText)) : error(x));
   x.onerror = () => error(x);
   x.send(serializar(data));
 } };
 
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const eur = (n) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n);
-const POS = ['', 'POR', 'DF', 'MC', 'DL'];
 const jug = (id) => D.jugadores.find((j) => j.id === id);
 const man = (id) => D.managers.find((m) => m.id === id);
-const escudo = (id) => `<img class="team-logo" alt="" src="/teams/${id}.png">`;
-const fila = (j, boton = '') => `<div class="player-row"><a class="player" href="/players/${j.id}/${j.slug}"><div class="player-avatar" data-id_player="${j.id}"></div>
-  <div class="info"><div class="name">${esc(j.name)}</div><div class="underName">€ ${eur(j.value)}</div>
-  <div class="streak-rival"><span class="player-position" data-position="${j.position}">${POS[j.position]}</span> ${escudo(j.id_team)}</div></div></a><div class="player-btns">${boton}</div></div>`;
 
 const pantallas = {
   feed: () => D.feed.map((m) => `<div class="card-wrapper"><div class="head"><span class="date">${m.date}</span></div><div class="card card-transfer"><ul><li>
     <div class="player-avatar" data-id_player="${m.jugador.id}"></div><div class="title"><strong>${esc(m.jugador.name)}</strong> cambia de <em>${esc(m.deNombre)}</em> a <em>${esc(m.aNombre)}</em>${m.clausula ? ' mediante pago de cláusula' : ''}</div>
     <div class="flow">${m.de ? `<a class="user" href="/users/${m.de}/x">●</a>` : ''} → ${m.a ? `<a class="user" href="/users/${m.a}/x">●</a>` : ''}<span class="price">€ ${eur(m.price)}</span></div></li></ul></div></div>`).join(''),
-  market: () => `<h1>Mercado</h1><ul class="player-list">${D.jugadores.filter((j) => j.market.id).map((j, i) => `<li data-price="${j.market.price + (i % 3 ? 0 : 400000)}" data-owner="${j.owner || ''}" data-ends="${D.ahora + 1500 + i * 7000}">
-    <small>${j.owner ? esc(man(j.owner).name) : 'Libre'}</small>${fila(j, '<button class="btn">Pujar</button>')}</li>`).join('')}</ul>`,
+  market: () => mercado(D),
   team: () => {
     const mios = D.jugadores.filter((j) => j.owner === D.yo);
     const p = (n, k) => mios.filter((j) => j.position === n).sort((a, b) => b.avg - a.avg).slice(0, k);
