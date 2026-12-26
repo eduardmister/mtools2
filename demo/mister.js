@@ -32,7 +32,12 @@ const pantallas = {
   },
   standings: () => {
     $.ajax({ url: 'ajax/sw/standings', type: 'POST', success() {}, error() {} });
-    return `<h1>Clasificación</h1><ul class="player-list">${D.managers.map((m) => `<li><div class="player-row"><a class="btn-sw-link user" href="/users/${m.id}/x"><div class="info"><div class="name${m.id === D.yo ? ' myself' : ''}">${esc(m.name)}</div><div class="played">${m.jugadores} jugadores · € ${eur(m.value)}</div></div><div class="points">${m.points}</div></a></div></li>`).join('')}</ul>
+    const lista = (l, jugados) => `<ul class="player-list">${l.map((m, i) => `<li><div class="player-row"><a class="btn-sw-link user" href="/users/${m.id}/x"><div class="position">${i + 1}</div><div class="user-avatar"></div>
+      <div class="info"><div class="name${m.id === D.yo ? ' myself' : ''}">${esc(m.name)}</div><div class="played">${jugados(m)}</div></div><div class="points">${eur(m.points)} <span>Pts</span>${i ? `<div class="diff">${m.points - l[0].points}</div>` : ''}</div></a></div></li>`).join('')}</ul>`;
+    // En la web son dos pestañas de la misma página. En "Jornada" el importe es el del once, no el del equipo.
+    const jornada = D.managers.map((m) => ({ ...m, points: m.points % 53, once: D.jugadores.filter((j) => j.owner === m.id).slice(0, 11) })).sort((a, b) => b.points - a.points);
+    return `<h1>General</h1><div class="panel-total">${lista(D.managers, (m) => `${m.jugadores} jugadores · € ${eur(m.value)}`)}</div>
+      <h1>Jornada</h1><div class="panel-gameweek">${lista(jornada, (m) => `${m.once.length} / 11 Jugadores · € ${eur(m.once.reduce((a, j) => a + j.value, 0))}`)}</div>
       <div class="card sw-progression"><h1>Evolución</h1><div class="progression-chart"></div></div>`;
   },
   balances: () => `<h1>Saldo de los rivales</h1><ul class="player-list">${D.managers.map((m) => `<li><a class="user" href="/users/${m.id}/x"><div class="name">${esc(m.name)}</div><span class="points${m.balance < 0 ? ' fg--bad' : ''}">${m.balance < 0 ? '-' : ''}${eur(Math.abs(m.balance))}</span> <span class="max-debt">Deuda máx. ${eur(m.maxDebt)}</span></a></li>`).join('')}</ul>`,

@@ -24,7 +24,7 @@ const filaDeMercado = ({ id, precio, dueno = '0', fin, puja }) => ({
 const { estado, margen, miPuja, ajustes } = await import('../src/nucleo/estado.js');
 const { guardarJugador, guardarPlantilla, guardarSesion, procesar } = await import('../src/nucleo/ingesta.js');
 const { cargar, crearCopia, elegirLiga, guardarAhora, importar } = await import('../src/nucleo/almacen.js');
-const { bajaDe, fichajesParaPuntuar, fichasPendientes, pujaPropia, rivalDe, salidaDe, valorDe } = await import('../src/nucleo/consultas.js');
+const { bajaDe, fichajesParaPuntuar, fichasPendientes, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
 const { actualizar, dejarDeEscuchar, escuchar, pedir, pedirMercado, tarea } = await import('../src/nucleo/red.js');
 const { enMercado, guardarMercado } = await import('../src/nucleo/mercado.js');
 const { antesDeLeer, marcarVistas, novedades, porVer, trasLeer } = await import('../src/nucleo/novedades.js');
@@ -396,6 +396,11 @@ test('a quién fichar hoy: los que se pueden conseguir, y a quién vender para p
   estado.jornada = { numero: 3, inicio: Date.now() + 36e5 };
   estado.version++;
   assert.deepEqual(Object.keys(ver()).sort(), ['53', '55']);
+  assert.ok(sumaDe('55') > 0);
+  // Mientras no se haya leído tu plantilla, ni eso: no hay once que mejorar.
+  guardarPlantilla([]);
+  estado.version++;
+  assert.deepEqual([ver(), sumaDe('55')], [{}, null]);
 });
 
 test('novedades: desde la última vez que se vieron, aunque se cierre Mister entre medias', (t) => {

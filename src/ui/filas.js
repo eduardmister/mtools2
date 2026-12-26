@@ -2,13 +2,13 @@
 import { CONFIG } from '../config.js';
 import { idDeEscudo } from '../dominio/equipos.js';
 import { estaBlindado, valorClausula } from '../dominio/clausulas.js';
-import { conSigno, corto, decimal, duracion, euros, fechaHora, fechaLocal, haceCuanto, leerEuros, plural, porcentaje } from '../dominio/texto.js';
+import { conSigno, corto, decimal, duracion, euros, fechaHora, fechaLocal, haceCuanto, leerEuros, leerValorDeEquipo, plural, porcentaje } from '../dominio/texto.js';
 import { alDia, amortizacion, cambioEn, racha, rango, ritmo } from '../dominio/valores.js';
 import { bajaDe, fichaExterna, preverValor, reciente, rivalDe, serieDe, sumaDe, variacionHoy } from '../nucleo/consultas.js';
 import { ajustes, estado, margen, miPuja } from '../nucleo/estado.js';
 import { apuntarValores } from '../nucleo/ingesta.js';
 import { FILA } from '../nucleo/mercado.js';
-import { flecha, h, icono, nuestro, sinPropagar } from './dom.js';
+import { estrecha, flecha, h, icono, nuestro, sinPropagar } from './dom.js';
 import { abrirFicha } from './ficha.js';
 
 export const SEL = {
@@ -164,8 +164,15 @@ function tieneDueno(fila, j) {
   return estado.yo.plantilla.includes(j.id) || j.dueno !== null;
 }
 
-/** En pantallas estrechas los indicadores van debajo, a todo el ancho de la fila. */
-const estrecha = () => window.matchMedia?.('(max-width: 600px)').matches;
+/**
+ * Dónde van los indicadores: con el texto o, en pantallas estrechas, debajo y a
+ * lo ancho. Al girar el móvil cambian de sitio: fuera los del otro.
+ */
+function sitioDeIndicadores(texto, ancho) {
+  const [sitio, otro] = estrecha()?.matches ? [ancho, texto] : [texto, ancho];
+  if (otro !== sitio) colocar(otro, 'indicadores', '');
+  return sitio;
+}
 
 export function pintarJugador(fila, mercado, planificar) {
   const leida = leerFila(fila);
@@ -189,12 +196,7 @@ export function pintarJugador(fila, mercado, planificar) {
   const firma = visibles.length || ocultos
     ? JSON.stringify([id, abierta, ocultos, visibles.map((c) => [c.texto, c.reloj && c.valor ? c.valor.replace(/\d+ min/, '') : c.valor, c.titulo.replace(/ \(leída.*/, ''), c.clase])])
     : '';
-  const info = fila.querySelector('.info') || fila;
-  const sitio = estrecha() ? fila : info;
-  // Al girar el móvil cambian de sitio: fuera los del otro.
-  const otro = sitio === fila ? info : fila;
-  if (otro !== sitio) [...otro.children].filter((e) => e.dataset?.mst === 'indicadores').forEach((e) => e.remove());
-  colocar(sitio, 'indicadores', firma, () => {
+  colocar(sitioDeIndicadores(fila.querySelector('.info') || fila, fila), 'indicadores', firma, () => {
     const pinta = () => pintarJugador(fila, mercado, planificar);
     return h('div.mst-fila', {},
       visibles.map(pintarChip),
@@ -218,14 +220,15 @@ function enVentaDe(id) {
 
 export function pintarManager(fila) {
   if (fila.closest('.card-transfer')) return;
-  const id = fila.querySelector(SEL.usuario)?.getAttribute('href')?.match(/users\/(\d+)/)?.[1];
+  const enlace = fila.querySelector(SEL.usuario);
+  const id = enlace?.getAttribute('href')?.match(/users\/(\d+)/)?.[1];
   if (!id) return;
   const nombre = [...(fila.querySelector(SEL.nombre)?.childNodes || [])].map((n) => n.textContent).join(' ').trim() || null;
-  const jugados = fila.querySelector(SEL.jugadosUsuario)?.textContent || '';
-  const valor = leerEuros(jugados);
+  const valor = leerValorDeEquipo(fila.querySelector(SEL.jugadosUsuario)?.textContent);
   const soyYo = !!fila.querySelector('.name.myself');
   estado.managers.set(id, { ...estado.managers.get(id), id, nombre, ...(valor ? { valor } : {}) });
   if (soyYo) Object.assign(estado.yo, { id, nombre, ...(valor ? { valorEquipo: valor } : {}) });
+  const equipo = estado.managers.get(id).valor ?? estado.saldos[id]?.valor ?? null;
 
   // En la pantalla de saldos Mister ya enseña la puja máxima.
   const c = [];
@@ -233,13 +236,16 @@ export function pintarManager(fila) {
     const s = soyYo ? { saldo: estado.saldo.actual, pujaMax: miPuja().valor, visto: Date.now() } : estado.saldos[id];
     if (s?.saldo != null) c.push(chip('Saldo', corto(s.saldo), `Saldo: ${euros(s.saldo)} (${haceCuanto(s.visto)})`, { clase: s.saldo < 0 ? 'mal' : '' }));
     if (s?.pujaMax != null) c.push(chip('Puja máx.', corto(s.pujaMax), `Puja máxima: ${euros(s.pujaMax)} (${haceCuanto(s.visto)})`));
-    else if (valor && Number.isFinite(margen())) {
-      c.push(chip('Margen', '~' + corto(valor * margen()), `Estimado: ${decimal(margen() * 100, 0)} % del valor de su equipo, sin contar el saldo. El dato exacto está en Mister, en "Saldo de los rivales"`));
+    else if (equipo && Number.isFinite(margen())) {
+      c.push(chip('Margen', '~' + corto(equipo * margen()), `Estimado: ${decimal(margen() * 100, 0)} % del valor de su equipo, sin contar el saldo. El dato exacto está en Mister, en "Saldo de los rivales"`));
+    }
+    if (equipo && s?.saldo != null) {
+      c.push(chip('VT', corto(equipo + s.saldo), `Valor total del club: ${euros(equipo + s.saldo)}. Son ${euros(equipo)} de equipo ${s.saldo < 0 ? 'menos' : 'más'} ${euros(Math.abs(s.saldo))} de saldo`));
     }
   }
   const v = enVentaDe(id);
   if (v.n) c.push(chip('En venta', plural(v.n, 'jugador', 'jugadores'), `Valor total: ${euros(v.valor)}`));
-  colocar(fila.querySelector('.info') || fila, 'indicadores', c.length ? JSON.stringify(c.map((x) => [x.texto, x.valor])) : '',
+  colocar(sitioDeIndicadores(fila.querySelector('.info') || enlace, enlace), 'indicadores', c.length ? JSON.stringify(c.map((x) => [x.texto, x.valor])) : '',
     () => h('div.mst-fila', {}, c.map(pintarChip)));
 }
 

@@ -6,7 +6,7 @@ import { completarValores } from './nucleo/consultas.js';
 import { ajustes, alCambiar, anotarRegistro, cambio, cargarAjustes, estado, fallo } from './nucleo/estado.js';
 import { guardarSesion } from './nucleo/ingesta.js';
 import { dejarDeEscuchar, escuchar, pedirCalendario, pedirSaldos, tarea } from './nucleo/red.js';
-import { esNuestro, h, nuestro } from './ui/dom.js';
+import { esNuestro, estrecha, h, nuestro } from './ui/dom.js';
 import { abrirPanel, planificarFichaje, ponerBoton, quitarPanel } from './ui/panel.js';
 import { repasar } from './ui/pantalla.js';
 import { alSalir } from './ui/secciones/ajustes.js';
@@ -60,6 +60,9 @@ function arrancar() {
   oir(window, 'pagehide', guardarAhora);
   // Al cambiar de aplicación, el iPhone puede cerrar la página sin más aviso que este.
   oir(document, 'visibilitychange', () => { if (document.hidden) guardarAhora(); });
+  // Al girar el móvil, los indicadores cambian de sitio.
+  const ancho = estrecha();
+  if (ancho) oir(ancho, 'change', programar);
   // Los contadores ("cierra en 12 min") y el tema de Mister cambian solos.
   const reloj = setInterval(() => { if (!document.hidden) { programar(); actualizarSiToca(); } }, 60_000);
   deshacer.push(() => clearInterval(reloj));

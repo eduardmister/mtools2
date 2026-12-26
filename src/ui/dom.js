@@ -42,6 +42,9 @@ export const marca = (tam = 22) => svg('svg', { width: tam, height: tam, viewBox
 /** ▲ / ▼ dibujado, para que se vea igual en todos los móviles. */
 export const flecha = (n) => h(n >= 0 ? 'i.mst-sube' : 'i.mst-baja', { 'aria-hidden': 'true' });
 
+/** Pantallas estrechas, con la misma medida que en pagina.css: MediaQueryList, o nada si el navegador no lo tiene. */
+export const estrecha = () => window.matchMedia?.('(max-width: 600px)');
+
 /** Evita que un clic en lo nuestro abra la ficha de Mister. */
 export const sinPropagar = (f) => (e) => { e.preventDefault(); e.stopPropagation(); f(e); };
 

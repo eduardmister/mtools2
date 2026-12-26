@@ -21,7 +21,7 @@ La primera vez tarda menos de un minuto en leer tu liga. Después se pone al dí
 - **Filas de jugadores**: cambio de valor de hoy, lo que sumaría a tu once, cláusula, titularidad, próximo rival y dificultad, días para recuperar lo que se paga de más y lo que se espera que cambie su valor en 7 días. El botón «i» abre el detalle, con la curva de valor, la previsión a 7 y 14 días y, si está libre, cuánto pujar.
 - **Alineación**: titularidad, puntos, mercado o riesgo sobre cada jugador, resumen del once y avisos. Si hay un once mejor para la jornada, dice cuál y qué cambios hacer.
 - **Inicio**: beneficio de cada venta que aparece en el feed.
-- **Clasificación**: saldo y puja máxima de cada mánager. En «Evolución de la clasificación», la posición de cada uno por jornada.
+- **Clasificación**: saldo, puja máxima y valor total (VT) de cada mánager. En «Evolución de la clasificación», la posición de cada uno por jornada.
 - **Panel**
   - *Resumen*: saldo; novedades desde la última vez que lo miraste (clausulazos, pujas ganadas y perdidas, lesiones, fichajes, cláusulas cambiadas y ventas); avisos; mejor once; lo mejor del mercado de hoy; a quién proteger subiendo su cláusula, y saldos de los rivales. Si hay novedades sin ver, el botón redondo lleva un punto rojo.
   - *Planificador*: cuánto pujar por un jugador y lo que suele pagar de más cada rival, si te llega, a quién vender si no, cuánto recuperas bajando cláusulas, cómo quedan el saldo y tu once, y si su dueño podría contraatacar.
@@ -34,6 +34,7 @@ La primera vez tarda menos de un minuto en leer tu liga. Después se pone al dí
 | Dato | Cómo se calcula |
 |---|---|
 | Puja máxima | La que da Mister. Si no se conoce: saldo + margen de la liga × valor del equipo (sale como «est.») |
+| VT | Valor total del club: lo que vale el equipo más el saldo o, si está en negativo, menos lo que debe |
 | Cláusula mínima | 1,5 × el mayor entre valor, precio de compra y 666.667 € |
 | Bajar una cláusula | Devuelve el 20 % de lo que se reduce |
 | Subirla un tramo | Cuesta el 20 % de la base y suma media base |

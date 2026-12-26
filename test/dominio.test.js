@@ -10,7 +10,7 @@ import { primas, primasPorManager, recomendarPuja } from '../src/dominio/pujas.j
 import { cambioDeValor, comparar } from '../src/dominio/novedades.js';
 import { alAlcance, hayOnce, planificar, pujaTrasCobrar } from '../src/dominio/planificador.js';
 import { prever, tendencia } from '../src/dominio/prevision.js';
-import { corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, normalizar } from '../src/dominio/texto.js';
+import { corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, leerValorDeEquipo, normalizar } from '../src/dominio/texto.js';
 import { anotar, anotarTraspasos, beneficio, darPorMirado, depurar, ponerValores, sinValorar, ventasPorManager } from '../src/dominio/transacciones.js';
 import { alDia, amortizacion, cambioEn, comprimir, descomprimir, impulso, racha, unirSeries } from '../src/dominio/valores.js';
 
@@ -160,10 +160,17 @@ test('racha, amortización y datos viejos', () => {
 test('importes', () => {
   assert.equal(euros(-28858309), '−28.858.309 €');
   assert.equal(euros(1234), '1.234 €');
-  assert.deepEqual([12345678, 91000, 999600, -5e6, null].map(corto), ['12,3 M', '91 K', '1,0 M', '−5,0 M', '—']);
+  assert.deepEqual([12345678, 91000, 999600, -5e6, 13, 0, null].map(corto), ['12,3 M', '91 K', '1,0 M', '−5,0 M', '13 €', '0', '—']);
   assert.equal(leerEuros('€ 161.820.000 · 558.000 ↑'), 161820000);
   assert.equal(leerEuros('€ 850'), 850);
   assert.equal(leerEuros('12 jugadores'), null);
+});
+
+test('en "Jornada", la clasificación enseña el valor del once y no el del equipo', () => {
+  assert.equal(leerValorDeEquipo('18 jugadores\n      · € 150.000.000'), 150e6);
+  assert.equal(leerValorDeEquipo('6 / 11\n   Jugadores · € 120.000.000'), null);
+  assert.equal(leerValorDeEquipo('11/11 Jugadores · € 120.000.000'), null);
+  assert.equal(leerValorDeEquipo(undefined), null);
 });
 
 test('nombres con versalitas, acentos y letras raras', () => {

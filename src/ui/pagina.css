@@ -127,7 +127,11 @@ i.mst-baja { border-top: 5px solid var(--mst-neg); }
   .card-transfer .flow > .mst-chip { padding: 0 6px; gap: 3px; flex-shrink: 0; }
   .mst-detalle { display: none; }
   .player-row > .mst-fila { gap: 4px; margin-top: 8px; }
-  .player-row > .mst-fila > .mst-chip { padding: 0 6px; }
+  .player-row > .mst-fila > .mst-chip, a.user > .mst-fila > .mst-chip { padding: 0 6px; }
+  /* Clasificación: debajo y desde el escudo, para que quepan en una línea. */
+  .player-row > a.user:has(> .mst-fila) { flex-wrap: wrap; }
+  .player-row > a.user:has(> .mst-fila) > .info { flex: 1 1 0; min-width: 0; }
+  a.user > .mst-fila { gap: 4px; margin-top: 0; padding-left: 26px; }
   .mst-chip.mst-mas { height: 28px; padding: 0 8px; }
   .mst-pct { display: none; }
   .mst-abrir.mst-aparte { right: 16px; top: calc(4px + env(safe-area-inset-top, 0px)); }

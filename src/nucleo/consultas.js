@@ -241,8 +241,11 @@ const candidatos = () => porRato('candidatos', () => {
   return r;
 });
 /** Los que mejorarían tu once, contando a quién vender para pagarlos, y los que valdrán más de lo que cuestan. */
-export const fichajesParaPuntuar = () => porRato(`paraPuntuar|${ajustes.intocables}|`, () =>
-  paraElOnce(miPlantilla(), candidatos(), puntosHabituales, { ...misVentas(), saldo: estado.saldo.futuro ?? estado.saldo.actual }));
+export const fichajesParaPuntuar = () => porRato(`paraPuntuar|${ajustes.intocables}|`, () => {
+  const plantilla = miPlantilla();
+  if (!plantilla.length) return []; // aún no se ha leído: no hay once que mejorar
+  return paraElOnce(plantilla, candidatos(), puntosHabituales, { ...misVentas(), saldo: estado.saldo.futuro ?? estado.saldo.actual });
+});
 export const fichajesParaGanar = () => porRato('paraGanar', () => paraGanar(candidatos(), (j) => preverValor(j)));
 /** ¿Te llega con lo que tienes? La puja que ya tengas por él se recupera al cambiarla. */
 export const meLlega = (c) => c.precio <= (miPuja().valor ?? 0) + (c.propia || 0);

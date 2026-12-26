@@ -4,7 +4,7 @@
 const WEB = typeof __DEMO__ !== 'undefined' && __DEMO__ ? location.origin + '/datos/' : 'https://eduardmister.github.io/mtools2/';
 
 export const CONFIG = {
-  version: '1.1.0',
+  version: '1.1.1',
   hosts: ['mister.mundodeportivo.com'],
   prefijo: 'mistertools_',
   datosUrl: WEB + 'datos.json',

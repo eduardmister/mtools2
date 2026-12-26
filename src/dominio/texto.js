@@ -20,7 +20,7 @@ export const corto = (n) => {
   // 999.600 no debe salir como "1000 K"
   if (a >= 999_500) return s + decimal(a / 1e6) + ' M';
   if (a >= 1e3) return s + Math.round(a / 1e3) + ' K';
-  return s + Math.round(a);
+  return s + Math.round(a) + (a ? ' €' : ''); // "Saldo 13" parecerían 13 millones
 };
 
 const signo = (n) => (n > 0 ? '+' : '');
@@ -56,6 +56,12 @@ export function leerEuros(texto) {
   const m = t.match(/\d{1,3}(?:\.\d{3})+/) || t.match(/€\s*(\d+)/) || t.match(/(\d+)\s*€/);
   return m ? parseInt((m[1] || m[0]).replace(/\./g, ''), 10) : null;
 }
+
+/**
+ * Valor del equipo en una fila de la clasificación ("18 jugadores · € 150.000.000").
+ * En "Jornada" pone "6 / 11 jugadores" y lo que vale ese once, que no es lo mismo.
+ */
+export const leerValorDeEquipo = (texto) => (/\d\s*\/\s*\d/.test(texto ?? '') ? null : leerEuros(texto));
 
 /** Fecha local "AAAA-MM-DD". (toISOString da la de Londres: de madrugada, la de ayer.) */
 export function fechaLocal(ms = Date.now()) {

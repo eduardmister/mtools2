@@ -17,7 +17,8 @@ h1 { font-size: 18px; } ul { list-style: none; margin: 0; padding: 0; }
 .info { flex: 1; min-width: 0; } .name { font-weight: bold; }
 .underName, .played { color: var(--suave); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btn { background: #0b3d91; color: #fff; border: 0; border-radius: 4px; padding: 8px 10px; font-weight: bold; } .btn--accent { background: #e8a200; }
-.points { font-weight: bold; } .fg--bad { color: #d33; }
+.player-row > a.user { gap: 8px; align-items: center; } .position { min-width: 18px; color: var(--suave); } .user-avatar { width: 34px; height: 38px; border-radius: 10px; background: var(--linea); flex-shrink: 0; } .myself { color: #1fa463; }
+.points { font-weight: bold; text-align: right; } .points span, .diff { font-size: 10px; color: var(--suave); } .fg--bad { color: #d33; }
 .lineup { background: #2f7d3b; border-radius: 8px; padding: 18px 8px; margin-bottom: 12px; }
 .lineup .fila { display: flex; justify-content: space-around; margin: 16px 0; }
 .lineup-player { background: none; border: 0; color: #fff; width: 70px; text-align: center; } .lineup-player i { display: block; width: 38px; height: 38px; margin: 0 auto 4px; border-radius: 50%; background: rgba(255,255,255,.3); }
