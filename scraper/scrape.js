@@ -1,215 +1,103 @@
 /* ============================================================================
- * MisterTools · Scraper de FutbolFantasy  (GitHub Actions)
- * Selectores verificados sobre el HTML real (jul 2026).
- * Solo lee una web pública. Una pasada al día. No toca Mister.
+ * MisterTools · Scraper de FutbolFantasy (GitHub Actions, una vez al día)
+ * Solo lee páginas públicas. No toca Mister.
+ *
+ * Escribe en la raíz del repo:
+ *   externo.json        titularidad, rival, lesiones, valor y variación del día
+ *   clasificacion.json  clasificación de LaLiga
+ *   historico.json      valor diario de cada jugador (últimos 120 días)
+ *
+ * Si algo no cuadra NO se pisa el último fichero bueno: se avisa y el proceso
+ * termina con error, para que GitHub mande el correo de fallo.
+ *
+ * Pruebas sin red:  node scrape.js --desde carpeta-con-html --salida carpeta
  * ==========================================================================*/
-import * as cheerio from 'cheerio';
-import { writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  actualizarHistorico, parseClasificacion, parseEquipo, validarClasificacion, validarJugadores,
+} from './parse.js';
 
-const BASE = 'https://www.futbolfantasy.com/laliga/equipos/';
-// Temporada 26/27. Ascendidos: Racing, Deportivo, Málaga.
-// Descendidos (fuera): Oviedo, Levante, Elche.
-// OJO: los slugs de equipos nuevos deben verificarse en futbolfantasy.com/laliga/equipos/
-const EQUIPOS = [
-  'alaves','athletic','atletico','barcelona','betis','celta','deportivo','elche',
-  'espanyol','getafe','levante','malaga','osasuna','racing','rayo-vallecano',
-  'real-madrid','real-sociedad','sevilla','valencia','villarreal'
-]
-// Slugs alternativos a probar si el principal da 404 (equipos nuevos).
-const SLUG_ALTERNATIVAS = {
-  'deportivo': ['deportivo','rc-deportivo','deportivo-la-coruna','dep'],
-  'malaga': ['malaga','malaga-cf'],
-  'racing': ['racing','racing-santander','real-racing-club','racing-de-santander']
-};
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const opcion = (n) => { const i = process.argv.indexOf(n); return i > 0 ? resolve(process.argv[i + 1]) : null; };
+const DESDE = opcion('--desde');
+const SALIDA = opcion('--salida') || resolve(AQUI, '..');
+
+const WEB = 'https://www.futbolfantasy.com/laliga/';
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const PAUSA = 1500;
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function normalizar(nombre) {
-  return (nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .toLowerCase().replace(/[^a-z0-9\s]/g,'').trim().replace(/\s+/g,' ');
-}
-const num = (t) => { const m = String(t||'').match(/-?\d+/); return m ? parseInt(m[0],10) : null; };
-
-function parseEquipo(html, equipo) {
-  const $ = cheerio.load(html);
-  const out = [];
-
-  // Solo jugadores reales: tienen a.jugador con enlace a /jugadores/SLUG
-  const filas = $('.elemento_jugador').filter((_, el) =>
-    $(el).find('a.jugador[href*="/jugadores/"]').length > 0);
-
-  filas.each((_, el) => {
-    const $el = $(el);
-    const a = $el.find('a.jugador[href*="/jugadores/"]').first();
-    const slug = (a.attr('href')||'').match(/jugadores\/([^/?#]+)/)?.[1];
-    if (!slug) return;
-
-    // ID de FutbolFantasy desde la clase jugador-NNNN
-    const idMatch = ($el.attr('class')||'').match(/jugador-(\d+)/);
-    const ffId = idMatch ? idMatch[1] : null;
-
-    const nombre = a.find('.nombre').text().trim() || a.text().trim();
-
-    // Probabilidad: .prob-N -> "60%"
-    const probEl = $el.find('[class*="prob-"]').first();
-    const probabilidad = num(probEl.text());   // 0..100
-
-    // Estado / jerarquía: .jerarquia-N -> "Rotación", "Clave", etc.
-    const estadoEl = $el.find('[class*="jerarquia-"]').filter((_, e) =>
-      $(e).text().trim().length > 0).first();
-    const estado = estadoEl.text().trim() || null;
-
-    // Celdas .rival: [local] [vs/@] [rival] [icono casa/fuera]
-    // El rival es el 3er equipo (índice 2); el 1º es el propio equipo.
-    const celdasRival = $el.find('.rival');
-    const rivalTxt = celdasRival.eq(2).text().trim();
-    const rival = /^[A-Z]{2,4}$/.test(rivalTxt) ? rivalTxt : null;
-    // Local/visitante: el icono lleva alt "Fuera"/"Casa", o plane-icon = fuera
-    const iconoLugar = celdasRival.eq(3).find('img');
-    const altLugar = (iconoLugar.attr('alt') || '').toLowerCase();
-    const srcLugar = (iconoLugar.attr('src') || iconoLugar.attr('data-src') || '');
-    const local = altLugar.includes('casa') ? true
-                : altLugar.includes('fuera') ? false
-                : /plane/.test(srcLugar) ? false : null;
-
-    // Nacionalidad / edad: "28 años"
-    const edadTxt = $el.find('.nacionalidad').map((_, e) => $(e).text()).get()
-      .find(t => /años/.test(t));
-    const edad = edadTxt ? num(edadTxt) : null;
-
-    // Lesión: la clase "lesionado" del contenedor la llevan TODOS (es de
-    // plantilla CSS, no una marca real). Solo fiable si hay un icono de estado
-    // dentro del jugador. En pretemporada no los hay, así que suele ser false.
-    const iconoLesion = $el.find('[class*="lesionado_box"], [class*="sancionado"], [class*="duda_box"]');
-    const lesionado = iconoLesion.length > 0;
-
-    out.push({
-      slug, ffId,
-      nombreNorm: normalizar(nombre),
-      equipo,
-      probabilidad,
-      estado,
-      rival, local,
-      edad,
-      lesionado
-    });
-  });
-  return out;
+async function pagina(ruta) {
+  if (DESDE) return readFileSync(join(DESDE, ruta.split('/').pop() + '.html'), 'utf8');
+  for (let intento = 1; ; intento++) {
+    try {
+      const r = await fetch(WEB + ruta, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30_000) });
+      if (r.ok) return await r.text();
+      throw new Error('HTTP ' + r.status);
+    } catch (e) {
+      if (intento >= 3) throw new Error(`${ruta}: ${e.message}`);
+      await dormir(PAUSA * 2 * intento);
+    }
+  }
 }
 
-
-// Raspa la clasificación de LaLiga desde FutbolFantasy y devuelve
-// { equipoNorm: { pos, puntos, jugados } }. Tolera cambios de estructura.
-async function scrapeClasificacion() {
-  const url = 'https://www.futbolfantasy.com/laliga/clasificacion';
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA } });
-    if (!res.ok) { console.error('clasificación', res.status); return null; }
-    const html = await res.text();
-    const $ = cheerio.load(html);
-    const tabla = {};
-    let pos = 0;
-    // Buscar filas de la tabla de clasificación. FutbolFantasy suele usar
-    // una tabla con enlaces a cada equipo; recorremos filas y extraemos
-    // el nombre del equipo y su posición por orden de aparición.
-    $('table tr, .clasificacion tr, tr').each((i, tr) => {
-      const $tr = $(tr);
-      // Nombre del equipo: primer enlace a /laliga/equipos/ o texto de celda.
-      let equipo = null;
-      const link = $tr.find('a[href*="/equipos/"]').first();
-      if (link.length) equipo = link.text().trim();
-      if (!equipo) {
-        const celdaEquipo = $tr.find('td').eq(1);
-        if (celdaEquipo.length) equipo = celdaEquipo.text().trim();
-      }
-      if (!equipo || equipo.length < 2) return;
-      // Puntos: última celda numérica de la fila (o penúltima).
-      const nums = [];
-      $tr.find('td').each((j, td) => {
-        const n = parseInt($(td).text().trim(), 10);
-        if (!isNaN(n)) nums.push(n);
-      });
-      if (!nums.length) return;
-      pos++;
-      const equipoNorm = normalizar(equipo);
-      if (equipoNorm && !tabla[equipoNorm]) {
-        tabla[equipoNorm] = {
-          pos: pos,
-          jugados: nums[0] != null ? nums[0] : null,
-          puntos: nums[nums.length - 1] != null ? nums[nums.length - 1] : null
-        };
-      }
-    });
-    const n = Object.keys(tabla).length;
-    console.log('Clasificación: ' + n + ' equipos');
-    // Validación básica: esperamos ~20 equipos.
-    if (n < 10) { console.error('Clasificación con pocos equipos (' + n + '), posible cambio de HTML'); }
-    return tabla;
-  } catch (e) { console.error('Error raspando clasificación:', e.message); return null; }
-}
+const leer = (nombre) => {
+  const f = join(SALIDA, nombre);
+  try { return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; } catch { return null; }
+};
+/** JSON con una entrada por línea: ocupa poco y el diff de git se entiende. */
+const escribir = (nombre, datos, clave) => {
+  const { [clave]: mapa, ...resto } = datos;
+  const lineas = Object.entries(mapa).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v));
+  const cabeza = JSON.stringify(resto).slice(0, -1);
+  writeFileSync(join(SALIDA, nombre), `${cabeza},\n${JSON.stringify(clave)}:{\n${lineas.join(',\n')}\n}}\n`);
+  console.log(`${nombre}: ${lineas.length} entradas`);
+};
 
 async function main() {
-  console.log('== Test de acceso ==');
-  const t = await fetch(BASE + 'alaves', { headers: { 'User-Agent': UA } });
-  console.log('status:', t.status);
-  if (t.status !== 200) {
-    writeFileSync('externo.json', JSON.stringify({ format:2, bloqueado:true, status:t.status, porNombre:{} }));
-    process.exit(0);
-  }
+  const fallos = [];
+  const generatedAt = new Date().toISOString();
+  const nombres = JSON.parse(readFileSync(join(AQUI, 'nombres.json'), 'utf8'));
+
+  // La clasificación va primero: de ella sale la lista de equipos, así no hay
+  // que tocar el código cuando suben y bajan de categoría.
+  const tabla = parseClasificacion(await pagina('clasificacion'));
+  const malTabla = validarClasificacion(tabla);
+  if (malTabla.length) fallos.push('clasificación: ' + malTabla.join('; '));
+  else escribir('clasificacion.json', { format: 2, fuente: 'futbolfantasy', generatedAt, total: 20, porEquipo: tabla }, 'porEquipo');
+
+  const deReserva = Object.values(leer('clasificacion.json')?.porEquipo || {}).map((e) => e.slug).filter(Boolean);
+  const equipos = malTabla.length ? deReserva : Object.values(tabla).map((e) => e.slug);
 
   const jugadores = [];
-  const slugsUsados = {};
-  for (const equipo of EQUIPOS) {
+  for (const equipo of equipos) {
+    if (!DESDE) await dormir(PAUSA);
     try {
-      // Probar el slug principal y, si falla, las alternativas conocidas.
-      const candidatos = SLUG_ALTERNATIVAS[equipo] || [equipo];
-      let res = null, slugOk = null, html = null;
-      for (const cand of candidatos) {
-        const r = await fetch(BASE + cand, { headers: { 'User-Agent': UA } });
-        if (r.ok) {
-          const txt = await r.text();
-          // Verificar que la página tiene jugadores (no es un 404 con 200)
-          if (txt.includes('elemento_jugador')) { res = r; slugOk = cand; html = txt; break; }
-        }
-        await sleep(400);
-      }
-      if (!res) { console.error(equipo, '-> NINGÚN slug válido de:', candidatos.join(',')); continue; }
-      slugsUsados[equipo] = slugOk;
-      const parsed = parseEquipo(html, equipo);
-      // Cuántos con probabilidad válida (control de calidad)
-      const conProb = parsed.filter(p => p.probabilidad != null && p.probabilidad <= 100).length;
-      console.log(`${equipo}: ${parsed.length} jugadores (${conProb} con prob válida)`);
-      jugadores.push(...parsed);
-    } catch (e) { console.error('Error', equipo, e.message); }
-    await sleep(1500);
+      const lista = parseEquipo(await pagina('equipos/' + equipo), equipo, nombres);
+      console.log(`${equipo}: ${lista.length} jugadores`);
+      jugadores.push(...lista);
+    } catch (e) {
+      console.error('Error en', equipo, '-', e.message);
+    }
   }
 
-  // Control de calidad global
-  const probsMalas = jugadores.filter(j => j.probabilidad != null && j.probabilidad > 100).length;
-  const conEstado = jugadores.filter(j => j.estado).length;
-  console.log(`\n== Calidad: ${jugadores.length} jugadores, ${probsMalas} probabilidades fuera de rango, ${conEstado} con estado ==`);
+  const malJug = validarJugadores(jugadores, equipos);
+  if (malJug.length) fallos.push('jugadores: ' + malJug.join('; '));
+  else {
+    // Dos jugadores con el mismo nombre no deben pisarse.
+    const porNombre = {};
+    for (const j of jugadores) porNombre[porNombre[j.nombreNorm] ? `${j.nombreNorm} ${j.equipo}` : j.nombreNorm] = j;
+    escribir('externo.json', { format: 3, fuente: 'futbolfantasy', generatedAt, total: jugadores.length, porNombre }, 'porNombre');
+    escribir('historico.json', actualizarHistorico(leer('historico.json'), jugadores, generatedAt.slice(0, 10)), 'valores');
+  }
 
-  const salida = {
-    format: 2,
-    fuente: 'futbolfantasy',
-    generatedAt: new Date().toISOString(),
-    total: jugadores.length,
-    porNombre: Object.fromEntries(jugadores.map(j => [j.nombreNorm, j]))
-  };
-  writeFileSync('externo.json', JSON.stringify(salida, null, 2));
-  console.log('externo.json escrito.');
-  console.log('Slugs usados para equipos con alternativas:',
-    JSON.stringify(slugsUsados));
-
-  // --- Clasificación de LaLiga ---
-  await sleep(600);
-  const clasificacion = await scrapeClasificacion();
-  if (clasificacion) {
-    writeFileSync('clasificacion.json', JSON.stringify({
-      format: 1, fuente: 'futbolfantasy', generatedAt: new Date().toISOString(),
-      total: Object.keys(clasificacion).length, porEquipo: clasificacion
-    }, null, 2));
-    console.log('clasificacion.json escrito.');
+  if (fallos.length) {
+    console.error('\nNO se han actualizado todos los ficheros. Puede que la web haya cambiado:');
+    fallos.forEach((f) => console.error(' - ' + f));
+    process.exitCode = 1;
   }
 }
-main();
+
+main().catch((e) => { console.error(e); process.exitCode = 1; });

@@ -1,0 +1,26 @@
+/* Aspecto aproximado de Mister: solo para probar. */
+:root { --fondo: #f2f4f7; --caja: #fff; --texto: #1c2230; --suave: #6b7385; --linea: #e4e7ee; }
+:root.oscuro { --fondo: #12151c; --caja: #1b1f29; --texto: #f0f2f6; --suave: #98a0b3; --linea: #2a3040; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 14px/1.35 Arial, sans-serif; }
+.barra { background: #0b3d91; padding: 48px 12px 10px; }
+.barra nav { display: flex; gap: 14px; max-width: 640px; margin: 0 auto; flex-wrap: wrap; }
+.barra a { color: #fff; text-decoration: none; font-weight: bold; }
+main { max-width: 640px; margin: 0 auto; padding: 12px; }
+h1 { font-size: 18px; } ul { list-style: none; margin: 0; padding: 0; }
+.card { background: var(--caja); border: 1px solid var(--linea); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.player-list > li { background: var(--caja); border-bottom: 1px solid var(--linea); padding: 10px; }
+.player-row { display: flex; align-items: center; gap: 8px; }
+.player-row > a { display: flex; flex: 1; gap: 10px; color: inherit; text-decoration: none; align-items: flex-start; }
+.player-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--linea); flex-shrink: 0; }
+.player-position { font-size: 11px; font-weight: bold; color: var(--suave); }
+.info { flex: 1; min-width: 0; } .name { font-weight: bold; }
+.underName, .played { color: var(--suave); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn { background: #0b3d91; color: #fff; border: 0; border-radius: 4px; padding: 8px 10px; font-weight: bold; } .btn--accent { background: #e8a200; }
+.points { font-weight: bold; } .fg--bad { color: #d33; }
+.lineup { background: #2f7d3b; border-radius: 8px; padding: 18px 8px; margin-bottom: 12px; }
+.lineup .fila { display: flex; justify-content: space-around; margin: 16px 0; }
+.lineup-player { background: none; border: 0; color: #fff; width: 70px; text-align: center; } .lineup-player i { display: block; width: 38px; height: 38px; margin: 0 auto 4px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.team-logo { width: 14px; height: 14px; } .flow { display: flex; gap: 8px; align-items: center; } .flow a { color: inherit; } em { font-style: normal; font-weight: bold; }
+.progression-chart { height: 80px; background: var(--linea); }
+.streak-rival { font-size: 11px; color: var(--suave); }
