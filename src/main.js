@@ -95,7 +95,7 @@ function arrancar() {
     if (actualizarSiToca()) return;
     try {
       await pedirSaldos();
-      if (!estado.jornada) await pedirCalendario();
+      if (!estado.jornada?.partidos) await pedirCalendario();
     } catch (e) { anotarRegistro('Consulta inicial: ' + e.message); }
   }, 3000);
   deshacer.push(() => clearTimeout(consultas));

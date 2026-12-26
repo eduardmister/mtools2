@@ -4,6 +4,7 @@ import { ajustar, ajustes, alCambiar, estado, fallo } from '../nucleo/estado.js'
 import { porVer } from '../nucleo/novedades.js';
 import { h, icono, marca, nuestro } from './dom.js';
 import { cambiarTema } from './tema.js';
+import { alIrAMister } from './ficha.js';
 import { capa } from './ventana.js';
 import { ajustesSeccion } from './secciones/ajustes.js';
 import { historial } from './secciones/historial.js';
@@ -107,6 +108,8 @@ export function cerrarPanel() {
   boton?.setAttribute('aria-expanded', 'false');
   boton?.focus({ preventScroll: true });
 }
+
+alIrAMister(() => { if (panel) cerrarPanel(); });
 
 export function planificarFichaje(id) {
   elegirObjetivo(id, pintarPanel);

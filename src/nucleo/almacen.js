@@ -27,12 +27,12 @@ export function elegirLiga(id) {
   sufijo = principal === String(id) ? '' : '_' + id;
 }
 /**
- * Cuándo se leyó todo por última vez (`completa`) y cuándo se intentó
- * (`intento`). Se lee siempre del navegador, para que dos pestañas no repitan.
+ * Cuándo se leyó todo por última vez (`completa`), cuándo se intentó (`intento`)
+ * y con qué versión. Se lee siempre del navegador, para que dos pestañas no repitan.
  */
 export const lecturas = () => leerLocal('lecturas', {});
 export function apuntarLectura(cual) {
-  try { localStorage.setItem(clave('lecturas'), JSON.stringify({ ...lecturas(), [cual]: Date.now() })); } catch { /* sin espacio */ }
+  try { localStorage.setItem(clave('lecturas'), JSON.stringify({ ...lecturas(), [cual]: Date.now(), version: CONFIG.version })); } catch { /* sin espacio */ }
 }
 
 /** Lo que cambia de un día para otro. Con datos viejos se usa como mucho de referencia. */
@@ -117,13 +117,14 @@ export function cargar() {
 }
 
 /* ---- Copia de datos (archivo y GitHub) ---- */
+/** La de GitHub la puede leer cualquiera, también tus rivales: va sin tus pujas ni tus favoritos. */
 export function crearCopia() {
   return {
     format: 3,
     generatedBy: CONFIG.version,
     generatedAt: new Date().toISOString(),
     community: { id: estado.liga.id, name: estado.liga.nombre },
-    players: jugadoresAGuardar(),
+    players: cadaUno(jugadoresAGuardar(), ({ puja, favorito, ...j }) => j),
     history: estado.historial,
     transfers: estado.transacciones,
     rivalBalances: estado.saldos,

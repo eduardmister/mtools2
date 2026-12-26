@@ -26,9 +26,13 @@ export function tocaActualizar({ ahora = Date.now(), completa = 0, intento = 0 }
   return ahora - (completa || 0) > CONFIG.horasEntreLecturas * HORA || (completa || 0) < ultimoMercado(ahora);
 }
 
-/** Devuelve true si ha empezado una lectura. */
+/** Última vez que empezó sola: el navegador puede no dejar apuntarlo. */
+let ultima = 0;
+/** Devuelve true si ha empezado una lectura. Una versión nueva puede necesitar datos que la anterior no leía. */
 export function actualizarSiToca() {
-  if (!ajustes.autoActualizar || tarea.activa || document.hidden || !tocaActualizar(lecturas())) return false;
+  if (!ajustes.autoActualizar || tarea.activa || document.hidden || Date.now() - ultima < HORA) return false;
+  if (lecturas().version === CONFIG.version && !tocaActualizar(lecturas())) return false;
+  ultima = Date.now();
   anotarRegistro('Actualización automática');
   actualizar();
   return true;

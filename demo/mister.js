@@ -44,8 +44,11 @@ const pantallas = {
   players: (id) => {
     const j = jug(id);
     $.ajax({ url: 'ajax/player-community-info', type: 'POST', data: { id_player: id }, success() {}, error() {} });
-    return `<button class="btn go-back">‹</button><h1>${esc(j.name)}</h1><div class="card">Puntos ${j.points} Media ${String(j.avg).replace('.', ',')} Valor ${eur(j.value)} Cláusula ${eur(j.clause.value)}</div>
-      ${j.owner ? `<div class="card">De ${esc(man(j.owner).name)}, fichado el 1 ago por ${eur(j.clause.floor)}</div>` : ''}`;
+    // Si está libre, el bloque de su dueño está vacío; si nunca ha cambiado de dueño, no dice por cuánto.
+    return `<div class="cabecera"><button class="btn go-back">‹</button><button class="btn btn--secondary btn--md btn-favorite" data-id="${j.id}" data-action="${j.fav ? 'remove' : 'add'}" data-type="player" aria-label="Favorito">${j.fav ? '★' : '☆'}</button></div>
+      <h1>${esc(j.name)}</h1><div class="player-stats-wrapper">Puntos ${j.points} · Media ${String(j.avg).replace('.', ',')} · Valor ${eur(j.value)}</div>
+      <div class="wrapper wrapper--spaced sw-profile"><div class="player-notices">${j.owner ? `<div class="box box--spaced">De ${esc(man(j.owner).name)}${j.id % 23 ? `, fichado el 1 ago por ${eur(j.clause.floor)}` : ''}</div>` : ''}</div>
+        <div class="box">${j.owner ? `Cláusula ${eur(j.clause.value)}` : 'Sin dueño'}</div></div>`;
   },
   users: (id) => `<button class="btn go-back">‹</button><h1>${esc(man(id).name)}</h1><div class="card panel-stats"><div class="section-title">Estadísticas</div>${man(id).points} puntos</div>
     <ul class="player-list">${D.jugadores.filter((j) => j.owner === id).map((j) => `<li>${fila(j)}</li>`).join('')}</ul>`,
@@ -55,17 +58,35 @@ function pintar() {
   const [, k, id] = location.pathname.split('/');
   document.getElementById('pantalla').innerHTML = (pantallas[k] || pantallas.team)(id);
 }
+/** Las fichas y los perfiles se abren encima, con #players/9/x. */
+function pintarHoja() {
+  const [k, id] = location.hash.slice(1).split('/');
+  document.querySelector('.sw').classList.toggle('show', !!id);
+  document.querySelector('.sw-content').innerHTML = id ? pantallas[k](id) : '';
+}
 document.addEventListener('click', (e) => {
   if (e.target.closest('.go-back')) return history.back();
+  const estrella = e.target.closest('.btn-favorite');
+  if (estrella) {
+    return $.ajax({ url: 'ajax/favorite', type: 'POST', data: { ...estrella.dataset }, error() {}, success({ action }) {
+      jug(estrella.dataset.id).fav = action === 'add';
+      estrella.dataset.action = action === 'add' ? 'remove' : 'add';
+      estrella.textContent = action === 'add' ? '★' : '☆';
+    } });
+  }
   const a = e.target.closest('a[href^="/"]');
   if (!a || e.defaultPrevented) return;
   e.preventDefault();
-  history.pushState(null, '', a.getAttribute('href'));
+  const ruta = a.getAttribute('href');
+  if (/^\/(players|users)\//.test(ruta)) { location.hash = ruta.slice(1); return; }
+  history.pushState(null, '', ruta);
   pintar();
 });
 window.addEventListener('popstate', pintar);
+window.addEventListener('hashchange', pintarHoja);
 if (new URLSearchParams(location.search).has('oscuro')) document.documentElement.classList.add('oscuro');
 pintar();
+pintarHoja();
 // Lo que hace el marcador:
 const s = document.createElement('script');
 s.src = '/demo/mistertools.js';

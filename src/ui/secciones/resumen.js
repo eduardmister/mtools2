@@ -2,27 +2,45 @@
 import { CONFIG } from '../../config.js';
 import { corto, decimal, duracion, euros, fechaHora, haceCuanto, plural } from '../../dominio/texto.js';
 import { hayOnce } from '../../dominio/planificador.js';
-import { bajaDe, externoDe, fichajesParaGanar, fichajesParaPuntuar, meLlega, miPlantilla, previsionPropia, rivales } from '../../nucleo/consultas.js';
+import { bajaDe, externoDe, fichajesParaGanar, fichajesParaPuntuar, meLlega, miPlantilla, misPujas, previsionPropia, rivales } from '../../nucleo/consultas.js';
 import { ajustar, cierreHoras, estado, miPuja } from '../../nucleo/estado.js';
 import { h } from '../dom.js';
 import { abrirMejorOnce, resumenOnce } from '../once.js';
 import { dato, etiqueta, linea, vacio } from '../piezas.js';
 import { actualizacion } from './actualizacion.js';
-import { comoSeConsigue, precioDe, queVendes } from './fichar.js';
+import { comoSeConsigue, precioDe } from './conseguir.js';
+import { queVendes } from './fichar.js';
 import { verMercado } from './mercado.js';
 import { novedades } from './novedades.js';
+import { mejorPlan } from './planes.js';
+import { planificarDesde, verPlanes } from './planificador.js';
 import { proteccion } from './proteccion.js';
 
 const futuroDistinto = () => estado.saldo.futuro != null && estado.saldo.actual != null && estado.saldo.futuro !== estado.saldo.actual;
-const avisoFila = (tono, titulo, texto) => h('div.mini-row', {}, h('span', {}, h('b.' + tono, {}, titulo), h('small', {}, texto)));
+/** Con `alTocar`, lleva a donde se puede hacer algo. */
+function avisoFila(tono, titulo, texto, alTocar) {
+  const dentro = h('span', {}, h('b.' + tono, {}, titulo), h('small', {}, texto));
+  return alTocar ? h('button.mini-row', { type: 'button', onclick: alTocar }, dentro, h('strong', {}, 'Ver')) : h('div.mini-row', {}, dentro);
+}
 
-function avisos(plantilla) {
+/** Qué pasa con una puja que se queda corta, y con cuánto dejaría de estarlo. */
+function pujaCorta({ jugador, importe, gana, mejor, segura }) {
+  const tengo = miPuja().valor + importe;
+  const ahora = gana == null ? `Ofreces ${corto(importe)}` : `Con ${corto(importe)} ${gana ? `ganarías ${gana} de cada 100 pujas parecidas` : 'no ganarías ninguna puja parecida'}`;
+  const mas = `con ${corto(mejor.importe)}, ${segura ? 'hoy ningún rival podría superarte' : gana == null ? `se ganan unas ${mejor.cuota} de cada 100` : mejor.cuota}`;
+  return `${ahora}; ${mas}${mejor.importe > tengo ? `, pero ahora solo llegas a ${corto(tengo)}` : ''}. Se resuelve en ${duracion(jugador.cierre - Date.now())}.`;
+}
+
+function avisos(plantilla, repintar) {
   const r = [];
   const { actual, futuro } = estado.saldo;
   const s = futuro ?? actual;
   const j = estado.jornada;
   if (s != null && s < 0) {
     r.push(avisoFila('neg', actual < 0 ? 'Saldo negativo' : 'Saldo negativo si ganas tus pujas', `Vende antes de la jornada o puntuarás 0: necesitas unos ${euros(Math.ceil(-s / 0.95))} de valor en ventas.`));
+  }
+  for (const p of misPujas().filter((x) => x.corta)) {
+    r.push(avisoFila('medio', `Tu puja por ${p.jugador.name} se queda corta`, pujaCorta(p), () => planificarDesde(repintar)(p.jugador.id)));
   }
   if (j) {
     const cierre = j.inicio - cierreHoras() * 36e5 - Date.now();
@@ -44,11 +62,13 @@ const MERECE = { puntos: 0.3, euros: 100_000 };
 function oportunidades(repintar) {
   const fila = (titulo, detalle, ...donde) => h('button.mini-row', { type: 'button', onclick: () => { verMercado(...donde); ajustar('seccion', 'mercado'); repintar(); } },
     h('span', {}, h('b', {}, titulo), h('small.num', {}, detalle)), h('strong', {}, 'Ver'));
-  const puntos = fichajesParaPuntuar().find((c) => c.neto >= MERECE.puntos);
+  const plan = mejorPlan(() => verPlanes(repintar));
+  const puntos = !plan && fichajesParaPuntuar().find((c) => c.neto >= MERECE.puntos);
   const dinero = fichajesParaGanar().find((c) => meLlega(c) && c.gana >= MERECE.euros);
   const bajan = previsionPropia().filter((x) => x.tendencia === 'baja' && x.cambia <= -MERECE.euros).sort((a, b) => a.cambia - b.cambia);
   const quienes = bajan.slice(0, 2).map((x) => x.jugador.name).join(', ') + (bajan.length > 2 ? ` y ${bajan.length - 2} más` : '');
   const filas = [
+    plan,
     puntos && fila(`${puntos.jugador.name} sumaría ${decimal(puntos.neto)} puntos a tu once`, [comoSeConsigue(puntos), precioDe(puntos), queVendes(puntos)].filter(Boolean).join(' · '), 'fichar', 'puntos'),
     dinero && fila(`${dinero.jugador.name} valdría ${corto(dinero.gana)} más en 7 días`, `${comoSeConsigue(dinero)} · ${precioDe(dinero)}`, 'fichar', 'dinero'),
     bajan.length > 0 && fila(`${plural(bajan.length, 'jugador tuyo va', 'jugadores tuyos van')} a bajar de valor`, `${quienes} · unos ${corto(-bajan.reduce((a, x) => a + x.cambia, 0))} menos en 7 días`, 'vender', 'dinero'),
@@ -64,7 +84,7 @@ export function resumen(repintar) {
     return [vacio('Aún no hay datos de tu equipo', 'Pulsa el botón y MisterTools los leerá de Mister. También se guardan solos mientras navegas.'), actualizacion(repintar)];
   }
   const j = estado.jornada;
-  const lista1 = avisos(plantilla);
+  const lista1 = avisos(plantilla, repintar);
   const tope = otros[0];
   const once = resumenOnce();
 
@@ -75,7 +95,7 @@ export function resumen(repintar) {
       dato(puja.estimada ? 'Puja máx. (est.)' : 'Puja máxima', euros(puja.valor), 'Lo que puedes gastar: saldo más el margen de deuda de la liga')),
     futuroDistinto() && linea('Si ganas tus pujas te quedan', euros(estado.saldo.futuro), { tono: estado.saldo.futuro < 0 ? 'neg' : null }),
     j && linea(`Jornada ${j.numero}`, `en ${duracion(j.inicio - Date.now())}`, { titulo: fechaHora(j.inicio) }),
-    novedades(),
+    novedades(planificarDesde(repintar)),
     lista1.length > 0 && h('div.mini-list', {}, etiqueta('Avisos'), lista1),
     once && h('div.mini-list', {}, etiqueta('Mejor once'),
       h('button.mini-row', { type: 'button', onclick: abrirMejorOnce }, h('span', {}, h('b', {}, once.titulo), h('small', {}, once.detalle)), h('strong', {}, 'Ver'))),

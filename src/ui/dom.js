@@ -26,6 +26,8 @@ const trazo = (...d) => (tam = 14) => svg('svg', {
   'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
 }, d.map((x) => svg('path', { d: x })));
 
+const estrella = trazo('M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z');
+
 export const icono = {
   cerrar: trazo('M6 6l12 12M18 6L6 18'),
   cruz: trazo('M12 5v14M5 12h14'),
@@ -34,6 +36,7 @@ export const icono = {
   abierto: trazo('M6 11h12v9H6z', 'M8.5 11V8a3.5 3.5 0 0 1 6.6-1.6'),
   info: trazo('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 11v5', 'M12 8h.01'),
   bajar: trazo('M12 4v11', 'M7 11l5 5 5-5', 'M5 20h14'),
+  favorito: (tam) => { const e = estrella(tam); e.setAttribute('fill', 'currentColor'); return e; },
 };
 export const marca = (tam = 22) => svg('svg', { width: tam, height: tam, viewBox: '0 0 24 24', 'aria-hidden': 'true' },
   svg('circle', { cx: 12, cy: 12, r: 11, fill: 'currentColor' }),

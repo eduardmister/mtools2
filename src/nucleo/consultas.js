@@ -4,14 +4,15 @@ import { estaBlindado, valorClausula } from '../dominio/clausulas.js';
 import { equipoPorId } from '../dominio/equipos.js';
 import { emparejar, proximoRival } from '../dominio/externo.js';
 import { paraElOnce, paraGanar, ventasParaReunir } from '../dominio/fichajes.js';
-import { mejorOnce, puntosEsperados, puntosQueAporta } from '../dominio/once.js';
+import { factorRival, mejorOnce, puntosEsperados, puntosQueAporta } from '../dominio/once.js';
+import { mejoresPlanes, pasosDelPlan } from '../dominio/plan.js';
 import { prever, tendencia } from '../dominio/prevision.js';
 import { modeloDeRiesgo } from '../dominio/proteccion.js';
-import { primas, primasPorManager, recomendarPuja } from '../dominio/pujas.js';
+import { primas, primasPorManager, recomendarPuja, valorarPuja } from '../dominio/pujas.js';
 import { fechaLocal, normalizar } from '../dominio/texto.js';
 import { ponerValores, sinValorar, ultimaCompra } from '../dominio/transacciones.js';
 import { alDia, cambioEn, impulso, unirSeries } from '../dominio/valores.js';
-import { ajustes, cierreHoras, estado, limiteVentas, miPuja } from './estado.js';
+import { ajustes, cierreHoras, estado, limiteVentas, margen, miPuja } from './estado.js';
 import { enMercado } from './mercado.js';
 
 const HORA = 36e5;
@@ -95,6 +96,10 @@ export function duenoDe(j) {
   const { id, nombre } = j.dueno;
   return { id, nombre: nombre || estado.managers.get(id)?.nombre || estado.saldos[id]?.nombre || null };
 }
+
+/** Tus favoritos de Mister (la estrella de la ficha de un jugador), sin contar los que ya son tuyos. */
+export const esFavorito = (id) => !!estado.jugadores.get(String(id))?.favorito && !estado.yo.plantilla.includes(String(id));
+export const misFavoritos = () => [...estado.jugadores.values()].filter((j) => j.name && esFavorito(j.id));
 
 /** Plantilla propia con el valor al día. */
 export const miPlantilla = () =>
@@ -183,20 +188,35 @@ export function previsionDe(j) {
   const titularidad = ext?.probabilidad ?? null;
   return { media, partidos, titularidad, baja, rival, puntos: puntosEsperados({ media, partidos, titularidad, baja: baja?.tipo, rival, posicion: j.position }) };
 }
-/** Lo que suma en una jornada normal: sin el rival ni la baja de esta semana. */
-function puntosHabituales(j) {
+/** Equipo -> rivales de sus próximos partidos. */
+const proximosRivales = () => recordar('proximos', () => {
+  const m = new Map();
+  const apuntar = (equipo, rival, local) => {
+    const codigo = equipoPorId(rival)?.codigo;
+    if (codigo) m.set(equipo, [...(m.get(equipo) || []), proximoRival({ rival: codigo, local }, estado.clasificacion)]);
+  };
+  for (const [casa, fuera] of estado.jornada?.partidos || []) { apuntar(casa, fuera, true); apuntar(fuera, casa, false); }
+  return m;
+});
+/**
+ * Lo que suma por jornada, de media, en las cinco próximas: con los rivales que le
+ * tocan y sin la baja de esta semana. Sin calendario se cuentan rivales normales.
+ */
+function puntosProximos(j) {
   const { media, partidos, titularidad, baja } = previsionDe(j);
-  return puntosEsperados({ media, partidos, posicion: j.position, titularidad: { sancion: 80, lesion: 50 }[baja?.tipo] ?? titularidad });
+  const calendario = proximosRivales().get(Number(j.teamId)) || [null];
+  const factor = calendario.reduce((a, r) => a + factorRival(r, j.position), 0) / calendario.length;
+  return factor * puntosEsperados({ media, partidos, posicion: j.position, titularidad: { sancion: 80, lesion: 50 }[baja?.tipo] ?? titularidad });
 }
 /** id -> puntos por jornada que perderías sin cada jugador tuyo. */
-export const aportePropio = () => recordar('aporte', () => puntosQueAporta(miPlantilla(), puntosHabituales));
+export const aportePropio = () => recordar('aporte', () => puntosQueAporta(miPlantilla(), puntosProximos));
 /** Lo que sumaría a tu once un jugador de otro o libre: { suma, fuera }, o null si nada. */
-export const loQueSuma = (jugador) => paraElOnce(miPlantilla(), [{ jugador }], puntosHabituales)[0] || null;
+export const loQueSuma = (jugador) => paraElOnce(miPlantilla(), [{ jugador }], puntosProximos)[0] || null;
 /** Puntos por jornada que ganaría o perdería tu mejor once con un fichaje y unas ventas. null si no hay once. */
 export function cambioEnElOnce(fichaje, vendidos = []) {
   const plantilla = miPlantilla();
-  const antes = mejorOnce(plantilla, puntosHabituales);
-  const despues = mejorOnce([...plantilla.filter((j) => !vendidos.includes(j.id)), fichaje], puntosHabituales);
+  const antes = mejorOnce(plantilla, puntosProximos);
+  const despues = mejorOnce([...plantilla.filter((j) => !vendidos.includes(j.id)), fichaje], puntosProximos);
   return antes && despues && despues.total - antes.total;
 }
 /** Lo que deja vender a uno de los tuyos, y a quién se puede: los marcados como «no vender», no. */
@@ -207,7 +227,7 @@ const misVentas = (factor = REGLAS.ofertaMinima) => ({
 export function ventasParaCuadrar(fichaje, vendidos, falta, factor) {
   const { sePuede, ...o } = misVentas(factor);
   const plantilla = [...miPlantilla().filter((j) => !vendidos.includes(j.id)), fichaje];
-  return ventasParaReunir({ ...o, plantilla, falta, puntosDe: puntosHabituales, sePuede: (j) => j !== fichaje && sePuede(j) })?.ventas || null;
+  return ventasParaReunir({ ...o, plantilla, falta, puntosDe: puntosProximos, sePuede: (j) => j !== fichaje && sePuede(j) })?.ventas || null;
 }
 export const propuestaOnce = () => mejorOnce(miPlantilla(), (j) => previsionDe(j).puntos, estado.yo.once);
 
@@ -244,9 +264,37 @@ const candidatos = () => porRato('candidatos', () => {
 export const fichajesParaPuntuar = () => porRato(`paraPuntuar|${ajustes.intocables}|`, () => {
   const plantilla = miPlantilla();
   if (!plantilla.length) return []; // aún no se ha leído: no hay once que mejorar
-  return paraElOnce(plantilla, candidatos(), puntosHabituales, { ...misVentas(), saldo: estado.saldo.futuro ?? estado.saldo.actual });
+  return paraElOnce(plantilla, candidatos(), puntosProximos, { ...misVentas(), saldo: estado.saldo.futuro ?? estado.saldo.actual });
 });
 export const fichajesParaGanar = () => porRato('paraGanar', () => paraGanar(candidatos(), (j) => preverValor(j)));
+/** Qué tal es tu puja por un jugador libre: { gana, corta, mejor, segura }. `segura`: a `mejor` no llega ningún rival. */
+export function valorarMiPuja(j, importe) {
+  const r = valorarPuja(importe, pujaPara(j));
+  return { ...r, segura: rivales().length > 0 && !r.mejor.llegan };
+}
+/** Tus pujas por jugadores libres que aún no se han resuelto, por orden de cierre. */
+export const misPujas = () => porRato('misPujas', () => [...estado.jugadores.values()]
+  .filter((j) => j.name && !j.dueno && enMercado(j) && pujaPropia(j) > 0)
+  .map((jugador) => ({ jugador, importe: jugador.puja, ...valorarMiPuja(jugador, jugador.puja) }))
+  .sort((a, b) => a.jugador.cierre - b.jugador.cierre));
+
+/** Los mejores planes de hoy. Lo que tienes en pujas no cuenta como gastado: el plan puede ser retirarlas. */
+export const planesDeHoy = () => porRato(`planes|${ajustes.intocables}|`, () => {
+  const plantilla = miPlantilla();
+  if (!plantilla.length) return [];
+  // Con una puja que se queda corta no se cuenta: el plan incluye subirla.
+  const alPrecio = (c) => (c.via === 'mercado' && c.propia ? { ...c, precio: Math.max(c.precio, pujaPara(c.jugador).recomendada.importe) } : c);
+  return mejoresPlanes({ ...misVentas(), plantilla, candidatos: candidatos().map(alPrecio), puntosDe: puntosProximos, saldo: estado.saldo.actual ?? estado.saldo.futuro });
+});
+/** Cómo llevarlo a cabo, paso a paso. */
+export const pasosDe = (plan) => pasosDelPlan(plan, {
+  ...misVentas(), plantilla: miPlantilla(), pujas: misPujas(),
+  saldo: estado.saldo.actual ?? estado.saldo.futuro, pujaMax: miPuja().valor ?? 0, margen: margen(),
+});
+/** ¿Se ha mirado hace poco si está blindado? Puede cambiar en cualquier momento. */
+export const blindajeSabido = (j, minutos) => Date.now() - (j.escudoVisto || 0) < minutos * 6e4;
+/** ¿Puedes pagar ahora mismo su cláusula? Aunque estén cerradas: eso dura un día. */
+export const alcanzasClausula = (j) => !!j.dueno && j.dueno.id !== estado.yo.id && !estaBlindado(j) && valorClausula(j) != null && valorClausula(j) <= (miPuja().valor ?? -1);
 /** ¿Te llega con lo que tienes? La puja que ya tengas por él se recupera al cambiarla. */
 export const meLlega = (c) => c.precio <= (miPuja().valor ?? 0) + (c.propia || 0);
 /** Lo que sumaría a tu once un jugador que se puede conseguir hoy, o null. */

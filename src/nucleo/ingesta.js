@@ -3,7 +3,7 @@
  * respuesta traiga todos los campos: cada bloque se lee solo si está.
  */
 import { CONFIG } from '../config.js';
-import { finBlindaje } from '../dominio/clausulas.js';
+import { estaBlindado, finBlindaje } from '../dominio/clausulas.js';
 import { diasEntre, fechaDeTexto, fechaLocal } from '../dominio/texto.js';
 import { anotarTraspasos } from '../dominio/transacciones.js';
 import { unirSeries } from '../dominio/valores.js';
@@ -78,6 +78,9 @@ export function guardarJugador(p, mas = {}) {
   // Las listas ponen siempre 0: solo la ficha sabe si no está blindado.
   const escudo = p.clause?.shield ?? (p.shield || undefined);
   if (escudo !== undefined) j.blindaje = finBlindaje(escudo);
+  if (p.clause?.shield !== undefined) j.escudoVisto = Date.now();
+  const favorito = primero(p.fav, p.isFavorite);
+  if (favorito != null) j.favorito = !!Number(favorito);
   if (p.match_info?.rival_team_id) {
     j.partido = { rival: Number(p.match_info.rival_team_id), local: !!p.match_info.is_home, jornada: estado.jornada?.numero ?? null };
   }
@@ -108,6 +111,22 @@ export function guardarJugador(p, mas = {}) {
   if (ayer && j.value) serie.push([fechaLocal(Date.now() - 864e5), ayer]);
   if (j.value) serie.push([hoy, j.value]);
   if (serie.length) apuntarValores(id, j.name, serie);
+}
+
+/**
+ * Los que salen con el filtro «robables» de la búsqueda de Mister no están blindados.
+ * Fuera quedan los blindados y los que nunca han cambiado de dueño.
+ * @param {Set<string>} ids
+ * @returns {string[]} de quién hay que mirar la ficha para saberlo; primero, los que hace más que no se miran
+ */
+export function apuntarRobables(ids) {
+  const otros = [...estado.jugadores.values()].filter((j) => j.dueno?.id && j.dueno.id !== estado.yo.id);
+  const robables = otros.filter((j) => ids.has(j.id));
+  // Si Mister no hiciera caso del filtro, saldrían también los libres y los tuyos.
+  if (!robables.length || robables.length < ids.size) return [];
+  for (const j of robables) Object.assign(j, { blindaje: null, escudoVisto: Date.now() });
+  cambio();
+  return otros.filter((j) => !ids.has(j.id) && !estaBlindado(j)).sort((a, b) => (a.escudoVisto || 0) - (b.escudoVisto || 0)).map((j) => j.id);
 }
 
 export function guardarSaldo(id, { nombre, saldo, pujaMax, valor }) {
@@ -170,16 +189,24 @@ export function guardarSesion(u) {
   if (u.balance && typeof u.balance === 'object') guardarMiSaldo(u.balance);
 }
 
+/** Jornadas del calendario que se guardan: las que cuentan para valorar a un jugador. */
+const PROXIMAS = 5;
+/** Los partidos de una jornada se juegan en unos días; uno aplazado o adelantado, a semanas del resto. */
+const SUELTO = 5 * 864e5;
+/** Cuándo empieza la próxima jornada, y los partidos de esa y las siguientes: [en casa, fuera]. */
 function leerCompeticion({ games }) {
   const ahora = Date.now();
-  let proxima = null;
-  for (const [numero, partidos] of Object.entries(games)) {
-    const horas = Object.values(partidos || {}).map((g) => num(g?.date?.ts ?? g?.ts)).filter(Boolean);
-    if (!horas.length) continue;
-    const inicio = Math.min(...horas) * 1000;
-    if (inicio > ahora && (!proxima || inicio < proxima.inicio)) proxima = { numero: num(numero), inicio };
-  }
-  if (proxima) estado.jornada = proxima;
+  const cuando = (g) => (num(g?.date?.ts ?? g?.ts) || 0) * 1000;
+  const jornadas = Object.entries(games).map(([numero, l]) => {
+    const partidos = Object.values(l || {});
+    const horas = partidos.map(cuando).filter(Boolean).sort((a, b) => a - b);
+    const normal = horas[Math.floor(horas.length / 2)];
+    return {
+      numero: num(numero), inicio: horas.find((t) => normal - t < SUELTO),
+      partidos: partidos.filter((g) => cuando(g) > ahora && g.id_home && g.id_away).map((g) => [Number(g.id_home), Number(g.id_away)]),
+    };
+  }).filter((x) => x.inicio > ahora).sort((a, b) => a.inicio - b.inicio);
+  if (jornadas.length) estado.jornada = { ...jornadas[0], partidos: jornadas.slice(0, PROXIMAS).flatMap((x) => x.partidos) };
 }
 
 /** Nombres de campo que nunca se guardan ni se enseñan en el diagnóstico. */
@@ -192,10 +219,14 @@ const SENSIBLE = /token|auth|cookie|password|secret|session|jwt|access|refresh/i
  * @param {{metodo?: string, idJugador?: string}} peticion
  */
 export function procesar(url, status, json, { metodo = 'GET', idJugador = null } = {}) {
-  const d = json?.data;
-  if (!d || typeof d !== 'object') return;
   // Las rutas relativas se resolverían contra la pantalla abierta.
   const ruta = '/' + (String(url).match(/(?:^|\/)(ajax\/[^?#]*)/)?.[1] ?? url);
+  // La estrella de la ficha la tocas tú, en Mister: aquí solo se ve si lo ha puesto o quitado.
+  const marcado = ruta === '/ajax/favorite' && json?.status === 'ok' && estado.jugadores.get(idJugador);
+  if (marcado) { marcado.favorito = json.action === 'add'; cambio(); }
+
+  const d = json?.data;
+  if (!d || typeof d !== 'object') return;
 
   if (d.progression?.users?.length) estado.progresion = d.progression;
   guardarMiSaldo(d.balance && typeof d.balance === 'object' ? d.balance : d.maxDebt != null && d.current != null ? d : null);

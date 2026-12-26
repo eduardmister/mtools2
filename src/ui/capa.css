@@ -91,6 +91,7 @@ button { cursor: pointer; }
 .mini-row > span:first-child { color: var(--mst-body); min-width: 0; }
 .mini-row strong { font-weight: 600; text-align: right; }
 .mini-row b { font-weight: 600; color: var(--mst-ink); }
+.mini-row b.neg { color: var(--mst-neg); } .mini-row b.medio { color: var(--mst-medio); }
 .mini-row small { display: block; font-size: 11px; color: var(--mst-label); }
 .mini-row .der { text-align: right; flex-shrink: 0; }
 button.mini-row:hover { border-color: var(--mst-borde-card); }
@@ -102,8 +103,14 @@ button.mini-row:hover { border-color: var(--mst-borde-card); }
 .toggle-pill { font-size: 11px; min-width: 44px; padding: 5px 12px; border-radius: 30px; border: 1px solid var(--mst-borde-card); background: var(--mst-deep); color: var(--mst-body); }
 .toggle-pill[aria-pressed="true"] { background: var(--mst-ink); color: var(--mst-card); border-color: var(--mst-ink); font-weight: 600; }
 
+.presentacion { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.favorito { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 12px; color: var(--mst-medio); }
+.estrella { margin-left: 5px; color: var(--mst-medio); }
+.estrella svg { vertical-align: -1px; }
+
 .segmentos { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--mst-deep); border: 1px solid var(--mst-borde); }
 .segmento { flex: 1 1 auto; appearance: none; border: 1px solid transparent; background: transparent; color: var(--mst-body); font-size: 11px; font-weight: 500; padding: 6px 8px; border-radius: 9px; white-space: nowrap; }
+.segmento .solo-icono { display: inline-flex; vertical-align: -2px; }
 .segmento:hover { color: var(--mst-ink); }
 .segmento.is-active { background: var(--mst-card); color: var(--mst-ink); border-color: var(--mst-borde-pill); font-weight: 600; }
 
@@ -147,6 +154,8 @@ summary strong { font-weight: 600; white-space: nowrap; text-align: right; }
 
 .nota { font-size: 11px; line-height: 1.5; color: var(--mst-label); }
 .nota.neg { color: var(--mst-neg); }
+.nota.medio { color: var(--mst-medio); }
+.caja > .nota { padding: 8px 0; border-top: 1px solid var(--mst-borde); }
 .vacio { padding: 18px 14px; border: 1px dashed var(--mst-borde-card); border-radius: 14px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
 .vacio strong { font-size: 13px; font-weight: 600; }
 .vacio p { font-size: 12px; color: var(--mst-body); }

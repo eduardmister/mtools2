@@ -26,7 +26,7 @@ const servidor = createServer(async (req, res) => {
       for await (const x of req) cuerpo += x;
       const f = ajax[pathname.slice(6)];
       const data = f?.(Object.fromEntries(new URLSearchParams(cuerpo)));
-      return data ? enviar(200, { status: 'ok', data }) : enviar(404, { status: 'error' });
+      return data ? enviar(200, { status: 'ok', ...(f === ajax.favorite ? data : { data }) }) : enviar(404, { status: 'error' });
     }
     if (pathname === '/demo/inicial.json') return enviar(200, inicial());
     if (['/demo/mister.js', '/demo/mister.css', '/demo/piezas.js'].includes(pathname)) return await archivo(path.join(aqui, path.basename(pathname)));

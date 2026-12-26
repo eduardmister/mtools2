@@ -1,6 +1,6 @@
 # MisterTools
 
-Ayudante para [Mister Fantasy](https://mister.mundodeportivo.com). Se carga desde un marcador y añade información a las pantallas de Mister: titularidades, rivales, cláusulas, evolución de valores, el mejor once para la jornada, a quién fichar y a quién vender, cuánto pujar, a quién conviene proteger y qué ha cambiado en la liga desde la última vez.
+Ayudante para [Mister Fantasy](https://mister.mundodeportivo.com). Se carga desde un marcador y añade información a las pantallas de Mister: titularidades, rivales, cláusulas, evolución de valores, el mejor once para la jornada, a quién fichar y a quién vender, de uno en uno o con un plan de varios a la vez, cuánto pujar, a quién conviene proteger y qué ha cambiado en la liga desde la última vez.
 
 **Solo lee.** No puja, no vende y no toca cláusulas: el código solo puede pedir cuatro consultas de lectura (`PERMITIDAS` en `src/nucleo/red.js`) y la pantalla «Mercado».
 
@@ -14,18 +14,18 @@ javascript:(()=>{const s=document.createElement('script');s.src='https://eduardm
 
 Aparece un botón redondo arriba, en el centro. Al recargar la página hay que volver a pulsar el marcador.
 
-La primera vez tarda menos de un minuto en leer tu liga. Después se pone al día sola cuando la usas, si los datos tienen más de 6 horas o ha cambiado el mercado. En cada lectura completa el historial de 30 jugadores más, hasta tener el de toda la liga. Se puede apagar en *Ajustes* y leer solo con «Actualizar datos».
+La primera vez tarda menos de un minuto en leer tu liga. Después se pone al día sola cuando la usas, si los datos tienen más de 6 horas, ha cambiado el mercado o hay una versión nueva. En cada lectura completa el historial de 30 jugadores más, hasta tener el de toda la liga. Se puede apagar en *Ajustes* y leer solo con «Actualizar datos».
 
 ## Qué hace
 
-- **Filas de jugadores**: cambio de valor de hoy, lo que sumaría a tu once, cláusula, titularidad, próximo rival y dificultad, días para recuperar lo que se paga de más y lo que se espera que cambie su valor en 7 días. El botón «i» abre el detalle, con la curva de valor, la previsión a 7 y 14 días y, si está libre, cuánto pujar.
+- **Filas de jugadores**: cambio de valor de hoy, lo que sumaría a tu once, cláusula, titularidad, próximo rival y dificultad, días para recuperar lo que se paga de más y lo que se espera que cambie su valor en 7 días. En los que has pujado, cuántas pujas como la tuya habrían ganado. El botón «i», que en tus favoritos de Mister es una ★, abre el detalle, con la curva de valor, la previsión a 7 y 14 días y, si está libre, cuánto pujar. Desde ahí se puede ir a su ficha de Mister.
 - **Alineación**: titularidad, puntos, mercado o riesgo sobre cada jugador, resumen del once y avisos. Si hay un once mejor para la jornada, dice cuál y qué cambios hacer.
 - **Inicio**: beneficio de cada venta que aparece en el feed.
 - **Clasificación**: saldo, puja máxima y valor total (VT) de cada mánager. En «Evolución de la clasificación», la posición de cada uno por jornada.
 - **Panel**
-  - *Resumen*: saldo; novedades desde la última vez que lo miraste (clausulazos, pujas ganadas y perdidas, lesiones, fichajes, cláusulas cambiadas y ventas); avisos; mejor once; lo mejor del mercado de hoy; a quién proteger subiendo su cláusula, y saldos de los rivales. Si hay novedades sin ver, el botón redondo lleva un punto rojo.
-  - *Planificador*: cuánto pujar por un jugador y lo que suele pagar de más cada rival, si te llega, a quién vender si no, cuánto recuperas bajando cláusulas, cómo quedan el saldo y tu once, y si su dueño podría contraatacar.
-  - *Mercado*: a quién fichar y a quién vender, para puntuar más o para ganar dinero, y quién sube y quién baja hoy.
+  - *Resumen*: saldo; novedades desde la última vez que lo miraste (clausulazos, pujas ganadas y perdidas, lesiones, fichajes, cláusulas cambiadas, ventas y todo lo que les pase a tus favoritos); avisos, también si una puja tuya se queda corta y cuánto haría falta; mejor once; lo mejor del mercado de hoy; a quién proteger subiendo su cláusula, y saldos de los rivales. Si hay novedades sin ver, el botón redondo lleva un punto rojo.
+  - *Planificador*: los mejores planes de hoy, con hasta tres fichajes a la vez y paso a paso: qué puja retirar, a quién fichar y por cuánto, a quién vender y antes de cuándo, cómo quedan tu once y el valor de tu club, y los puestos en los que te quedas sin recambio. Para un jugador en concreto, cuánto pujar y lo que suele pagar de más cada rival, si te llega, a quién vender si no, cuánto recuperas bajando cláusulas, cómo quedan el saldo y tu once, y si su dueño podría contraatacar.
+  - *Mercado*: a quién fichar y a quién vender, para puntuar más o para ganar dinero; quién sube y quién baja hoy, y tus favoritos de Mister (★): si están en venta, si te llega para su cláusula y si están lesionados o blindados.
   - *Historial*: ventas y clausulazos de cada mánager.
   - *Ajustes*: tema, margen de deuda, indicadores y copias de datos.
 
@@ -39,17 +39,22 @@ La primera vez tarda menos de un minuto en leer tu liga. Después se pone al dí
 | Bajar una cláusula | Devuelve el 20 % de lo que se reduce |
 | Subirla un tramo | Cuesta el 20 % de la base y suma media base |
 | Oferta de Mister | Entre el 95 % y el 105 % del valor |
-| Lesión, duda, sanción y blindaje | Mister, al leer la ficha o la lista; lo que falte, FutbolFantasy |
+| Lesión, duda y sanción | Mister, al leer la ficha o la lista; lo que falte, FutbolFantasy |
+| Blindaje | La búsqueda de Mister sabe a quién se le puede pagar la cláusula. De los demás se lee la ficha, que dice hasta cuándo están blindados |
+| Favoritos | Los que has marcado con la estrella de su ficha de Mister. MisterTools los lee, pero no los pone ni los quita |
 | Próximo rival | Mister, al pulsar «Actualizar datos»; si no, FutbolFantasy |
 | Titularidad | FutbolFantasy, una vez al día |
 | Cuánto pujar | Lo que se pagó en tu liga por los 30 fichajes más parecidos en precio de salida y en lo que había subido el jugador en tres días. La puja justa habría ganado la mitad; la equilibrada, tres de cada cuatro; la fuerte, nueve de cada diez |
 | Puntos esperados | Media × titularidad. La media se acerca a la de su puesto como si hubiera jugado 10 partidos normales más: con pocos partidos engaña. Contra los tres primeros se resta, mucho más a defensas y porteros que a delanteros; en casa se suma algo |
 | Riesgo de una cláusula | Probabilidad de que te lo quiten en un mes: a cuántos de valor y evolución parecidos se han llevado tus rivales, entre los que hay, si pueden pagarlo |
-| Puntos menos sin él | Lo que bajaría tu mejor once en una jornada normal |
-| Fichar por puntos | Lo que ganaría tu mejor once en una jornada normal, contando a quién tendrías que vender (al 95 % de su valor) para no empezarla en negativo: los que menos se notan y, a igualdad, por lo justo. Se miran los que están en el mercado y todas las cláusulas, si están abiertas; no salen lesionados ni blindados |
+| Puntos por jornada | Los esperados, de media, en las cinco próximas: con los rivales que le tocan a cada uno y sin contar la baja de esta semana. Los usan «Puntos menos sin él», «Fichar por puntos» y los planes; el mejor once, solo la próxima |
+| Puntos menos sin él | Lo que bajaría tu mejor once |
+| Fichar por puntos | Lo que ganaría tu mejor once, contando a quién tendrías que vender (al 95 % de su valor) para no empezarla en negativo: los que menos se notan y, a igualdad, por lo justo. Se miran los que están en el mercado y todas las cláusulas, si están abiertas; no salen lesionados ni blindados |
+| Plan de fichajes | Entre todas las combinaciones de hasta tres de esos jugadores y las ventas que hacen falta para no empezar la jornada en negativo, la que más puntos suma. Los siguientes de la lista le cuestan a tu club al menos un 30 % menos cada uno. Tus pujas entran como un fichaje más: si no caben, el primer paso es retirarlas |
+| Puja corta | La que está por debajo de la justa. «Tu puja gana 23 %»: de cada 100 pujas parecidas de tu liga, habría ganado 23 |
 | Previsión de valor | Lo que hicieron después los que un día cambiaron como hoy él: 301 jugadores de Mister, 27.501 casos de septiembre a diciembre de 2026. En fechas que no se usaron para calcularla, a 7 días acertó si subía o bajaba 86 de cada 100 veces, con un error mediano del 3,6 %; a 14 días, 78 y 9,9 %. Solo para los que valen más de 300.000 €: en los más baratos el cambio de hoy no dice nada |
 | Fichar por dinero | Lo que se espera que valga en 7 días menos lo que cuesta hoy. De 245 fichajes a Mister de una liga real, los que salían con ganancia valían más de lo pagado una semana después 3 de cada 4 veces; los demás, 1 de cada 5 |
-| Novedades | Se comparan dos lecturas completas de la liga: la última y la que había cuando viste las anteriores. Empiezan con la segunda lectura |
+| Novedades | Se comparan dos lecturas completas de la liga: la última y la que había cuando viste las anteriores. Empiezan con la segunda lectura. De tus favoritos se dice, además, si han salido al mercado, si ya te llega para su cláusula y si se lesionan o vuelven |
 | Saldo con pujas | Lo que te queda si ganas las pujas que ya has hecho. Es el que usa el planificador |
 | Rec. | (cláusula − valor) ÷ subida media diaria de la última semana |
 
@@ -79,4 +84,4 @@ Si FutbolFantasy cambia su web, el scraper conserva los últimos datos buenos y 
 
 ## Privacidad
 
-Los datos se guardan en el navegador, por separado para cada liga en la que juegues. Si subes una copia desde *Ajustes → Compartir entre dispositivos*, `datos.json` queda **público** en este repositorio, con los nombres, saldos y movimientos de tu liga. El token de GitHub se guarda en el navegador, al alcance de la web de Mister: usa uno que solo pueda escribir en este repositorio y que caduque.
+Los datos se guardan en el navegador, por separado para cada liga en la que juegues. Si subes una copia desde *Ajustes → Compartir entre dispositivos*, `datos.json` queda **público** en este repositorio, con los nombres, saldos y movimientos de tu liga. No lleva tus pujas ni tus favoritos: eso se queda en tu navegador. El token de GitHub se guarda en el navegador, al alcance de la web de Mister: usa uno que solo pueda escribir en este repositorio y que caduque.

@@ -1,9 +1,10 @@
 /**
  * Qué ha cambiado en la liga entre dos lecturas. Funciones puras.
  *
- * Foto: { ts, j: { id: 0 | [dueño, cláusula, valor, baja] } }
- *   0 = libre. `baja` solo se apunta de los tuyos: '' si está disponible, el
- *   tipo de baja si no, y null si no se sabe.
+ * Foto: { ts, j: { id: 0 | [dueño, cláusula, valor, baja] }, s: { id: [en el mercado, te llega, baja] } }
+ *   0 = libre. `baja` es '' si está disponible, el tipo de baja si no, y null si
+ *   no se sabe; en `j` solo se apunta la de los tuyos. `s` es de los demás: si está
+ *   en venta y si puedes pagar su cláusula (1 o 0). Solo se usa la de tus favoritos.
  */
 
 /** Más que esto no lo explica el valor del jugador: la ha subido o bajado su dueño. */
@@ -18,25 +19,32 @@ function cambioDeClausula([, antes, v0], [, ahora, v1]) {
   return k > SUBIDA * Math.max(1, solo) || k < BAJADA * Math.min(1, solo) ? { antes, ahora } : null;
 }
 
-/** Lo que te afecta, de más a menos importante, y después lo del resto de la liga. */
-const ORDEN = ['perdido', 'ganado', 'puja', 'baja', 'alta', 'fichaje', 'venta', 'clausula'];
-export const TE_AFECTAN = new Set(['perdido', 'ganado', 'puja', 'baja', 'alta']);
+/** De más a menos importante. */
+const ORDEN = ['perdido', 'ganado', 'puja', 'mercado', 'alcance', 'baja', 'alta', 'fichaje', 'venta', 'clausula'];
+const TE_AFECTAN = new Set(['perdido', 'ganado', 'puja', 'baja', 'alta']);
+/** Lo tuyo y lo de tus favoritos; lo demás es del resto de la liga. */
+export const teAfecta = (n) => !!n.favorito || TE_AFECTAN.has(n.tipo);
 
 /**
  * @param {object} antes  foto
  * @param {object} ahora  foto
- * @param {{yo: string, pujas?: Record<string, number>}} o  `pujas`: lo que habías pujado por cada uno
- * @returns {{tipo, id, ...}[]}
+ * @param {{yo: string, pujas?: Record<string, number>, favoritos?: string[]}} o  `pujas`: lo que habías pujado por cada uno
+ * @returns {{tipo, id, favorito?, ...}[]}  primero lo tuyo y luego lo de tus favoritos, que llevan `favorito`
  *   perdido   era tuyo y ahora es de `a`
  *   ganado    ahora es tuyo; antes, de `de` (null si estaba libre)
  *   puja      pujaste `puja` por él y se lo ha llevado `a`
- *   baja      uno tuyo que ya no está disponible, por `que`
- *   alta      uno tuyo que vuelve a estar disponible
+ *   baja      uno tuyo, o favorito, que ya no está disponible, por `que`
+ *   alta      uno tuyo, o favorito, que vuelve a estar disponible
+ *   mercado   un favorito ha salido al mercado
+ *   alcance   ya puedes pagar la cláusula de un favorito
  *   fichaje, venta   ha pasado de `de` a `a`; sin `a`, está libre
  *   clausula  su dueño, `de`, la ha cambiado de `antes` a `ahora`
  */
-export function comparar(antes, ahora, { yo, pujas = {} }) {
+export function comparar(antes, ahora, { yo, pujas = {}, favoritos = [] }) {
   const r = [];
+  const anotarBaja = (id, era, es) => {
+    if (era != null && es != null && era !== es) r.push(es ? { tipo: 'baja', id, que: es } : { tipo: 'alta', id });
+  };
   const mio = (dueno) => !!dueno && dueno === yo;
   for (const [id, x] of Object.entries(ahora.j)) {
     // De quien no se sabía nada no se puede decir que haya cambiado.
@@ -51,14 +59,23 @@ export function comparar(antes, ahora, { yo, pujas = {} }) {
       else if (a && pujas[id]) r.push({ tipo: 'puja', id, a, puja: pujas[id] });
       else r.push(a ? { tipo: 'fichaje', id, de, a } : { tipo: 'venta', id, de });
     } else if (mio(a)) {
-      if (era[3] != null && es[3] != null && era[3] !== es[3]) r.push(es[3] ? { tipo: 'baja', id, que: es[3] } : { tipo: 'alta', id });
+      anotarBaja(id, era[3], es[3]);
     } else if (a) {
       const c = cambioDeClausula(era, es);
       if (c) r.push({ tipo: 'clausula', id, de, ...c });
     }
   }
+  for (const id of favoritos) {
+    const era = antes.s?.[id];
+    const es = ahora.s?.[id];
+    if (!era || !es || mio((ahora.j[id] || [])[0])) continue;
+    if (!era[0] && es[0]) r.push({ tipo: 'mercado', id });
+    if (!era[1] && es[1]) r.push({ tipo: 'alcance', id });
+    anotarBaja(id, era[2], es[2]);
+  }
+  for (const n of r) if (favoritos.includes(n.id)) n.favorito = true;
   const valor = (n) => (ahora.j[n.id] || antes.j[n.id] || [])[2] || 0;
-  return r.sort((m, n) => ORDEN.indexOf(m.tipo) - ORDEN.indexOf(n.tipo) || valor(n) - valor(m));
+  return r.sort((m, n) => !!m.favorito - !!n.favorito || ORDEN.indexOf(m.tipo) - ORDEN.indexOf(n.tipo) || valor(n) - valor(m));
 }
 
 /** Cuánto ha cambiado el valor de los que eran y siguen siendo tuyos: { total, sube, baja }, con { id, cambio }. */

@@ -87,6 +87,37 @@ export function mejorOnce(plantilla, puntosDe, actual = []) {
   };
 }
 
+/** Los que caben como mucho en cada línea. */
+const CABEN = [1, 5, 5, 3];
+/**
+ * Solo la suma del mejor once, sin decir quiénes son: para probar miles de
+ * plantillas seguidas.
+ * @returns {(sin?: string[]) => number|null}  sin esos jugadores; null si no queda un once
+ */
+export function sumaDelOnce(plantilla, puntosDe) {
+  const lineas = CABEN.map((_, i) => plantilla.filter((j) => Number(j.position) === i + 1)
+    .map((j) => ({ id: j.id, puntos: puntosDe(j) })).sort((a, b) => b.puntos - a.puntos));
+  return (sin = []) => {
+    // En cada línea, lo que suman los 0, 1, 2… mejores.
+    const [por, def, med, del] = lineas.map((l, i) => {
+      const r = [0];
+      for (const x of l) {
+        if (r.length > CABEN[i]) break;
+        if (!sin.includes(x.id)) r.push(r[r.length - 1] + x.puntos);
+      }
+      return r;
+    });
+    let mejor = null;
+    if (por.length < 2) return null;
+    for (const [d, m, a] of SISTEMAS) {
+      if (def.length <= d || med.length <= m || del.length <= a) continue;
+      const total = por[1] + def[d] + med[m] + del[a];
+      if (mejor == null || total > mejor) mejor = total;
+    }
+    return mejor;
+  };
+}
+
 /** id -> puntos por jornada que perdería tu mejor once sin ese jugador. */
 export function puntosQueAporta(plantilla, puntosDe) {
   const con = mejorOnce(plantilla, puntosDe)?.total;

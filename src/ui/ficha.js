@@ -4,14 +4,27 @@ import { baseClausula, estaBlindado, infoClausula } from '../dominio/clausulas.j
 import { equipoPorId } from '../dominio/equipos.js';
 import { conSigno, corto, decimal, euros, fechaHora, haceCuanto, porcentaje } from '../dominio/texto.js';
 import { alDia, amortizacion, cambioEn, rango } from '../dominio/valores.js';
-import { POSICION, bajaDe, compraDe, duenoDe, aportePropio, externoDe, hayCurva, loQueSuma, preverValor, pujaPara, pujaPropia, reciente, rivalDe, salidaDe, serieDe, valorDe, variacionHoy } from '../nucleo/consultas.js';
+import { POSICION, bajaDe, compraDe, duenoDe, aportePropio, esFavorito, externoDe, hayCurva, loQueSuma, preverValor, pujaPara, pujaPropia, reciente, rivalDe, salidaDe, serieDe, valorDe, variacionHoy } from '../nucleo/consultas.js';
 import { cambio as avisar, estado } from '../nucleo/estado.js';
 import { pedirFicha } from '../nucleo/red.js';
-import { h } from './dom.js';
+import { h, icono } from './dom.js';
 import { boton, curvaDeValor, linea, lista, nota } from './piezas.js';
-import { abrirVentana } from './ventana.js';
+import { abrirVentana, cerrarVentanas } from './ventana.js';
 
 export const textoRival = (r) => (r ? `${r.local == null ? '' : r.local ? 'vs ' : 'en '}${r.nombre}${r.texto ? ' · ' + r.texto : ''}` : null);
+
+/** Su ficha de Mister se abre encima de la pantalla en la que estás (#players/9/…) o sola (/players/9/…). */
+export const jugadorAbierto = () => (location.hash + location.pathname).match(/players\/(\d+)/)?.[1] || null;
+
+let cerrarPanel = () => {};
+/** Cómo se cierra el panel, que taparía la página de Mister. */
+export const alIrAMister = (f) => { cerrarPanel = f; };
+/** Como al tocar su nombre en Mister, que solo mira el número. Allí se puja, se paga la cláusula o se marca como favorito. */
+function irAMister(j) {
+  cerrarVentanas();
+  cerrarPanel();
+  if (jugadorAbierto() !== j.id) location.hash = `players/${j.id}/x`;
+}
 
 /** Abre la ventana. Si no se sabe cómo va su valor, lee su ficha de Mister y la completa. */
 export async function abrirFicha(id, planificar) {
@@ -24,6 +37,11 @@ export async function abrirFicha(id, planificar) {
   // Si no se puede leer, se queda lo que ya se sabía.
   try { await pedirFicha(j.id); avisar(); } catch { /* sin conexión */ }
   ventana.cambiar(pintar(false));
+}
+
+function presentar(j) {
+  const quien = nota([POSICION[j.position], equipoPorId(j.teamId)?.nombre, duenoDe(j)?.nombre && 'de ' + duenoDe(j).nombre].filter(Boolean).join(' · '));
+  return esFavorito(j.id) ? h('div.presentacion', {}, quien, h('span.favorito', {}, icono.favorito(12), 'Favorito')) : quien;
 }
 
 /** Lo que se espera que valga, con el margen en el que acaba la mitad de los que hoy cambian igual. */
@@ -67,7 +85,7 @@ function contenido(j, planificar, leyendo) {
   const mia = pujaPropia(j);
 
   return [
-    nota([POSICION[j.position], equipoPorId(j.teamId)?.nombre, duenoDe(j)?.nombre && 'de ' + duenoDe(j).nombre].filter(Boolean).join(' · ')),
+    presentar(j),
     lista('Deportivo',
       baja && linea(baja.texto, baja.detalle, { tono: baja.suave || baja.tipo === 'duda' ? 'medio' : 'neg' }),
       fila('Probabilidad de ser titular', ext?.probabilidad != null ? ext.probabilidad + ' %' : null),
@@ -95,6 +113,8 @@ function contenido(j, planificar, leyendo) {
       am && am.dias > 0 && linea('La cláusula se amortiza en', am.dias === Infinity ? 'No sube de valor' : `${am.dias} días`),
       j.clausesRanking != null && linea('Más robados por cláusula', 'n.º ' + j.clausesRanking)),
     !reciente(j) && nota(`Cláusula y dueño leídos en Mister ${haceCuanto(j.visto)}: abre su ficha para actualizarlos.`),
-    planificar && (c || libre) && !estado.yo.plantilla.includes(j.id) && boton('Planificar su fichaje', planificar, '.principal'),
+    h('div.botones', {},
+      planificar && (c || libre) && !estado.yo.plantilla.includes(j.id) && boton('Planificar su fichaje', planificar, '.principal'),
+      boton('Abrir en Mister', () => irAMister(j))),
   ];
 }

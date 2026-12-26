@@ -24,11 +24,11 @@ const filaDeMercado = ({ id, precio, dueno = '0', fin, puja }) => ({
 const { estado, margen, miPuja, ajustes } = await import('../src/nucleo/estado.js');
 const { guardarJugador, guardarPlantilla, guardarSesion, procesar } = await import('../src/nucleo/ingesta.js');
 const { cargar, crearCopia, elegirLiga, guardarAhora, importar } = await import('../src/nucleo/almacen.js');
-const { bajaDe, fichajesParaPuntuar, fichasPendientes, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
+const { bajaDe, blindajeSabido, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
 const { actualizar, dejarDeEscuchar, escuchar, pedir, pedirMercado, tarea } = await import('../src/nucleo/red.js');
 const { enMercado, guardarMercado } = await import('../src/nucleo/mercado.js');
 const { antesDeLeer, marcarVistas, novedades, porVer, trasLeer } = await import('../src/nucleo/novedades.js');
-const { tocaActualizar, ultimoMercado } = await import('../src/nucleo/automatico.js');
+const { actualizarSiToca, tocaActualizar, ultimoMercado } = await import('../src/nucleo/automatico.js');
 const { lecturas } = await import('../src/nucleo/almacen.js');
 const { CONFIG } = await import('../src/config.js');
 
@@ -39,6 +39,7 @@ beforeEach(() => {
   estado.jugadores.clear();
   Object.assign(estado, { saldos: {}, historial: {}, transacciones: {}, jornada: null, saldo: { actual: null, futuro: null, pujaMax: null } });
   estado.novedades = { base: null, previa: null, pujas: {}, vistas: 0, firma: '' };
+  estado.clasificacion = {};
   Object.assign(estado.yo, { id: null, valorEquipo: null, plantilla: [] });
   Object.assign(estado.liga, { id: null, nombre: null, codigoDeuda: null, limiteVentas: null, cierreHoras: null });
   ajustes.margen = 'auto';
@@ -132,7 +133,39 @@ test('guardar, cargar e importar la propia copia no pierde ni duplica nada', () 
 test('la próxima jornada es la primera que no ha empezado', () => {
   const s = Math.floor(Date.now() / 1000);
   procesar('/ajax/sw/competition', 200, { data: { games: { 18: [{ date: { ts: s - 99 } }], 19: [{ date: { ts: s + 900 } }, { date: { ts: s + 500 } }], 20: [{ date: { ts: s + 9999 } }] } } });
-  assert.deepEqual(estado.jornada, { numero: 19, inicio: (s + 500) * 1000 });
+  assert.deepEqual(estado.jornada, { numero: 19, inicio: (s + 500) * 1000, partidos: [] });
+});
+
+/** Un partido: [equipo en casa, equipo fuera], y dentro de cuántos días. */
+const partido = ([id_home, id_away], dias) => ({ id_home, id_away, date: { ts: Math.floor(Date.now() / 1000 + dias * 86400) } });
+test('el calendario: cinco jornadas, y un partido adelantado o aplazado no cambia cuándo empieza la suya', () => {
+  const jornada = (dias, mas = {}) => [[1, 2], [3, 4], [5, 6]].map((p, i) => partido(p, mas[i] ?? dias + i));
+  procesar('ajax/sw/competition', 200, { data: { games: {
+    17: jornada(-9, { 2: 12 }), 18: jornada(2, { 0: -20 }), 19: jornada(9), 20: jornada(16), 21: jornada(23), 22: jornada(30), 23: jornada(37),
+  } } });
+  const { numero, inicio, partidos } = estado.jornada;
+  assert.equal(numero, 18, 'la 17 ya se jugó, aunque le quede uno aplazado');
+  assert.equal(Math.round((inicio - Date.now()) / 864e5), 3, 'el que se adelantó no cuenta');
+  assert.equal(partidos.length, 2 + 3 * 4, 'el que ya se ha jugado, tampoco');
+  assert.deepEqual(partidos[0], [3, 4]);
+});
+
+test('los puntos cuentan los cinco próximos rivales, y sin calendario son normales', () => {
+  estado.yo.id = '1';
+  estado.clasificacion = { barcelona: { pos: 1, jugados: 17 }, levante: { pos: 18, jugados: 17 } };
+  const plantilla = [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4].map((position, i) => ({ id: 100 + i, name: 'Mio ' + i, position, value: 5e6, points: 68, avg: 4, id_uc: 1, team_id: 14 }));
+  plantilla.forEach((p) => guardarJugador(p));
+  guardarPlantilla(plantilla.map((p) => p.id));
+  guardarJugador({ id: 9, name: 'Nuevo', position: 2, value: 10e6, points: 136, avg: 8, id_uc: 2, uc_name: 'Ana', team_id: 11, clause: 15e6 });
+  estado.jugadores.get('9').teamId = 1; // Athletic
+  const suma = () => { estado.version++; return loQueSuma(estado.jugadores.get('9'))?.suma ?? 0; };
+  const normal = suma();
+  const contra = (rival, casa) => { estado.jornada = { numero: 18, inicio: Date.now() + 1e6, partidos: Array.from({ length: 5 }, () => (casa ? [1, rival] : [rival, 1])) }; return suma(); };
+  assert.ok(normal > 1);
+  assert.equal(contra(3, false), 0, 'con cinco partidos contra el primero no mejora a los tuyos');
+  assert.ok(contra(12, true) > normal, 'y en casa contra los de abajo');
+  estado.jornada = { numero: 18, inicio: Date.now() + 1e6 };
+  assert.equal(suma(), normal, 'el calendario que guardaba la 1.1 no trae los partidos');
 });
 
 /* ---- Respuestas con la forma exacta de la web (diciembre de 2026) ---- */
@@ -178,13 +211,20 @@ test('escucha las rutas relativas que usa la web, y no las plantillas', async ()
   Object.assign(globalThis.window, { XMLHttpRequest: Xhr, history: {}, addEventListener() {}, removeEventListener() {} });
   globalThis.XMLHttpRequest = Xhr;
   escuchar();
-  const llega = (url, data) => { const x = new Xhr(); x.status = 200; x.responseText = JSON.stringify({ data }); x.oir = () => {}; x.open('POST', url); x.send(''); };
+  const llega = (url, json, cuerpo = '') => { const x = new Xhr(); x.status = 200; x.responseText = JSON.stringify(json); x.oir = () => {}; x.open('POST', url); x.send(cuerpo); };
   const progresion = { gameweeks: ['J17', 'J23'], users: [{ user: { id_uc: 1 }, progression: { 17: 1, 23: 1 } }] };
   estado.progresion = null;
-  llega('views/ajax/progression.twig', { progression: progresion });
+  llega('views/ajax/progression.twig', { data: { progression: progresion } });
   assert.equal(estado.progresion, null);
-  llega('ajax/sw/progression', { progression: progresion });
+  llega('ajax/sw/progression', { data: { progression: progresion } });
   assert.deepEqual(estado.progresion, progresion);
+  // La estrella de favoritos: la de un jugador, no la de un equipo con el mismo número, y solo si Mister la acepta.
+  guardarJugador({ id: 9, name: 'X', fav: 0 });
+  const estrella = (cuerpo, json) => { llega('ajax/favorite', json, cuerpo); return estado.jugadores.get('9').favorito; };
+  assert.equal(estrella('id=9&action=add&type=team', { status: 'ok', action: 'add' }), false);
+  assert.equal(estrella('id=9&action=add&type=player', { status: 'error' }), false);
+  assert.equal(estrella('id=9&action=add&type=player', { status: 'ok', action: 'add' }), true);
+  assert.equal(estrella('type=player&action=remove&id=9', { status: 'ok', action: 'remove' }), false);
   dejarDeEscuchar();
 });
 
@@ -267,7 +307,7 @@ test('una consulta que falla se repite una vez; sin la lista entera, la lectura 
   window.$.ajax = (o) => {
     pedidas.push(o);
     if (o.data?.offset === 50 && fallos-- > 0) return setTimeout(() => o.error({ status: 500 }));
-    const json = o.data?.offset == null ? { data: {} } : lista(o.data.offset);
+    const json = o.data?.offset == null || o.data.filters.stealable ? { data: {} } : lista(o.data.offset);
     procesar(o.url, 200, json, { metodo: 'POST' });
     return setTimeout(() => o.success(json));
   };
@@ -440,6 +480,137 @@ test('novedades: desde la última vez que se vieron, aunque se cierre Mister ent
   cargar();
   leer(8, () => de(20, null));
   assert.deepEqual([tipos(), porVer(), novedades().desde, estado.novedades.pujas], [['venta20'], true, ultima, {}]);
+});
+
+test('tus favoritos de Mister: avisa de lo que les pase, y no salen en la copia', (t) => {
+  let hora = Date.parse('2026-12-20T09:00:00');
+  t.mock.method(Date, 'now', () => hora);
+  Object.assign(estado.yo, { id: '1', plantilla: ['10'] });
+  estado.saldo = { actual: 20e6, futuro: 20e6, pujaMax: 20e6 };
+  const de = (id, dueno, mas) => guardarJugador({ id, name: 'J' + id, value: 10e6, id_uc: dueno, uc_name: 'M' + dueno, clause: 15e6, ...mas });
+  const leer = (horas, cambios = () => {}) => { hora += horas * 36e5; antesDeLeer(); cambios(); trasLeer(); };
+  const tuyas = () => novedades().tuyas.map((x) => x.tipo + x.id);
+  const favoritos = () => misFavoritos().map((j) => j.id);
+  const alMercado = (id) => Object.assign(estado.jugadores.get(id), { enVenta: true, salida: 9e6, cierre: hora + 30 * 36e5 });
+
+  de(10, 1, { fav: 1 }); de(20, 2, { clause: 30e6, fav: 1 }); de(30, null, { fav: 1 }); de(40, 2, { fav: 1 }); de(50, 2, { fav: 0 });
+  alMercado('40');
+  leer(0);
+  leer(5, () => de(50, 2, { clause: 25e6 }));
+  marcarVistas();
+  assert.deepEqual([tuyas(), novedades().liga.length, favoritos(), esFavorito(10)], [[], 1, ['20', '30', '40'], false]);
+  // Al marcar a otro, lo suyo que ya habías visto sube con lo tuyo, sin avisar otra vez.
+  de(50, 2, { clause: 25e6, isFavorite: 1 });
+  assert.deepEqual([tuyas(), porVer()], [['clausula50'], false]);
+  de(50, 2, { clause: 25e6, isFavorite: 0 });
+  assert.deepEqual([tuyas(), porVer()], [[], false]);
+
+  leer(1, () => { de(20, 2, { clause: 18e6 }); alMercado('30'); });
+  assert.deepEqual([tuyas(), porVer()], [['mercado30', 'alcance20', 'clausula20'], true]);
+  // Blindado no se puede pagar.
+  leer(1, () => guardarJugador({ id: 20, clause: { value: 18e6, floor: 10e6, multiplier: 1.8, shield: '20 horas' } }));
+  assert.deepEqual(tuyas(), ['mercado30', 'clausula20']);
+  // Una vez vistas, que desaparezca alguna no es novedad.
+  marcarVistas();
+  de(30, null, { fav: 0 });
+  assert.deepEqual([tuyas(), porVer()], [['clausula20'], false]);
+  de(30, null, { fav: 1 });
+
+  estado.jugadores.get('30').puja = 9.5e6;
+  const copia = JSON.stringify(crearCopia());
+  assert.ok(!/favorito|novedades|"puja"|9500000/.test(copia), 'la copia es pública');
+  guardarAhora();
+  estado.jugadores.clear();
+  cargar();
+  Object.assign(estado.yo, { id: '1', plantilla: ['10'] });
+  assert.deepEqual([favoritos(), estado.jugadores.get('30').puja], [['20', '30', '40'], 9.5e6]);
+
+  // Lo que le pase desde que es tuyo ya sale como tuyo.
+  estado.yo.plantilla = ['10', '30'];
+  leer(4, () => de(30, 1));
+  assert.deepEqual([favoritos(), tuyas()[0]], [['20', '40'], 'ganado30']);
+});
+
+test('al leer se sabe quién está blindado, mirando solo la ficha de los que Mister no da por robables', async () => {
+  const pausa = CONFIG.pausaMs;
+  CONFIG.pausaMs = 0;
+  // Tu equipo, y cuatro delanteros mucho mejores de Ana: el 50, el que más conviene, está blindado; el 51 nunca ha cambiado de dueño.
+  const mios = [1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4].map((position, i) => ({ id: i + 1, position, avg: 4, points: 60, value: 9e6, id_uc: 1 }));
+  const suyos = [50, 51, 52, 53].map((id, i) => ({ id, position: 4, avg: 12 - i, points: 15 * (12 - i), value: 20e6, id_uc: 2, uc_name: 'Ana', clause: 30e6 }));
+  const lista = [...mios, ...suyos, { id: 60, position: 3, avg: 2, points: 30, value: 2e6, id_uc: null }].map((j) => ({ name: 'J' + j.id, shield: 0, ...j }));
+  let robables = lista.filter((j) => [52, 53].includes(j.id));
+  responder = (o) => {
+    const { id_player: id, offset, filters } = o.data || {};
+    const json = offset === 0 ? { data: { players: filters.stealable ? robables : lista } } : !id ? { data: {} }
+      : { data: { player: { ...lista.find((j) => String(j.id) === String(id)), clause: { value: 30e6, floor: 20e6, multiplier: 1.5, shield: String(id) === '50' ? '9 horas' : 0 } } } };
+    procesar(o.url, 200, json, { metodo: 'POST' });
+    return json;
+  };
+  const leer = async () => {
+    pedidas.length = 0;
+    await actualizar();
+    return pedidas.map((o) => String(o.data?.id_player)).filter((id) => id >= 50);
+  };
+  const j = (id) => estado.jugadores.get(String(id));
+  try {
+    estado.yo.id = '1';
+    Object.assign(estado.saldo, { actual: 40e6, futuro: 40e6, pujaMax: 60e6 });
+    assert.deepEqual(await leer(), ['50', '51']);
+    assert.equal(estado.yo.valorEquipo, 14 * 9e6, 'aunque los saldos no lo digan');
+    assert.deepEqual([50, 51, 52, 53].map((id) => blindajeSabido(j(id), 1)), [true, true, true, true]);
+    assert.deepEqual([50, 51, 52, 53].map((id) => estado.novedades.previa.s[id][1]), [0, 1, 1, 1], 'se sabe antes de comparar');
+    const propuestos = new Set(planesDeHoy().flatMap((p) => p.fichajes.map((c) => c.jugador.id)));
+    assert.ok(propuestos.has('51') && !propuestos.has('50'));
+    assert.deepEqual(await leer(), ['51'], 'del 50 ya se sabe hasta cuándo');
+    // Si Mister no hiciera caso del filtro, saldrían todos: eso no dice nada de nadie.
+    robables = lista;
+    j(52).escudoVisto = 5;
+    assert.deepEqual([await leer(), j(52).escudoVisto, j(50).blindaje > Date.now()], [[], 5, true]);
+  } finally {
+    CONFIG.pausaMs = pausa;
+    responder = () => ({ data: {} });
+  }
+});
+
+test('al estrenar versión se lee todo una vez, aunque los datos sean recientes', async () => {
+  const pausa = CONFIG.pausaMs;
+  CONFIG.pausaMs = 0;
+  globalThis.document = { hidden: false };
+  try {
+    caja.set('mistertools_lecturas', JSON.stringify({ completa: Date.now(), intento: Date.now() }));
+    assert.equal(actualizarSiToca(), true);
+    while (tarea.activa) await new Promise((r) => setTimeout(r, 5));
+    assert.equal(lecturas().version, CONFIG.version);
+    // Aunque el navegador no guarde nada, no se insiste.
+    caja.clear();
+    assert.equal(actualizarSiToca(), false);
+  } finally {
+    CONFIG.pausaMs = pausa;
+    delete globalThis.document;
+  }
+});
+
+test('tus pujas sin resolver, y el plan cuenta con subir la que se queda corta', () => {
+  const fin = Math.ceil(Date.now() / 1000) * 1000 + 36e5;
+  estado.yo.id = '1';
+  const mios = [1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4].map((position, i) => ({ id: i + 1, name: 'J' + i, position, avg: 4, points: 60, value: 9e6, id_uc: 1 }));
+  mios.forEach((j) => guardarJugador(j));
+  guardarPlantilla(mios.map((j) => j.id));
+  for (const id of [60, 61, 62]) guardarJugador({ id, name: 'J' + id, position: 4, avg: 12, points: 180, value: 10e6, id_uc: null });
+  filasDelMercado = [
+    filaDeMercado({ id: '60', precio: 10e6, fin: fin + 36e5, puja: '10.100.000' }), filaDeMercado({ id: '61', precio: 10e6, fin, puja: '14.000.000' }), filaDeMercado({ id: '62', precio: 10e6, fin }),
+  ];
+  guardarMercado(new DOMParser().parseFromString(''));
+  Object.assign(estado.saldo, { actual: 60e6, futuro: 60e6 - 24.1e6, pujaMax: 60e6 });
+  estado.version++;
+  assert.deepEqual(misPujas().map((p) => [p.jugador.id, p.importe, p.corta]), [['61', 14e6, false], ['60', 10.1e6, true]]);
+  const precio = (id) => planesDeHoy().flatMap((p) => p.fichajes).find((c) => c.jugador.id === id)?.precio;
+  assert.equal(precio('60'), pujaPara(estado.jugadores.get('60')).recomendada.importe);
+  assert.equal(precio('61'), 14e6);
+  // Ya resueltas, el dinero vuelve y dejan de contar.
+  estado.saldo.futuro = 60e6;
+  estado.version++;
+  assert.deepEqual(misPujas(), []);
 });
 
 test('el historial se guarda comprimido, y el de la 1.0 se sigue leyendo', () => {

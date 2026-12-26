@@ -6,16 +6,16 @@
  *   clausula  se paga su cláusula y no hace falta que nadie acepte
  */
 import { CONFIG } from '../config.js';
-import { mejorOnce } from './once.js';
+import { mejorOnce, sumaDelOnce } from './once.js';
 
 /** Menos que esto por jornada no se nota. */
 const PUNTOS_MINIMOS = 0.1;
 /** Menos que esto no compensa el riesgo de equivocarse. */
 const EUROS_MINIMOS = 50_000;
 /** Diferencias de menos de media décima no se ven: entonces decide el dinero. */
-const IGUAL = 0.05;
-/** Combinaciones de ventas que se comprueban a fondo por cada fichaje. */
-const A_FONDO = 25;
+export const IGUAL = 0.05;
+/** Combinaciones de ventas que se comprueban a fondo, como mucho, por cada fichaje. */
+const A_FONDO = 200;
 
 /**
  * A quién vender para reunir `falta` euros perdiendo los menos puntos posibles.
@@ -29,8 +29,8 @@ const A_FONDO = 25;
  * @returns {{ventas: object[], total: number}|null}  `total`: puntos del mejor once que queda
  */
 export function ventasParaReunir({ plantilla, falta, puntosDe, ingresoDe, sePuede = () => true, limite = 3 }) {
-  const sin = (ids) => mejorOnce(plantilla.filter((j) => !ids.includes(j.id)), puntosDe)?.total ?? null;
-  const total = sin([]);
+  const sin = sumaDelOnce(plantilla, puntosDe);
+  const total = sin();
   if (total == null) return null;
   if (!(falta > 0)) return { ventas: [], total };
   const l = plantilla.filter(sePuede).map((j) => ({ j, ingreso: ingresoDe(j), pierde: total - (sin([j.id]) ?? -Infinity) }))
@@ -40,16 +40,20 @@ export function ventasParaReunir({ plantilla, falta, puntosDe, ingresoDe, sePued
   const grupos = [];
   const juntar = (desde, grupo, ingreso, pierde) => {
     if (ingreso >= falta) { grupos.push({ grupo, ingreso, pierde: Math.round(pierde / IGUAL) }); return; } // con uno más se vendería de sobra
-    if (grupo.length === tope) return;
-    for (let i = desde; i < l.length; i++) juntar(i + 1, [...grupo, l[i].j], ingreso + l[i].ingreso, pierde + l[i].pierde);
+    const quedan = tope - grupo.length;
+    for (let i = desde; i < l.length; i++) {
+      if (ingreso + quedan * l[i].ingreso < falta) break; // van de más a menos: con los que siguen tampoco se llega
+      juntar(i + 1, [...grupo, l[i].j], ingreso + l[i].ingreso, pierde + l[i].pierde);
+    }
   };
   juntar(0, [], 0, 0);
-  // Lo que se pierde al vender a varios es, casi siempre, más que la suma de lo
-  // de cada uno: ordena bien, pero los primeros se calculan de verdad. A
+  // Vender a varios nunca quita menos que la suma de lo de cada uno: se prueban
+  // por ese orden y se para cuando los que faltan ya no pueden mejorar. A
   // igualdad, pocas ventas y por lo justo: Mister paga menos de lo que valen.
   grupos.sort((a, b) => a.pierde - b.pierde || a.grupo.length - b.grupo.length || a.ingreso - b.ingreso);
   let mejor = null;
-  for (const { grupo } of grupos.slice(0, A_FONDO)) {
+  for (const { grupo, pierde } of grupos.slice(0, A_FONDO)) {
+    if (mejor && total - (pierde - 0.5) * IGUAL <= mejor.total + IGUAL) break;
     const queda = sin(grupo.map((j) => j.id));
     if (queda != null && (!mejor || queda > mejor.total + IGUAL)) mejor = { ventas: grupo, total: queda };
   }
@@ -61,7 +65,7 @@ export function ventasParaReunir({ plantilla, falta, puntosDe, ingresoDe, sePued
  * no empezar la jornada en negativo. De más a menos.
  * @param {object[]} plantilla
  * @param {{jugador, precio, via, propia?}[]} candidatos  `propia`: lo que ya tienes en una puja por él
- * @param {(j) => number} puntosDe  puntos en una jornada normal
+ * @param {(j) => number} puntosDe  puntos por jornada
  * @param {{saldo: number|null, ingresoDe, sePuede?, limite?}} [dinero]  sin saldo no se cuentan ventas
  * @returns {object[]} candidatos con `suma` (puntos por jornada solo por tenerlo),
  *   `ventas` (a quién vender), `neto` (puntos por jornada con esas ventas) y

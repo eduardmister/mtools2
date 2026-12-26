@@ -18,7 +18,7 @@ export const estado = {
   externo: { indice: null, total: 0, generado: null },
   historico: { fechas: [], valores: {} },
   clasificacion: {},
-  /** { numero, inicio (ms) } de la próxima jornada */
+  /** { numero, inicio (ms) } de la próxima jornada, y los `partidos` de las cinco siguientes: [equipo en casa, equipo fuera] */
   jornada: null,
   /** Fotos de la liga para saber qué ha cambiado (ver nucleo/novedades.js). */
   novedades: { base: null, previa: null, pujas: {}, vistas: 0, firma: '' },

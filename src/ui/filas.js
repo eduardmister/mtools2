@@ -4,7 +4,7 @@ import { idDeEscudo } from '../dominio/equipos.js';
 import { estaBlindado, valorClausula } from '../dominio/clausulas.js';
 import { conSigno, corto, decimal, duracion, euros, fechaHora, fechaLocal, haceCuanto, leerEuros, leerValorDeEquipo, plural, porcentaje } from '../dominio/texto.js';
 import { alDia, amortizacion, cambioEn, racha, rango, ritmo } from '../dominio/valores.js';
-import { bajaDe, fichaExterna, preverValor, reciente, rivalDe, serieDe, sumaDe, variacionHoy } from '../nucleo/consultas.js';
+import { bajaDe, esFavorito, fichaExterna, preverValor, reciente, rivalDe, serieDe, sumaDe, valorarMiPuja, variacionHoy } from '../nucleo/consultas.js';
 import { ajustes, estado, margen, miPuja } from '../nucleo/estado.js';
 import { apuntarValores } from '../nucleo/ingesta.js';
 import { FILA } from '../nucleo/mercado.js';
@@ -66,13 +66,19 @@ export function indicadores({ id, j, valor }, mercado, conDueno) {
   if (baja) c.push(chip(baja.texto, null, baja.detalle, { clase: baja.suave || baja.tipo === 'duda' ? 'aviso' : 'mal', icono: baja.tipo === 'sancion' ? null : 'cruz' }));
 
   const suma = sumaDe(id);
-  if (suma) c.push(chip('Tu once', '+' + decimal(suma), `Con él, tu mejor once sumaría ${decimal(suma)} puntos más en una jornada normal`, { clase: 'bien' }));
+  if (suma) c.push(chip('Tu once', '+' + decimal(suma), `Con él, tu mejor once sumaría ${decimal(suma)} puntos más por jornada en las cinco próximas`, { clase: 'bien' }));
   if (mercado?.precio && !mercado.dueno) {
     const puja = miPuja();
     // Lo que ya has pujado por él está descontado de tu puja máxima.
     if (!puja.estimada && puja.valor != null && mercado.precio > puja.valor + (mercado.puja || 0)) {
       c.push(chip('No te alcanza', null, `Piden ${euros(mercado.precio)} y tu puja máxima es ${euros(puja.valor)}`, { clase: 'mal' }));
     }
+  }
+  if (mercado?.puja && mercado.precio && !mercado.dueno) {
+    const { gana, corta, mejor, segura } = valorarMiPuja(j, mercado.puja);
+    const con = `${euros(mejor.importe)}, ${segura ? 'hoy ningún rival podría superarte' : `${mejor.cuota} de cada 100`}`;
+    if (gana != null) c.push(chip('Tu puja gana', gana + ' %', `Habría ganado ${gana} de cada 100 pujas parecidas en tu liga. Con ${con}`, { clase: corta ? 'aviso' : '' }));
+    else if (corta) c.push(chip('Puja corta', null, `Se suele pagar más por jugadores así. Con ${con}`, { clase: 'aviso' }));
   }
   if (mercado?.fin) {
     const falta = mercado.fin - Date.now();
@@ -194,15 +200,20 @@ export function pintarJugador(fila, mercado, planificar) {
   const ocultos = principales.length + extra.length - visibles.length;
   // Los contadores de tiempo cambian cada minuto: no cuentan para repintar.
   const firma = visibles.length || ocultos
-    ? JSON.stringify([id, abierta, ocultos, visibles.map((c) => [c.texto, c.reloj && c.valor ? c.valor.replace(/\d+ min/, '') : c.valor, c.titulo.replace(/ \(leída.*/, ''), c.clase])])
+    ? JSON.stringify([id, abierta, ocultos, esFavorito(id), visibles.map((c) => [c.texto, c.reloj && c.valor ? c.valor.replace(/\d+ min/, '') : c.valor, c.titulo.replace(/ \(leída.*/, ''), c.clase])])
     : '';
   colocar(sitioDeIndicadores(fila.querySelector('.info') || fila, fila), 'indicadores', firma, () => {
     const pinta = () => pintarJugador(fila, mercado, planificar);
+    const favorito = esFavorito(id);
     return h('div.mst-fila', {},
       visibles.map(pintarChip),
-      ocultos > 0 && h('button.mst-chip.mst-mas', { type: 'button', title: 'Ver más indicadores', onclick: sinPropagar(() => { abiertas.add(id); pinta(); }) }, '+' + ocultos),
-      abierta && !ajustes.verTodos && h('button.mst-chip.mst-mas', { type: 'button', onclick: sinPropagar(() => { abiertas.delete(id); pinta(); }) }, 'Menos'),
-      j.name && h('button.mst-chip.mst-mas.mst-info', { type: 'button', title: 'Ver detalle', 'aria-label': 'Detalle de ' + j.name, onclick: sinPropagar(() => abrirFicha(id, planificar)) }, icono.info(13)));
+      // Juntos: si no caben en la línea, bajan los dos.
+      h('span.mst-final', {},
+        ocultos > 0 && h('button.mst-chip.mst-mas', { type: 'button', title: 'Ver más indicadores', onclick: sinPropagar(() => { abiertas.add(id); pinta(); }) }, '+' + ocultos),
+        abierta && !ajustes.verTodos && h('button.mst-chip.mst-mas', { type: 'button', onclick: sinPropagar(() => { abiertas.delete(id); pinta(); }) }, 'Menos'),
+        j.name && h('button.mst-chip.mst-mas.mst-info' + (favorito ? '.mst-favorito' : ''), {
+          type: 'button', title: 'Ver detalle', 'aria-label': `Detalle de ${j.name}${favorito ? ', favorito' : ''}`, onclick: sinPropagar(() => abrirFicha(id, planificar)),
+        }, favorito ? icono.favorito(13) : icono.info(13))));
   });
 }
 

@@ -1,42 +1,36 @@
 /** Añadidos en la ficha de un jugador, el perfil de un mánager y la clasificación. */
 import { REGLAS } from '../config.js';
 import { infoClausula } from '../dominio/clausulas.js';
-import { corto, euros, fechaCorta, leerEuros } from '../dominio/texto.js';
+import { corto, euros, fechaCorta } from '../dominio/texto.js';
 import { clausulazosPorManager } from '../dominio/transacciones.js';
 import { compraDe } from '../nucleo/consultas.js';
 import { estado } from '../nucleo/estado.js';
+import { enMercado } from '../nucleo/mercado.js';
 import { h, sinPropagar } from './dom.js';
+import { jugadorAbierto } from './ficha.js';
 import { colocar } from './filas.js';
 
-export const jugadorAbierto = () => location.href.match(/players\/(\d+)/)?.[1] || null;
-
-/** Venta a Mister y rebaja de cláusula, bajo los datos del jugador. */
+/** Lo que Mister no dice en su ficha: oferta esperable y rebaja de la cláusula, o lo que se paga de más por él. */
 export function pintarPaginaJugador(planificar) {
   const id = jugadorAbierto();
-  if (!id) return;
+  // Donde Mister dice de quién es y por cuánto lo fichó. Si hay una ficha encima de otra, la de arriba es la última.
+  const sitio = id && [...document.querySelectorAll('.sw-profile .player-notices')].pop();
   const j = estado.jugadores.get(id);
-  // Debajo de "fichado el… por…"; si no está, del bloque más pequeño que habla
-  // a la vez de valor y de cláusula.
-  const interior = (l) => l.find((e) => !l.some((o) => o !== e && e.contains(o)));
-  const buscar = (sel, vale) => interior([...document.querySelectorAll(sel)].filter((e) => !e.closest('[data-mst]') && vale(e.textContent)));
-  const ancla = buscar('.card, .box, [class*="card"]', (x) => /fichado el|de .+ fichado/i.test(x))
-    || buscar('div, section', (x) => x.length < 400 && /valor/i.test(x) && /cl[aá]usula/i.test(x));
-  if (!ancla) return;
-  const valor = j?.value || leerEuros(ancla.textContent.match(/valor\D{0,20}([\d.]+)/i)?.[1]);
-  if (!valor) return;
-  const c = j && infoClausula({ ...j, value: valor }, compraDe(j));
+  if (!sitio || !j?.value) return;
+  const valor = j.value;
+  const c = infoClausula(j, compraDe(j));
   const mio = estado.yo.plantilla.includes(id);
-  const libre = j?.dueno === null;
+  const libre = j.dueno === null;
   const min = valor * REGLAS.ofertaMinima;
   const max = valor * REGLAS.ofertaMaxima;
   const fila = (n, v, t) => h('div', { title: t }, h('span', {}, n), h('b', {}, v));
-  document.querySelectorAll('[data-mst="cuentas"]').forEach((e) => { if (e.parentNode !== ancla.parentNode) e.remove(); });
-  colocar(ancla.parentNode, 'cuentas', JSON.stringify([id, valor, c?.actual, c?.minima, mio, libre]), () => h('div.mst-caja.mst-cuentas', {},
+  // De un libre que no está en el mercado no hay nada que decir.
+  colocar(sitio, 'cuentas', !libre || enMercado(j) ? JSON.stringify([id, valor, c?.actual, c?.minima, mio, libre]) : '', () => h('div.mst-caja.mst-cuentas', {},
     mio && fila('Oferta de Mister', `${corto(min)} – ${corto(max)}`, `Entre ${euros(min)} y ${euros(max)}: del 95 % al 105 % de su valor`),
     !mio && c && !libre && fila('Cláusula respecto al valor', '+' + euros(c.actual - valor), `Pagarías ${euros(c.actual)} por un jugador que vale ${euros(valor)}`),
     mio && c && fila('Al bajar la cláusula al mínimo', c.reembolso ? '+' + euros(c.reembolso) : 'Ya está en el mínimo',
       `Cláusula actual: ${euros(c.actual)}. Mínima: ${euros(c.minima)}. Se recupera el 20 % de la diferencia`),
-    !mio && h('button.mst-vista', { type: 'button', onclick: sinPropagar(() => planificar(id)) }, libre ? '¿Puedo pujar por él?' : '¿Puedo pagar su cláusula?')), (n) => ancla.after(n));
+    !mio && h('button.mst-vista', { type: 'button', onclick: sinPropagar(() => planificar(id)) }, libre ? '¿Puedo pujar por él?' : '¿Puedo pagar su cláusula?')));
 }
 
 /** Clausulazos en el perfil de un mánager. */

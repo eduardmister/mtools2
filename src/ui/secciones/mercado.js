@@ -1,13 +1,14 @@
-/** Mercado: a quién conviene fichar y vender, y qué sube y qué baja hoy. */
+/** Mercado: a quién conviene fichar y vender, qué sube y qué baja hoy, y tus favoritos. */
 import { conSigno, corto, decimal, haceCuanto, normalizar, porcentaje } from '../../dominio/texto.js';
 import { nombreDeEquipo } from '../../dominio/equipos.js';
 import { POSICION, aportePropio, compraDe, duenoDe, externoDe, miPlantilla, previsionPropia } from '../../nucleo/consultas.js';
 import { estado } from '../../nucleo/estado.js';
-import { h } from '../dom.js';
+import { h, icono } from '../dom.js';
 import { abrirFicha } from '../ficha.js';
 import { boton, etiqueta, nota, segmentos, vacio, variacion } from '../piezas.js';
+import { favoritos } from './favoritos.js';
 import { empezarLista, fichar } from './fichar.js';
-import { valoracionPropia } from './planificador.js';
+import { planificarDesde, valoracionPropia } from './planificador.js';
 
 const ver = { vista: 'fichar', objetivo: 'puntos', buscar: '', cuantos: 15 };
 /** Para llegar desde otra sección a lo que interesa. */
@@ -30,9 +31,10 @@ export function mercado(repintar) {
   const elegir = (o) => { Object.assign(ver, { cuantos: 15, ...o }); empezarLista(); repintar(); };
   const conObjetivo = ver.vista === 'fichar' || ver.vista === 'vender';
   return [
-    segmentos('Qué ver', [['fichar', 'Fichar'], ['vender', 'Vender'], ['suben', 'Suben'], ['bajan', 'Bajan']], ver.vista, (vista) => elegir({ vista })),
+    segmentos('Qué ver', [['fichar', 'Fichar'], ['vender', 'Vender'], ['suben', 'Suben'], ['bajan', 'Bajan'], ['favoritos', h('span.solo-icono', { role: 'img', 'aria-label': 'Tus favoritos' }, icono.favorito(13))]], ver.vista, (vista) => elegir({ vista })),
     conObjetivo && segmentos('Qué buscas', [['puntos', 'Por puntos'], ['dinero', 'Por dinero']], ver.objetivo, (objetivo) => elegir({ objetivo })),
-    ver.vista === 'fichar' ? fichar(ver.objetivo, repintar) : ver.vista === 'vender' ? vender() : cambios(repintar),
+    ver.vista === 'fichar' ? fichar(ver.objetivo, repintar) : ver.vista === 'vender' ? vender()
+      : ver.vista === 'favoritos' ? favoritos(planificarDesde(repintar), repintar) : cambios(repintar),
   ];
 }
 
@@ -93,7 +95,7 @@ function venderPorPuntos() {
           h('span', {}, h('b', {}, j.name), ' ' + POSICION[j.position] + enVenta(j), h('small', {}, motivos)),
           h('div.der', {}, h('strong.num' + (pierdes(j) ? '.neg' : ''), {}, pierdes(j) ? `−${decimal(pierdes(j))} puntos` : 'no se nota'), h('small.num', {}, `vale ${corto(j.value)}`)));
       })),
-    nota('Puntos que perdería tu mejor once en una jornada normal. Mister ofrece entre el 95 y el 105 % de su valor.'),
+    nota('Puntos que perdería tu mejor once por jornada en las cinco próximas. Mister ofrece entre el 95 y el 105 % de su valor.'),
   ];
 }
 

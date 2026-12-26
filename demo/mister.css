@@ -25,3 +25,8 @@ h1 { font-size: 18px; } ul { list-style: none; margin: 0; padding: 0; }
 .team-logo { width: 14px; height: 14px; } .flow { display: flex; gap: 8px; align-items: center; } .flow a { color: inherit; } em { font-style: normal; font-weight: bold; }
 .progression-chart { height: 80px; background: var(--linea); }
 .streak-rival { font-size: 11px; color: var(--suave); }
+.sw { display: none; position: fixed; inset: 0; z-index: 5; overflow: auto; background: var(--fondo); padding: 48px 0 12px; } .sw.show { display: block; }
+.sw-content { max-width: 640px; margin: 0 auto; }
+.cabecera { display: flex; justify-content: space-between; } .player-stats-wrapper { color: var(--suave); }
+.sw .cabecera, .sw h1, .sw .player-stats-wrapper, .sw .sw-profile { margin-left: 16px; margin-right: 16px; }
+.player-notices { margin: 12px 0; } .box { background: var(--caja); border-radius: 8px; padding: 12px; }

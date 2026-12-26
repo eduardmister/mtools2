@@ -66,6 +66,7 @@ externo.filter((e) => !usados.has(e.slug) && e.valor > 900_000).sort((a, b) => b
     position: lamine ? 4 : 1 + (i % 4), mult: lamine ? 2 : [1.5, 1.5, 2, 2.5][i % 4], base: lamine ? 40_000_088 : 0,
     owner: lamine ? '101' : libre ? null : MANAGERS[1 + (i % 7)].id, venta: libre || i % 9 === 0, rank: i < 40 ? i + 1 : null,
   }));
+  jugadores[jugadores.length - 1].fav = i % 13 === 2 ? 1 : 0;
 });
 
 const DIA = 86400;
@@ -99,33 +100,57 @@ const serie = (j) => (historico.valores[j.slug] || []).map((x, i) => ({ date: fe
 /**
  * Traspasos de un jugador, como los da su ficha. Los que no salen en el feed son
  * inventados: llegan de Mister por algo más que su precio de salida, y a uno de
- * cada cuatro se lo ha llevado luego otro pagando su cláusula.
+ * cada cuatro se lo ha llevado luego otro pagando su cláusula. Unos pocos siguen
+ * con el mánager al que le tocaron al empezar.
  */
-function traspasos(j) {
+function movimientos(j) {
   const hace = (dias) => (historico.valores[j.slug]?.[ULTIMO - dias] || 0) * 1000;
   let l = feed.filter((m) => m.jugador === j);
-  if (!l.length && j.owner) {
-    const n = Number(j.id);
+  const n = Number(j.id);
+  if (!l.length && j.owner && n % 23) {
     const dias = 12 + ((n * 7) % 40);
     const prima = 1 + ((n * 13) % 10) / 60 + 2 * Math.max(0, hace(dias + 2) / hace(dias + 5) - 1);
     const antes = n % 4 ? j.owner : MANAGERS.find((m) => m.id !== j.owner && m.id !== YO).id;
     l = [mov(j, null, antes, Math.round(hace(dias + 2) * prima), dias)];
     if (antes !== j.owner) l.push(mov(j, antes, j.owner, Math.round(hace(1 + (n % 11)) * 1.5), 1 + (n % 11), '', true));
   }
-  return Object.fromEntries(l.map(conNombres).map((m, i) => [i, {
-    date: fechaMister(ULTIMO - m.dias), from: m.deNombre, to: m.aNombre, id_uc_from: m.de, id_uc_to: m.a, price: m.price, type: m.clausula ? 'clause' : 'market',
-  }]));
+  return l;
 }
+const traspasos = (j) => Object.fromEntries(movimientos(j).map(conNombres).map((m, i) => [i, {
+  date: fechaMister(ULTIMO - m.dias), from: m.deNombre, to: m.aNombre, id_uc_from: m.de, id_uc_to: m.a, price: m.price, type: m.clausula ? 'clause' : 'market',
+}]));
+/** Recién llegado a su dueño. Mister solo lo dice en su ficha. */
+const blindado = (j) => !!j.owner && movimientos(j).some((m) => m.a === j.owner && m.dias <= 1);
 const ficha = (id) => {
   const j = jugadores.find((x) => x.id === String(id));
-  return j && { ...j, owner: duenoDe(j.owner), clausesRanking: j.clausesRank, transfer: j.owner ? { price: j.clause.floor } : null };
+  if (!j) return null;
+  const ultimo = movimientos(j).sort((a, b) => a.dias - b.dias)[0];
+  return {
+    ...j, owner: duenoDe(j.owner), clausesRanking: j.clausesRank, isFavorite: j.fav || 0, clause: { ...j.clause, shield: blindado(j) ? '20 horas' : 0 },
+    transfer: !j.owner ? null : ultimo ? { price: j.clause.floor, date: fechaMister(ULTIMO - ultimo.dias) } : { price: 0, date: false },
+  };
 };
+
+/** Jornadas 18 a 26, una por semana: la 19 empieza dentro de dos días. Un partido de la 23 ya se ha jugado. */
+const calendario = (() => {
+  const equipos = Object.keys(EQUIPOS).map(Number);
+  const [fijo, ...rueda] = equipos;
+  return Object.fromEntries(Array.from({ length: 9 }, (_, i) => {
+    const gira = [...rueda.slice(i), ...rueda.slice(0, i)];
+    const orden = [fijo, ...gira];
+    return [18 + i, orden.slice(0, 10).map((e, k) => {
+      const par = [e, orden[19 - k]];
+      const [id_home, id_away] = (i + k) % 2 ? par : par.reverse();
+      return { id_home, id_away, gameweek: 18 + i, date: { ts: i === 5 && k === 0 ? ahora - 10 * DIA : ahora + (7 * i - 5) * DIA + 11000 + Math.floor(k / 4) * DIA } };
+    })];
+  }));
+})();
 
 /** Respuestas de /ajax/, con la misma forma que las de Mister. */
 export const ajax = {
   'player-community-info': ({ id_player: id }) => { const player = ficha(id); return player && { player }; },
   'sw/users-balances': () => ({ balances: MANAGERS.map(saldo) }),
-  'sw/players': ({ offset, id }) => {
+  'sw/players': ({ offset, id, 'filters[stealable]': robables }) => {
     if (id) {
       const player = ficha(id);
       const points = player && serie(player);
@@ -133,12 +158,15 @@ export const ajax = {
       return player && { player, owners: traspasos(jugadores.find((j) => j.id === id)), values_chart: { points, max: extremo((x, y) => x > y), min: extremo((x, y) => x < y) } };
     }
     const n = Number(offset) || 0;
-    return { players: [...jugadores].sort((a, b) => b.value - a.value).slice(n, n + 50).map(({ clause, owner, market, injury, previousValue, ...j }) => ({
+    const sale = (j) => !robables || (j.owner && j.owner !== YO && movimientos(j).length > 0 && !blindado(j));
+    return { players: jugadores.filter(sale).sort((a, b) => b.value - a.value).slice(n, n + 50).map(({ clause, owner, market, injury, previousValue, ...j }) => ({
       ...j, clause: clause.value, shield: 0, id_uc: owner, uc_name: nombre[owner] ?? null, is_mine: owner === YO ? 1 : 0, id_market: null,
       prev_value: previousValue, status: injury.category ?? null, match_info: { is_home: j.id % 2 === 0, rival_team_id: j.id_team === 2 ? 14 : 2 },
     })) };
   },
-  'sw/competition': () => ({ games: { 18: [{ date: { ts: ahora - 6 * DIA } }], 19: [{ date: { ts: ahora + 2 * DIA + 11000 } }, { date: { ts: ahora + 3 * DIA } }], 20: [{ date: { ts: ahora + 9 * DIA } }] } }),
+  'sw/competition': () => ({ games: calendario }),
+  /** La estrella de la ficha. Responde sin `data`, como Mister. */
+  favorite: ({ id, action }) => { jugadores.find((j) => j.id === id).fav = action === 'add' ? 1 : 0; return { action }; },
   'sw/standings': () => {
     // Como en la liga de verdad: 17 jornadas y un partido adelantado de la 23.
     const n = 18;

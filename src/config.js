@@ -4,7 +4,7 @@
 const WEB = typeof __DEMO__ !== 'undefined' && __DEMO__ ? location.origin + '/datos/' : 'https://eduardmister.github.io/mtools2/';
 
 export const CONFIG = {
-  version: '1.1.1',
+  version: '1.2.0',
   hosts: ['mister.mundodeportivo.com'],
   prefijo: 'mistertools_',
   datosUrl: WEB + 'datos.json',
@@ -20,6 +20,8 @@ export const CONFIG = {
   horasEntreLecturas: 6,
   /** Fichas completas de otros mánagers que se leen, como mucho, en cada actualización. Pasados los primeros días solo quedan las de quien cambia de dueño. */
   fichasPorLectura: 30,
+  /** Fichas que se leen, como mucho, en cada actualización para saber si alguien está blindado. */
+  blindajesPorLectura: 20,
   /** Ventas que se proponen, como mucho, para pagar un fichaje. Hay ligas que dejan más, pero no sería un plan razonable y tardaría segundos en calcularse. */
   ventasPorPlan: 4,
   /** A partir de aquí la titularidad se pinta en verde / ámbar. */

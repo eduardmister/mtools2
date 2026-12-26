@@ -7,7 +7,7 @@ import { compensa, paraElOnce, paraGanar, ventasParaReunir } from '../src/domini
 import { factorRival, mediaEsperada, mejorOnce, puntosEsperados, puntosQueAporta } from '../src/dominio/once.js';
 import { exposicion, modeloDeRiesgo, nivelDeRiesgo, seleccionInicial, subidas } from '../src/dominio/proteccion.js';
 import { primas, primasPorManager, recomendarPuja } from '../src/dominio/pujas.js';
-import { cambioDeValor, comparar } from '../src/dominio/novedades.js';
+import { cambioDeValor, comparar, teAfecta } from '../src/dominio/novedades.js';
 import { alAlcance, hayOnce, planificar, pujaTrasCobrar } from '../src/dominio/planificador.js';
 import { prever, tendencia } from '../src/dominio/prevision.js';
 import { corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, leerValorDeEquipo, normalizar } from '../src/dominio/texto.js';
@@ -526,6 +526,23 @@ test('novedades: quién cambia de manos, quién cae y qué cláusulas suben', ()
   assert.deepEqual(cambioDeValor(antes, ahora, YO), { total: 0.3e6, sube: { id: 'mio', cambio: 0.4e6 }, baja: { id: 'curado', cambio: -0.1e6 } });
   // Sin saber quién eres, los libres no pasan a ser tuyos.
   assert.ok(comparar(antes, ahora, { yo: null }).every((x) => !['ganado', 'perdido', 'baja', 'alta'].includes(x.tipo)));
+});
+
+test('novedades: de tus favoritos se dice todo, y va con lo tuyo', () => {
+  const [YO, ANA, IKER] = ['1', '2', '3'];
+  const de = (dueno, clausula = 15e6) => [dueno, clausula, 10e6, null];
+  const antes = { ts: 1, j: { mio: de(YO), sale: 0, puesto: de(ANA), cabe: de(ANA), cae: de(ANA), vuelve: 0, sube: de(ANA), cambia: de(ANA), sigue: 0, otro: de(ANA), comprado: 0 },
+    s: { sale: [0, 0, ''], puesto: [0, 0, ''], cabe: [0, 0, ''], cae: [1, 1, ''], vuelve: [0, 0, 'lesion'], sube: [0, 1, null], cambia: [0, 0, ''], sigue: [1, 1, 'duda'], comprado: [1, 0, ''] } };
+  const ahora = { ts: 2, j: { ...antes.j, cambia: de(IKER), sube: de(ANA, 30e6), otro: de(ANA, 30e6), comprado: de(YO) },
+    s: { sale: [1, 0, ''], puesto: [1, 1, ''], cabe: [0, 1, ''], cae: [0, 0, 'lesion'], vuelve: [0, 0, ''], sube: [0, 0, 'duda'], cambia: [0, 0, ''], sigue: [1, 1, 'duda'], comprado: [0, 0, 'lesion'], nuevo: [1, 1, 'lesion'] } };
+  const favoritos = ['sale', 'puesto', 'cabe', 'cae', 'vuelve', 'sube', 'cambia', 'sigue', 'nuevo'];
+  const ver = (a, b, l = favoritos) => comparar(a, b, { yo: YO, favoritos: l }).filter(teAfecta).map((x) => `${x.tipo} ${x.id}${x.favorito ? ' *' : ''}`);
+  assert.deepEqual(ver(antes, ahora), [
+    'ganado comprado', 'mercado puesto *', 'mercado sale *', 'alcance puesto *', 'alcance cabe *', 'baja cae *', 'alta vuelve *', 'fichaje cambia *', 'clausula sube *',
+  ], 'salir del mercado o dejar de llegar no es noticia, ni una baja que ya no se sabía');
+  assert.deepEqual(ver(antes, ahora, []), ['ganado comprado']);
+  // Las fotos de la 1.1 no decían quién estaba en venta: nada nuevo hasta la siguiente.
+  assert.deepEqual(ver({ ts: 1, j: antes.j }, ahora), ['ganado comprado', 'fichaje cambia *', 'clausula sube *']);
 });
 
 test('mejor once: a igualdad de puntos no propone cambios', () => {

@@ -19,6 +19,9 @@ export function quitarCapa() {
   raiz = null;
 }
 
+/** Todas: puede haber una encima de otra. */
+export const cerrarVentanas = () => raiz?.querySelectorAll('.fondo').forEach((e) => e.remove());
+
 /** Ventana modal (hoja inferior en el móvil). Devuelve cómo cerrarla y cómo cambiar lo que enseña. */
 export function abrirVentana(titulo, ...contenido) {
   const antes = document.activeElement;

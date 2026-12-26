@@ -8,9 +8,10 @@ import { POSICION, bajaDe, cambioEnElOnce, compraDe, duenoDe, externoDe, hayCurv
 import { ajustar, ajustes, cierreHoras, estado, limiteVentas, margen, miPuja } from '../../nucleo/estado.js';
 import { pedirFicha } from '../../nucleo/red.js';
 import { flecha, h, icono } from '../dom.js';
-import { jugadorAbierto } from '../paginas.js';
+import { jugadorAbierto } from '../ficha.js';
 import { boton, dato, etiqueta, nota, segmentos, vacio } from '../piezas.js';
 import { actualizacion } from './actualizacion.js';
+import { planes } from './planes.js';
 
 const plan = { id: null, precio: null, factor: REGLAS.ofertaMinima, opcion: 0, proteger: new Set(), buscar: '', leyendo: false, error: null };
 
@@ -19,6 +20,14 @@ export function elegirObjetivo(id, repintar) {
   plan.proteger.clear();
   const j = estado.jugadores.get(plan.id);
   if (!reciente(j, 1) || !hayCurva(j)) leerObjetivo(repintar);
+}
+/** Desde otra sección: abre el planificador con ese jugador. */
+export const planificarDesde = (repintar) => (id) => { elegirObjetivo(id, repintar); ajustar('seccion', 'planificador'); repintar(); };
+/** Abre la pantalla inicial, la de los planes. */
+export function verPlanes(repintar) {
+  Object.assign(plan, { id: null, buscar: '' });
+  ajustar('seccion', 'planificador');
+  repintar();
 }
 /** Trae la cláusula y el dueño de ahora mismo, y cómo ha cambiado su valor. */
 async function leerObjetivo(repintar) {
@@ -42,7 +51,8 @@ function buscador(repintar) {
   const abierto = estado.jugadores.get(jugadorAbierto());
   const mios = new Set(estado.yo.plantilla);
   const precio = (j) => (j.dueno === null ? [valorDe(j), 'libre'] : valorClausula(j) != null ? [valorClausula(j), 'cláusula'] : [valorDe(j), 'valor']);
-  const fila = (j) => h('button.mini-row', { type: 'button', onclick: () => { elegirObjetivo(j.id, repintar); repintar(); } },
+  const elegir = (id) => { elegirObjetivo(id, repintar); repintar(); };
+  const fila = (j) => h('button.mini-row', { type: 'button', onclick: () => elegir(j.id) },
     h('span', {}, h('b', {}, j.name), h('small', {}, [POSICION[j.position], equipoPorId(j.teamId)?.nombre, duenoDe(j)?.nombre && 'de ' + duenoDe(j).nombre].filter(Boolean).join(' · '))),
     h('div.der', {}, h('strong.num', {}, corto(precio(j)[0])), h('small', {}, precio(j)[1])));
   const hallados = texto.length < 2 ? [] : [...estado.jugadores.values()]
@@ -57,7 +67,7 @@ function buscador(repintar) {
     abierto?.name && !mios.has(abierto.id) && !texto && h('div.mini-list', {}, etiqueta('El que tienes abierto'), fila(abierto)),
     hallados.length > 0 && h('div.mini-list', {}, hallados.map(fila)),
     texto.length >= 2 && !hallados.length && nota('No aparece. Abre su ficha en Mister una vez y podrás elegirlo aquí.'),
-    !texto && !abierto && vacio('Elige un jugador', 'Verás si te llega el dinero, a quién vender si no, y cómo quedas después de pagar.'),
+    !texto && (planes(elegir) || (!abierto && vacio('Elige un jugador', 'Verás si te llega el dinero, a quién vender si no, y cómo quedas después de pagar.'))),
   ];
 }
 
@@ -232,7 +242,7 @@ function resultado(o, objetivo, llega, conDueno, puja) {
     !llega && h('div.result-top', {}, h('span.result-label', {}, 'Aun así faltarían'), h('span.result-val.num.neg', {}, euros(-o.margen))),
     h('div.result-top', {}, h('span.result-label', {}, 'Saldo tras pagar'),
       h('span.result-val.num' + (negativo ? '.neg' : ''), {}, negativo && flecha(-1), euros(o.saldoFinal))),
-    puntos != null && h('div.result-top', { title: 'Lo que cambia tu mejor once en una jornada normal, contando el fichaje y las ventas' }, h('span.result-label', {}, 'Tu once, por jornada'),
+    puntos != null && h('div.result-top', { title: 'Lo que cambia tu mejor once en las cinco próximas jornadas, contando el fichaje y las ventas' }, h('span.result-label', {}, 'Tu once, por jornada'),
       h('strong.num' + (gana ? '.pos' : pierde ? '.neg' : ''), {}, gana || pierde ? `${gana ? '+' : '−'}${decimal(Math.abs(puntos))} puntos` : 'Igual que ahora')),
     llega && o.ventas.length > 0 && Number.isFinite(o.pujaMax) && h('div.result-top', {}, h('span.result-label', {}, 'Puja máxima con esas ventas'), h('strong.num', {}, euros(o.pujaMax))),
     negativo && tira('Saldo negativo', `Si sigues así al empezar la jornada${j ? ` (${fechaHora(j.inicio)})` : ''} puntúas 0. Después de pagar tendrías que vender unos ${euros(o.paraCuadrar)} de valor.${llega && o.once ? comoCuadrar(o, objetivo) : ''}`),

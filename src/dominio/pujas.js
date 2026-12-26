@@ -82,3 +82,13 @@ export function recomendarPuja({ valor, impulso = null, muestra, rivales = [] })
     superaA: (importe) => (lista ? Math.round((lista.filter((p) => p <= importe / valor).length / lista.length) * 100) : null),
   };
 }
+
+/**
+ * ¿Es poco lo que has pujado? `corta`: se quedaría por debajo de la puja justa,
+ * la que gana la mitad de las veces.
+ * @param {number} importe
+ * @param {object} guia  lo que devuelve recomendarPuja
+ * @returns {{gana: number|null, corta: boolean, mejor: {importe, cuota}}}  `gana`: de cada 100 parecidas
+ */
+export const valorarPuja = (importe, guia) =>
+  ({ gana: guia.superaA(importe), corta: importe < guia.opciones[0].importe, mejor: guia.recomendada });

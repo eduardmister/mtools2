@@ -11,7 +11,7 @@ import { cambioEn } from '../dominio/valores.js';
 import { apuntarLectura } from './almacen.js';
 import { fichasPendientes } from './consultas.js';
 import { anotarRegistro, cambio, estado, fallo } from './estado.js';
-import { guardarPlantilla, procesar } from './ingesta.js';
+import { apuntarRobables, guardarPlantilla, procesar, sumarPlantilla } from './ingesta.js';
 import { guardarMercado } from './mercado.js';
 import { antesDeLeer, trasLeer } from './novedades.js';
 
@@ -25,7 +25,11 @@ const esAjax = (url) => /^(?:https?:\/\/[^/]+)?\/?ajax\//.test(String(url));
 
 /** Id de jugador del cuerpo de una petición, para saber de quién es la respuesta. */
 function idEnCuerpo(cuerpo) {
-  if (typeof cuerpo === 'string') return cuerpo.match(/(?:^|[&"{,])id_player"?[=:]"?(\d+)/)?.[1] || null;
+  if (typeof cuerpo === 'string') {
+    // La estrella de favoritos manda «id=9&action=add&type=player».
+    const id = cuerpo.match(/(?:^|[&"{,])id_player"?[=:]"?(\d+)/) || (/(?:^|&)type=player(?:&|$)/.test(cuerpo) && cuerpo.match(/(?:^|&)id=(\d+)/));
+    return id ? id[1] : null;
+  }
   if (cuerpo instanceof FormData || cuerpo instanceof URLSearchParams) return cuerpo.get('id_player');
   return null;
 }
@@ -153,61 +157,70 @@ export async function actualizar(alAvanzar = () => {}) {
     const leida = !!j?.historia && j.historia === j.dueno?.id;
     return leida && cambioEn(estado.historial[id]?.s, 3) ? pedirJugador(id) : pedirFicha(id);
   };
-  /** Lista de la liga por páginas: dueño y cláusula de todos los jugadores. */
-  const vistos = new Set();
-  let listaEntera = false;
-  const pagina = (n) => async () => {
-    const r = await pedir('sw/players', { post: 'players', filters: { position: 0 }, offset: n * POR_PAGINA, order: 3, name: '' });
+  /** Que Mister no dé la ficha de uno no estropea la lectura. */
+  const siSePuede = (f) => async () => { try { await f(); } catch (e) { if (!/ha respondido/.test(e.message)) throw e; } };
+  /** La búsqueda de Mister, por páginas y con sus filtros. Al acabar, `seguir` con todos los ids. */
+  const lista = (filtros, seguir, n = 0, vistos = new Set()) => async () => {
+    const r = await pedir('sw/players', { post: 'players', filters: { position: 0, ...filtros }, offset: n * POR_PAGINA, order: 3, name: '' });
     const ids = (r?.data?.players || []).map((p) => String(p.id));
-    const nuevos = ids.filter((id) => !vistos.has(id));
-    nuevos.forEach((id) => vistos.add(id));
-    if (nuevos.length === POR_PAGINA && n < 14) return cola.unshift(pagina(n + 1));
+    const hayMas = ids.length === POR_PAGINA && ids.some((id) => !vistos.has(id)) && n < 14;
+    ids.forEach((id) => vistos.add(id));
+    if (hayMas) cola.unshift(lista(filtros, seguir, n + 1, vistos));
+    else seguir(vistos);
+  };
+  let listaEntera = false;
+  /** Dueño y cláusula de todos los jugadores, y quiénes son tus favoritos. */
+  const conTodos = (ids) => {
     listaEntera = true;
     // Con la lista entera se sabe la plantilla exacta, sin los que ya se vendieron.
-    const mios = [...vistos].filter((id) => estado.yo.id && estado.jugadores.get(id)?.dueno?.id === estado.yo.id);
+    const mios = [...ids].filter((id) => estado.yo.id && estado.jugadores.get(id)?.dueno?.id === estado.yo.id);
     if (mios.length >= 5) {
       const antes = new Set(estado.yo.plantilla);
       guardarPlantilla(mios);
+      sumarPlantilla();
       cola.push(...mios.filter((id) => !antes.has(id)).map(ficha));
     }
-    // Ya se puede comparar con la visita anterior: lo que falta solo añade detalles.
-    trasLeer();
-    cola.push(...historia());
+    cola.unshift(lista({ stealable: 1 }, conRobables), comparar);
   };
+  /** De los que no salen, solo su ficha dice si están blindados y hasta cuándo. */
+  const conRobables = (ids) =>
+    cola.unshift(...apuntarRobables(ids).slice(0, CONFIG.blindajesPorLectura).map((id) => siSePuede(() => pedirJugador(id))));
+  /** Ya se puede comparar con la visita anterior: lo que falta solo añade detalles. */
+  const comparar = async () => { trasLeer(); cola.push(...historia()); };
   /**
    * Traspasos de la liga con su fecha y lo que valía cada jugador entonces: unas
    * pocas fichas cada vez. Tras la primera vuelta, solo los que cambian de dueño.
    */
   const historia = () => fichasPendientes().filter((id) => !estado.yo.plantilla.includes(id)).slice(0, CONFIG.fichasPorLectura).map((id) => async () => {
-    try { await pedirFicha(id); } catch (e) { if (!/ha respondido/.test(e.message)) throw e; }
+    await siSePuede(() => pedirFicha(id))();
     // Aunque Mister no la dé, no se vuelve a pedir hasta que cambie de dueño.
     darPorMirado(estado.transacciones, id);
     const j = estado.jugadores.get(id);
     if (j) j.historia = j.dueno?.id || 'libre';
   });
-  const cola = [pedirSaldos, pedirCalendario, pedirMercado, pagina(0), ...estado.yo.plantilla.map(ficha)];
+  const cola = [pedirSaldos, pedirCalendario, pedirMercado, lista({}, conTodos), ...estado.yo.plantilla.map(ficha)];
 
   apuntarLectura('intento');
   antesDeLeer();
   Object.assign(tarea, { activa: true, hechas: 0, total: cola.length, error: null });
   alAvanzar();
-  let seguidos = 0;
-  while (cola.length && tarea.activa && seguidos < 3) {
+  let fallidas = 0;
+  while (cola.length && tarea.activa && fallidas < 3) {
     const paso = cola.shift();
     try {
       // En el móvil la conexión falla a ratos: cada consulta se intenta dos veces.
       await paso().catch(() => dormir(CONFIG.pausaMs * 2).then(() => tarea.activa && paso()));
-      seguidos = 0;
+      fallidas = 0;
     } catch (e) {
       tarea.error = e.message;
-      seguidos++;
+      fallidas++;
     }
     tarea.hechas++;
     tarea.total = tarea.hechas + cola.length;
     alAvanzar();
     if (cola.length) await dormir(CONFIG.pausaMs);
   }
-  const entera = tarea.activa && seguidos < 3 && listaEntera;
+  const entera = tarea.activa && fallidas < 3 && listaEntera;
   if (entera) apuntarLectura('completa');
   Object.assign(tarea, { activa: false, terminada: entera ? Date.now() : tarea.terminada });
   alAvanzar();
