@@ -1,0 +1,30 @@
+/* Colores. Se heredan también dentro de la capa (Shadow DOM). */
+:root[data-mst-tema="oscuro"] {
+  --mst-deep: #0e0e0f; --mst-card: #212123; --mst-card-alt: #18181a; --mst-row: #303032;
+  --mst-ink: #ededee; --mst-body: #9a9a9e; --mst-label: #8f8f94; --mst-faint: #525256;
+  --mst-borde-pill: #38383b; --mst-borde-card: #454548; --mst-borde: #333336;
+  --mst-pos: #74d264; --mst-pos-bg: rgba(116, 210, 100, .11); --mst-pos-borde: rgba(116, 210, 100, .32);
+  --mst-neg: #f26d67; --mst-neg-bg: rgba(224, 67, 61, .14); --mst-neg-borde: rgba(224, 67, 61, .38);
+  --mst-medio: #c9a84c;
+  --mst-warn: #7d6d3e; --mst-warn-ink: #ffffff; --mst-warn-bg: rgba(139, 122, 71, .16); --mst-warn-borde: rgba(139, 122, 71, .5);
+  --mst-halo: 0 0 24px rgba(115, 115, 118, .14), 0 0 90px rgba(115, 115, 118, .08);
+  --mst-sheen: linear-gradient(135deg, rgba(255, 255, 255, .03) 0%, rgba(255, 255, 255, 0) 42%);
+  --mst-velo: rgba(0, 0, 0, .6);
+  --mst-s1: #338ced; --mst-s2: #e76624; --mst-s3: #00a888; --mst-s4: #d28e05;
+  --mst-s5: #e24d8b; --mst-s6: #0aac23; --mst-s7: #9887ef; --mst-s8: #eb6263;
+}
+:root[data-mst-tema="claro"] {
+  --mst-deep: #e2e2e6; --mst-card: #ffffff; --mst-card-alt: #f5f5f7; --mst-row: #ffffff;
+  --mst-ink: #141416; --mst-body: #525258; --mst-label: #5f5f66; --mst-faint: #9898a0;
+  --mst-borde-pill: #d4d4d9; --mst-borde-card: #d6d6dc; --mst-borde: #e5e5ea;
+  --mst-pos: #177a32; --mst-pos-bg: rgba(27, 138, 57, .10); --mst-pos-borde: rgba(27, 138, 57, .3);
+  --mst-neg: #c92d28; --mst-neg-bg: rgba(201, 45, 40, .10); --mst-neg-borde: rgba(201, 45, 40, .3);
+  --mst-medio: #8a6711;
+  --mst-warn: #7a6a3b; --mst-warn-ink: #ffffff; --mst-warn-bg: rgba(139, 122, 71, .12); --mst-warn-borde: rgba(139, 122, 71, .42);
+  --mst-halo: 0 12px 32px rgba(20, 20, 22, .10), 0 2px 8px rgba(20, 20, 22, .06);
+  --mst-sheen: none;
+  --mst-velo: rgba(20, 20, 22, .42);
+  --mst-s1: #257de0; --mst-s2: #f47230; --mst-s3: #00b894; --mst-s4: #f2a600;
+  --mst-s5: #ee7fac; --mst-s6: #008a17; --mst-s7: #6a4ce2; --mst-s8: #ec4647;
+}
+:root[data-mst-tema] { --mst-letra: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }

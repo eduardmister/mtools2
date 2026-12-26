@@ -1,8 +1,14 @@
 {
   "name": "mistertools-scraper",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Scraper de FutbolFantasy para enriquecer MisterTools con titularidades",
-  "scripts": { "start": "node scrape.js" },
-  "dependencies": { "cheerio": "^1.0.0" }
+  "private": true,
+  "description": "Scraper de FutbolFantasy para enriquecer MisterTools",
+  "scripts": {
+    "start": "node scrape.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  }
 }
