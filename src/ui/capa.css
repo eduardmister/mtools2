@@ -151,6 +151,10 @@ summary strong { font-weight: 600; white-space: nowrap; text-align: right; }
 .dentro > .grupo { margin: 10px 0 0; }
 .dentro .mini-row { background: none; border: 0; border-top: 1px solid var(--mst-borde); border-radius: 0; padding: 8px 0; }
 .dentro .nota { padding: 4px 0 8px; }
+.valores .segmentos { margin-bottom: 6px; }
+.valores .mini-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valores .der { display: flex; align-items: baseline; }
+.valores .der span { width: 58px; font-size: 11px; color: var(--mst-label); }
 
 .nota { font-size: 11px; line-height: 1.5; color: var(--mst-label); }
 .nota.neg { color: var(--mst-neg); }

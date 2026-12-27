@@ -24,12 +24,13 @@ const filaDeMercado = ({ id, precio, dueno = '0', fin, puja }) => ({
 const { estado, margen, miPuja, ajustes } = await import('../src/nucleo/estado.js');
 const { guardarJugador, guardarPlantilla, guardarSesion, procesar } = await import('../src/nucleo/ingesta.js');
 const { cargar, crearCopia, elegirLiga, guardarAhora, importar } = await import('../src/nucleo/almacen.js');
-const { bajaDe, blindajeSabido, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
+const { bajaDe, blindajeSabido, cambiosPropios, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
 const { actualizar, dejarDeEscuchar, escuchar, pedir, pedirMercado, tarea } = await import('../src/nucleo/red.js');
 const { enMercado, guardarMercado } = await import('../src/nucleo/mercado.js');
 const { antesDeLeer, marcarVistas, novedades, porVer, trasLeer } = await import('../src/nucleo/novedades.js');
 const { actualizarSiToca, tocaActualizar, ultimoMercado } = await import('../src/nucleo/automatico.js');
 const { lecturas } = await import('../src/nucleo/almacen.js');
+const { fechaLocal } = await import('../src/dominio/texto.js');
 const { CONFIG } = await import('../src/config.js');
 
 beforeEach(() => {
@@ -260,6 +261,23 @@ test('una copia más nueva puede dejar libre a un jugador; una vieja no le devue
   assert.equal(estado.jugadores.get('9').dueno, null);
   importar({ format: 3, generatedAt: new Date(2000).toISOString(), players: { 9: { name: 'X', dueno: { id: '1' }, visto: 2000 } } });
   assert.equal(estado.jugadores.get('9').dueno, null);
+});
+
+test('cambios de valor de los tuyos: del que más sube al que más baja, y al final los que no se saben', () => {
+  const dia = (n) => fechaLocal(Date.now() - n * 864e5);
+  const pon = (id, value, serie) => {
+    estado.jugadores.set(id, { id, name: 'J' + id, position: 3, value, valorVisto: Date.now() });
+    estado.historial[id] = { n: 'J' + id, s: serie.map(([n, v]) => [dia(n), v]) };
+  };
+  pon('1', 5e6, [[7, 6e6], [1, 4.9e6], [0, 5e6]]);
+  pon('2', 9e6, [[7, 8e6], [1, 9.2e6], [0, 9e6]]);
+  pon('3', 2e6, [[0, 2e6]]);
+  pon('4', 3e6, [[7, 3e6], [1, 2.5e6], [0, 3e6]]);
+  pon('5', 1e6, [[7, 1e6], [1, 1e6], [0, 9e6]]); // de otro
+  estado.yo.plantilla = ['3', '2', '1', '4'];
+  const ver = (dias) => cambiosPropios(dias).map((x) => [x.jugador.id, x.cambio && Math.round(x.cambio.cambio / 1000)]);
+  assert.deepEqual(ver(1), [['4', 500], ['1', 100], ['2', -200], ['3', null]]);
+  assert.deepEqual(ver(7), [['2', 1000], ['4', 0], ['1', -1000], ['3', null]]);
 });
 
 test('actualización automática: cuándo toca', () => {

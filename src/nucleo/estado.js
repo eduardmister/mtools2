@@ -38,6 +38,8 @@ const PREDETERMINADOS = {
   margen: 'auto',          // auto | 0 | 0.25 | 0.5 | sin-limite
   vistaAlineacion: 'titularidad',
   seccion: 'resumen',
+  verValores: true,        // «Valor de tus jugadores», desplegado
+  diasValores: 1,          // y en cuántos días: 1 | 3 | 7 | 30
   intocables: [],
 };
 const CLAVE = CONFIG.prefijo + 'ajustes';

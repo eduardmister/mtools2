@@ -106,6 +106,18 @@ export const miPlantilla = () =>
   estado.yo.plantilla.map((id) => estado.jugadores.get(id)).filter((j) => j?.name)
     .map((j) => ({ ...j, value: valorDe(j) }));
 
+/**
+ * Lo que ha cambiado el valor de cada jugador tuyo en los últimos `dias`, del que
+ * más sube al que más baja: { jugador, cambio: { cambio, pct } }. Sin `cambio`, y
+ * al final, los que no se sabe lo que valían entonces.
+ */
+export const cambiosPropios = (dias = 1) => miPlantilla().map((jugador) => {
+  const ext = externoDe(jugador);
+  if (dias === 1) return { jugador, cambio: variacionHoy(jugador.id, jugador.value, ext) };
+  const serie = serieDe(jugador.id, ext);
+  return { jugador, cambio: alDia(serie) ? cambioEn(serie, dias) : null };
+}).sort((a, b) => !a.cambio - !b.cambio || (a.cambio ? b.cambio.cambio - a.cambio.cambio : 0));
+
 /** Apunta en cada movimiento lo que valía el jugador ese día. Devuelve cuántos ha completado. */
 export const completarValores = () => ponerValores(estado.transacciones, (id) => {
   const j = estado.jugadores.get(String(id));

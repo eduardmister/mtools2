@@ -15,6 +15,7 @@ import { novedades } from './novedades.js';
 import { mejorPlan } from './planes.js';
 import { planificarDesde, verPlanes } from './planificador.js';
 import { proteccion } from './proteccion.js';
+import { valores } from './valores.js';
 
 const futuroDistinto = () => estado.saldo.futuro != null && estado.saldo.actual != null && estado.saldo.futuro !== estado.saldo.actual;
 /** Con `alTocar`, lleva a donde se puede hacer algo. */
@@ -97,6 +98,7 @@ export function resumen(repintar) {
     j && linea(`Jornada ${j.numero}`, `en ${duracion(j.inicio - Date.now())}`, { titulo: fechaHora(j.inicio) }),
     novedades(planificarDesde(repintar)),
     lista1.length > 0 && h('div.mini-list', {}, etiqueta('Avisos'), lista1),
+    valores(repintar),
     once && h('div.mini-list', {}, etiqueta('Mejor once'),
       h('button.mini-row', { type: 'button', onclick: abrirMejorOnce }, h('span', {}, h('b', {}, once.titulo), h('small', {}, once.detalle)), h('strong', {}, 'Ver'))),
     plantilla.length > 0 && oportunidades(repintar),
