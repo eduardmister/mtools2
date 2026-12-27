@@ -10,7 +10,7 @@ import { primas, primasPorManager, recomendarPuja } from '../src/dominio/pujas.j
 import { cambioDeValor, comparar, teAfecta } from '../src/dominio/novedades.js';
 import { alAlcance, hayOnce, planificar, pujaTrasCobrar } from '../src/dominio/planificador.js';
 import { prever, tendencia } from '../src/dominio/prevision.js';
-import { corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, leerValorDeEquipo, normalizar } from '../src/dominio/texto.js';
+import { cifrasDistintas, corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, leerValorDeEquipo, normalizar } from '../src/dominio/texto.js';
 import { anotar, anotarTraspasos, beneficio, darPorMirado, depurar, ponerValores, sinValorar, ventasPorManager } from '../src/dominio/transacciones.js';
 import { alDia, amortizacion, cambioEn, comprimir, descomprimir, impulso, racha, unirSeries } from '../src/dominio/valores.js';
 
@@ -642,4 +642,16 @@ test('plan de protección: solo quien está al alcance, y sin pasarse del saldo'
   const ricos = exposicion({ ...caso, rivales: [900e6, 900e6] });
   assert.ok(ricos.every((x) => x.propuesta === null) && ricos.some((x) => x.opciones.length));
   assert.equal(seleccionInicial(ricos, 100e6).size, 0);
+});
+
+test('cifras distintas: alineadas por la derecha, con el sentido del cambio', () => {
+  const partes = (de, a) => cifrasDistintas(euros(de), euros(a)).partes;
+  assert.deepEqual(partes(1200, 1350), [{ texto: '1.' }, { texto: '3', antes: '2' }, { texto: '5', antes: '0' }, { texto: '0 €' }]);
+  // Con una cifra más, las de siempre siguen en su sitio.
+  assert.deepEqual(partes(200, 1200), [{ texto: '1', antes: '' }, { texto: '.', antes: '' }, { texto: '200 €' }]);
+  assert.equal(cifrasDistintas(euros(-500), euros(-200)).sube, true);
+  assert.equal(cifrasDistintas(euros(100), euros(-900)).sube, false);
+  assert.equal(partes(null, 5), null);
+  assert.equal(partes(5, Infinity), null);
+  assert.equal(partes(1350, 1200).map((p) => p.texto).join(''), euros(1200));
 });

@@ -94,7 +94,7 @@ export function resumen(repintar) {
       dato('Saldo', euros(estado.saldo.actual)),
       dato('Valor de equipo', euros(estado.yo.valorEquipo)),
       dato(puja.estimada ? 'Puja máx. (est.)' : 'Puja máxima', euros(puja.valor), 'Lo que puedes gastar: saldo más el margen de deuda de la liga')),
-    futuroDistinto() && linea('Si ganas tus pujas te quedan', euros(estado.saldo.futuro), { tono: estado.saldo.futuro < 0 ? 'neg' : null }),
+    futuroDistinto() && linea('Si ganas tus pujas te quedan', euros(estado.saldo.futuro), { tono: estado.saldo.futuro < 0 ? 'neg' : null, cifra: true }),
     j && linea(`Jornada ${j.numero}`, `en ${duracion(j.inicio - Date.now())}`, { titulo: fechaHora(j.inicio) }),
     novedades(planificarDesde(repintar)),
     lista1.length > 0 && h('div.mini-list', {}, etiqueta('Avisos'), lista1),

@@ -3,12 +3,13 @@ import { conSigno, corto, euros, fechaCorta } from '../dominio/texto.js';
 import { flecha, h, svg } from './dom.js';
 
 export const etiqueta = (izq, der) => h('div.section-label', {}, h('span', {}, izq), der && h('span.num', {}, der));
-export const linea = (nombre, valor, { tono, titulo } = {}) =>
-  h('div.mini-row', { title: titulo }, h('span', {}, nombre), h('strong.num' + (tono ? '.' + tono : ''), {}, valor));
+/** Con `cifra`, el importe se anima al cambiar. */
+export const linea = (nombre, valor, { tono, titulo, cifra } = {}) =>
+  h('div.mini-row', { title: titulo }, h('span', {}, nombre), h('strong.num' + (tono ? '.' + tono : ''), { 'data-cifra': cifra && nombre }, valor));
 /** Filas en una sola caja, con su título encima. */
 export const lista = (titulo, ...filas) => h('div', {}, etiqueta(titulo), h('div.caja', {}, filas));
 export const dato = (nombre, valor, titulo) =>
-  h('div.kpi-box', { title: titulo }, h('div.kpi-label', {}, nombre), h('div.kpi-val.num', {}, valor));
+  h('div.kpi-box', { title: titulo }, h('div.kpi-label', {}, nombre), h('div.kpi-val.num', { 'data-cifra': nombre }, valor));
 export const nota = (...t) => h('p.nota', {}, t);
 export const vacio = (titulo, texto) => h('div.vacio', {}, h('strong', {}, titulo), h('p', {}, texto));
 export const boton = (texto, onclick, clase = '') => h('button.boton' + clase, { type: 'button', onclick }, texto);

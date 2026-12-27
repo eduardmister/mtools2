@@ -8,6 +8,10 @@
 button, input { font: inherit; letter-spacing: 0; }
 button { cursor: pointer; }
 .num { font-variant-numeric: tabular-nums; }
+/* Una cifra que cambia: la nueva y, encima, la vieja mientras se va. */
+.cifra { position: relative; display: inline-block; }
+.cifra > span { display: inline-block; }
+.cifra::before { content: attr(data-antes); position: absolute; inset: 0; text-align: center; pointer-events: none; }
 
 .panel {
   position: fixed; z-index: 2147483001; top: 20px; right: 20px; width: 400px; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
@@ -28,14 +32,15 @@ button { cursor: pointer; }
 .icon-btn::after { content: ''; position: absolute; inset: -6px -3px; }
 .icon-btn:hover { border-color: var(--mst-body); color: var(--mst-ink); }
 
-.panel-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px 10px; background: var(--mst-deep); border-bottom: 1px solid var(--mst-borde); }
+.panel-nav { isolation: isolate; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px 10px; background: var(--mst-deep); border-bottom: 1px solid var(--mst-borde); }
 .nav-tab {
-  appearance: none; border: 1px solid transparent; background: transparent; color: var(--mst-body); font-size: 11px; font-weight: 500;
-  padding: 7px 2px; border-radius: 10px; text-align: center; white-space: nowrap; transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+  position: relative; appearance: none; border: 1px solid transparent; background: transparent; color: var(--mst-body); font-size: 11px; font-weight: 500;
+  padding: 7px 2px; border-radius: 10px; text-align: center; white-space: nowrap; transition: color .15s ease;
 }
 .nav-tab:hover { color: var(--mst-ink); }
-.nav-tab.is-active { background: var(--mst-card); color: var(--mst-ink); border-color: var(--mst-borde-pill); font-weight: 600; }
-.nav-tab.con-novedad { position: relative; }
+.nav-tab.is-active, .segmento.is-active { color: var(--mst-ink); font-weight: 600; }
+/* La píldora activa, por debajo de todas las etiquetas: movimiento.js la desliza desde la anterior. */
+.nav-tab.is-active::before, .segmento.is-active::before { content: ''; position: absolute; z-index: -1; inset: -1px; border: 1px solid var(--mst-borde-pill); border-radius: inherit; background: var(--mst-card); }
 .nav-tab.con-novedad::after { content: ''; position: absolute; top: 4px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--mst-neg); }
 
 .panel-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--mst-borde-card) transparent; }
@@ -108,11 +113,10 @@ button.mini-row:hover { border-color: var(--mst-borde-card); }
 .estrella { margin-left: 5px; color: var(--mst-medio); }
 .estrella svg { vertical-align: -1px; }
 
-.segmentos { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--mst-deep); border: 1px solid var(--mst-borde); }
-.segmento { flex: 1 1 auto; appearance: none; border: 1px solid transparent; background: transparent; color: var(--mst-body); font-size: 11px; font-weight: 500; padding: 6px 8px; border-radius: 9px; white-space: nowrap; }
+.segmentos { isolation: isolate; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--mst-deep); border: 1px solid var(--mst-borde); }
+.segmento { position: relative; flex: 1 1 auto; appearance: none; border: 1px solid transparent; background: transparent; color: var(--mst-body); font-size: 11px; font-weight: 500; padding: 6px 8px; border-radius: 9px; white-space: nowrap; }
 .segmento .solo-icono { display: inline-flex; vertical-align: -2px; }
 .segmento:hover { color: var(--mst-ink); }
-.segmento.is-active { background: var(--mst-card); color: var(--mst-ink); border-color: var(--mst-borde-pill); font-weight: 600; }
 
 .campo { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 0 12px; background: var(--mst-card-alt); border: 1px solid var(--mst-borde-pill); border-radius: 12px; }
 .campo:focus-within { border-color: var(--mst-body); }
@@ -132,7 +136,7 @@ button.mini-row:hover { border-color: var(--mst-borde-card); }
 .botones .boton { flex: 1 1 auto; }
 
 .avance { height: 4px; border-radius: 4px; background: var(--mst-deep); overflow: hidden; }
-.avance i { display: block; height: 100%; background: var(--mst-ink); transition: width .2s ease; }
+.avance i { display: block; height: 100%; background: var(--mst-ink); }
 
 details { background: var(--mst-card-alt); border: 1px solid var(--mst-borde); border-radius: 12px; }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; font-size: 12px; cursor: pointer; list-style: none; border-radius: 12px; }

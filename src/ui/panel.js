@@ -5,6 +5,7 @@ import { porVer } from '../nucleo/novedades.js';
 import { h, icono, marca, nuestro } from './dom.js';
 import { cambiarTema } from './tema.js';
 import { alIrAMister } from './ficha.js';
+import { mirar, mover } from './movimiento.js';
 import { capa } from './ventana.js';
 import { ajustesSeccion } from './secciones/ajustes.js';
 import { historial } from './secciones/historial.js';
@@ -34,6 +35,7 @@ export function pintarPanel() {
   // Mientras se escribe no se repinta: se perdería el foco.
   if (activo?.tagName === 'INPUT' && cuerpo.contains(activo) && !activo.dataset.repintar) { panel.dataset.pendiente = '1'; return; }
   delete panel.dataset.pendiente;
+  const antes = mirar(panel);
 
   const clave = SECCIONES[ajustes.seccion] ? ajustes.seccion : 'resumen';
   const mismo = panel.dataset.seccion === clave;
@@ -58,6 +60,7 @@ export function pintarPanel() {
   cuerpo.replaceChildren(...[nodos].flat(Infinity).filter(Boolean));
   cuerpo.querySelectorAll('details').forEach((d) => { if (abiertos.has(d.dataset.id)) d.open = true; });
   cuerpo.scrollTop = arriba;
+  mover(panel, antes, mismo);
   if (foco) {
     const el = cuerpo.querySelector(`[data-foco="${CSS.escape(foco)}"]`);
     el?.focus({ preventScroll: true });

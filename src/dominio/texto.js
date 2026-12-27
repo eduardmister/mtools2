@@ -27,6 +27,25 @@ const signo = (n) => (n > 0 ? '+' : '');
 export const conSigno = (n, formato = euros) => (vacio(n) ? '—' : signo(n) + formato(n));
 export const decimal = (n, d = 1) => (vacio(n) ? '—' : Number(n).toFixed(d).replace('.', ',').replace('-', MINUS));
 export const porcentaje = (n, d = 1) => (vacio(n) ? '—' : signo(n) + decimal(n, d) + ' %');
+/**
+ * Qué cifras cambian entre dos importes escritos, alineados por la derecha:
+ * ("1.200 €", "1.350 €") -> { sube: true, partes: [{ texto: '1.' }, { texto: '3', antes: '2' }, { texto: '5', antes: '0' }, { texto: '0 €' }] }
+ * Si alguno no es un número ("—", "Sin límite"), no hay partes.
+ */
+export function cifrasDistintas(de, a) {
+  const numero = (t) => (/\d/.test(t) ? Number(t.replace(/\D/g, '')) * (t.startsWith(MINUS) ? -1 : 1) : null);
+  const [n0, n1] = [numero(de), numero(a)];
+  if (n0 == null || n1 == null) return { sube: false, partes: null };
+  const partes = [];
+  [...a].forEach((c, i) => {
+    const antes = de[de.length - a.length + i] ?? '';
+    const ultima = partes[partes.length - 1];
+    if (antes !== c) partes.push({ texto: c, antes });
+    else if (ultima && ultima.antes == null) ultima.texto += c;
+    else partes.push({ texto: c });
+  });
+  return { sube: n1 >= n0, partes };
+}
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 /** ["Ana", "Leo", "Iker"] -> "Ana, Leo e Iker" */
 export function enumerar(l) {
