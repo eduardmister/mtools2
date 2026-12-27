@@ -106,17 +106,47 @@ export const miPlantilla = () =>
   estado.yo.plantilla.map((id) => estado.jugadores.get(id)).filter((j) => j?.name)
     .map((j) => ({ ...j, value: valorDe(j) }));
 
+/** Lo que ha cambiado el valor de un jugador en los últimos `dias`: { cambio, pct }, o null si no se sabe. */
+function cambioDeValor(j, dias) {
+  const ext = externoDe(j);
+  if (dias === 1) return variacionHoy(j.id, valorDe(j, ext), ext);
+  const serie = serieDe(j.id, ext);
+  return alDia(serie) ? cambioEn(serie, dias) : null;
+}
+/** Del que más sube al que más baja; al final, los que no se sabe. */
+const porCambio = (a, b) => !a.cambio - !b.cambio || (a.cambio ? b.cambio.cambio - a.cambio.cambio : 0);
 /**
  * Lo que ha cambiado el valor de cada jugador tuyo en los últimos `dias`, del que
  * más sube al que más baja: { jugador, cambio: { cambio, pct } }. Sin `cambio`, y
  * al final, los que no se sabe lo que valían entonces.
  */
-export const cambiosPropios = (dias = 1) => miPlantilla().map((jugador) => {
-  const ext = externoDe(jugador);
-  if (dias === 1) return { jugador, cambio: variacionHoy(jugador.id, jugador.value, ext) };
-  const serie = serieDe(jugador.id, ext);
-  return { jugador, cambio: alDia(serie) ? cambioEn(serie, dias) : null };
-}).sort((a, b) => !a.cambio - !b.cambio || (a.cambio ? b.cambio.cambio - a.cambio.cambio : 0));
+export const cambiosPropios = (dias = 1) => miPlantilla().map((jugador) => ({ jugador, cambio: cambioDeValor(jugador, dias) })).sort(porCambio);
+/**
+ * Lo mismo con las plantillas de la liga, sumando los jugadores que tiene hoy cada
+ * mánager: { id, nombre, mio, valor, jugadores, sabidos, cambio: { cambio, pct } }.
+ * `sabidos` = de cuántos se conoce el cambio; los demás no se suman.
+ */
+export const cambiosDeLiga = (dias = 1) => recordar('cambiosDeLiga|' + dias, () => {
+  const equipos = new Map();
+  const propios = new Set(estado.yo.plantilla);
+  for (const j of estado.jugadores.values()) {
+    const mio = propios.has(String(j.id));
+    // Uno que figura como tuyo y no está en tu plantilla ya se ha vendido.
+    if (!j.name || (!mio && (!j.dueno?.id || j.dueno.id === estado.yo.id))) continue;
+    const id = mio ? estado.yo.id || 'yo' : j.dueno.id;
+    if (!equipos.has(id)) equipos.set(id, { id, nombre: estado.managers.get(id)?.nombre || estado.saldos[id]?.nombre || (mio ? estado.yo.nombre : j.dueno.nombre) || null, mio, valor: 0, jugadores: 0, sabidos: 0, suma: 0, antes: 0 });
+    const e = equipos.get(id);
+    const valor = valorDe(j) || 0;
+    const c = cambioDeValor(j, dias);
+    e.valor += valor;
+    e.jugadores++;
+    if (!c) continue;
+    e.sabidos++;
+    e.suma += c.cambio;
+    e.antes += valor - c.cambio;
+  }
+  return [...equipos.values()].map(({ suma, antes, ...e }) => ({ ...e, cambio: e.sabidos ? { cambio: suma, pct: antes > 0 ? (suma / antes) * 100 : 0 } : null })).sort(porCambio);
+});
 
 /** Apunta en cada movimiento lo que valía el jugador ese día. Devuelve cuántos ha completado. */
 export const completarValores = () => ponerValores(estado.transacciones, (id) => {

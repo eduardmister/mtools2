@@ -39,7 +39,8 @@ const PREDETERMINADOS = {
   vistaAlineacion: 'titularidad',
   seccion: 'resumen',
   verValores: true,        // «Valor de tus jugadores», desplegado
-  diasValores: 1,          // y en cuántos días: 1 | 3 | 7 | 30
+  verValoresLiga: true,    // «Valor de tu liga», desplegado
+  diasValores: 1,          // en cuántos días, los dos: 1 | 3 | 7 | 30
   intocables: [],
 };
 const CLAVE = CONFIG.prefijo + 'ajustes';

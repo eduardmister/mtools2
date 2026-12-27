@@ -15,7 +15,7 @@ import { novedades } from './novedades.js';
 import { mejorPlan } from './planes.js';
 import { planificarDesde, verPlanes } from './planificador.js';
 import { proteccion } from './proteccion.js';
-import { valores } from './valores.js';
+import { valores, valoresDeLiga } from './valores.js';
 
 const futuroDistinto = () => estado.saldo.futuro != null && estado.saldo.actual != null && estado.saldo.futuro !== estado.saldo.actual;
 /** Con `alTocar`, lleva a donde se puede hacer algo. */
@@ -99,6 +99,7 @@ export function resumen(repintar) {
     novedades(planificarDesde(repintar)),
     lista1.length > 0 && h('div.mini-list', {}, etiqueta('Avisos'), lista1),
     valores(repintar),
+    valoresDeLiga(repintar),
     once && h('div.mini-list', {}, etiqueta('Mejor once'),
       h('button.mini-row', { type: 'button', onclick: abrirMejorOnce }, h('span', {}, h('b', {}, once.titulo), h('small', {}, once.detalle)), h('strong', {}, 'Ver'))),
     plantilla.length > 0 && oportunidades(repintar),

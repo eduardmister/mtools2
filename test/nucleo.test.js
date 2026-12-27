@@ -24,7 +24,7 @@ const filaDeMercado = ({ id, precio, dueno = '0', fin, puja }) => ({
 const { estado, margen, miPuja, ajustes } = await import('../src/nucleo/estado.js');
 const { guardarJugador, guardarPlantilla, guardarSesion, procesar } = await import('../src/nucleo/ingesta.js');
 const { cargar, crearCopia, elegirLiga, guardarAhora, importar } = await import('../src/nucleo/almacen.js');
-const { bajaDe, blindajeSabido, cambiosPropios, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
+const { bajaDe, blindajeSabido, cambiosDeLiga, cambiosPropios, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
 const { actualizar, dejarDeEscuchar, escuchar, pedir, pedirMercado, tarea } = await import('../src/nucleo/red.js');
 const { enMercado, guardarMercado } = await import('../src/nucleo/mercado.js');
 const { antesDeLeer, marcarVistas, novedades, porVer, trasLeer } = await import('../src/nucleo/novedades.js');
@@ -278,6 +278,29 @@ test('cambios de valor de los tuyos: del que más sube al que más baja, y al fi
   const ver = (dias) => cambiosPropios(dias).map((x) => [x.jugador.id, x.cambio && Math.round(x.cambio.cambio / 1000)]);
   assert.deepEqual(ver(1), [['4', 500], ['1', 100], ['2', -200], ['3', null]]);
   assert.deepEqual(ver(7), [['2', 1000], ['4', 0], ['1', -1000], ['3', null]]);
+});
+
+test('cambio de valor de cada plantilla: suma los jugadores de hoy y dice de cuántos se sabe', () => {
+  const dia = (n) => fechaLocal(Date.now() - n * 864e5);
+  const pon = (id, dueno, value, serie) => {
+    estado.jugadores.set(id, { id, name: 'J' + id, position: 3, value, valorVisto: Date.now(), dueno: dueno && { id: dueno } });
+    estado.historial[id] = { n: 'J' + id, s: [...serie, [0, value]].map(([n, v]) => [dia(n), v]) };
+  };
+  estado.yo.id = '1';
+  estado.yo.plantilla = ['10', '11'];
+  estado.saldos = { 1: { nombre: 'Yo' }, 2: { nombre: 'Ana' }, 3: { nombre: 'Leo' } };
+  pon('10', '1', 5e6, [[7, 4e6], [1, 4.9e6]]);
+  pon('11', null, 5e6, [[7, 5e6], [1, 5e6]]); // recién comprado: aún no figura como tuyo
+  pon('12', '1', 9e6, [[1, 1e6]]); // ya vendido
+  pon('20', '2', 8e6, [[1, 7.5e6]]);
+  pon('21', '2', 2e6, [[7, 1e6], [1, 1.9e6]]);
+  pon('30', '3', 1e6, []);
+  pon('40', null, 9e6, [[1, 1e6]]); // libre
+  const ver = (dias) => cambiosDeLiga(dias).map((x) => [x.nombre, x.valor / 1e6, `${x.sabidos}/${x.jugadores}`, x.cambio && Math.round(x.cambio.cambio / 1000)]);
+  assert.deepEqual(ver(1), [['Ana', 10, '2/2', 600], ['Yo', 10, '2/2', 100], ['Leo', 1, '0/1', null]]);
+  assert.deepEqual(ver(7), [['Yo', 10, '2/2', 1000], ['Ana', 10, '1/2', 1000], ['Leo', 1, '0/1', null]]);
+  assert.ok(Math.abs(cambiosDeLiga(1)[0].cambio.pct - (0.6 / 9.4) * 100) < 1e-9);
+  assert.equal(cambiosDeLiga(1)[1].mio, true);
 });
 
 test('actualización automática: cuándo toca', () => {

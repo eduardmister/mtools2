@@ -91,7 +91,7 @@ button { cursor: pointer; }
 .mini-row > span:first-child { color: var(--mst-body); min-width: 0; }
 .mini-row strong { font-weight: 600; text-align: right; }
 .mini-row b { font-weight: 600; color: var(--mst-ink); }
-.mini-row b.neg { color: var(--mst-neg); } .mini-row b.medio { color: var(--mst-medio); }
+.mini-row b.neg { color: var(--mst-neg); } .mini-row b.pos { color: var(--mst-pos); } .mini-row b.medio { color: var(--mst-medio); }
 .mini-row small { display: block; font-size: 11px; color: var(--mst-label); }
 .mini-row .der { text-align: right; flex-shrink: 0; }
 button.mini-row:hover { border-color: var(--mst-borde-card); }
