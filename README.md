@@ -14,6 +14,16 @@ javascript:(()=>{const s=document.createElement('script');s.src='https://eduardm
 
 Aparece un botón redondo arriba, en el centro. Al recargar la página hay que volver a pulsar el marcador.
 
+### En el iPhone, sin tocar el marcador
+
+Con la extensión gratuita [Userscripts](https://apps.apple.com/app/userscripts/id1463298887), MisterTools se carga solo cada vez que se abre Mister en Safari:
+
+1. Instala Userscripts, ábrela una vez y actívala en *Configuración → Apps → Safari → Extensiones*, con permiso para `mister.mundodeportivo.com`.
+2. Abre en Safari [mistertools.user.js](https://eduardmister.github.io/mtools2/mistertools.user.js), toca el icono de la extensión y elige instalar.
+3. Para tener un icono: con Mister abierto en Safari, *Compartir → Añadir a pantalla de inicio*, con «Abrir como app web» **desactivado**.
+
+El archivo carga siempre la última versión publicada: no hay que volver a instalarlo. El marcador sigue sirviendo, y si MisterTools ya está cargado abre su ventana.
+
 La primera vez tarda menos de un minuto en leer tu liga. Después se pone al día sola cuando la usas, si los datos tienen más de 6 horas, ha cambiado el mercado o hay una versión nueva. En cada lectura completa el historial de 30 jugadores más, hasta tener el de toda la liga. Se puede apagar en *Ajustes* y leer solo con «Actualizar datos».
 
 ## Qué hace
