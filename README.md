@@ -20,7 +20,9 @@ Con la extensión gratuita [Userscripts](https://apps.apple.com/app/userscripts/
 
 1. Instala Userscripts, ábrela una vez y actívala en *Configuración → Apps → Safari → Extensiones*, con permiso para `mister.mundodeportivo.com`.
 2. Abre en Safari [mistertools.user.js](https://eduardmister.github.io/mtools2/mistertools.user.js), toca el icono de la extensión y elige instalar.
-3. Para tener un icono: con Mister abierto en Safari, *Compartir → Añadir a pantalla de inicio*, con «Abrir como app web» **desactivado**.
+3. Abre Mister en Safari, abre ahí la ventana de Userscripts (hasta entonces el archivo nuevo no se activa), permite siempre `mister.mundodeportivo.com` si lo pide y recarga la página.
+4. Desactiva la precarga del mejor resultado en *Configuración → Apps → Safari*: con ella, a veces [la extensión no se ejecuta](https://github.com/quoid/userscripts/issues/977).
+5. Para tener un icono: con Mister abierto en Safari, *Compartir → Añadir a pantalla de inicio*, con «Abrir como app web» **desactivado**.
 
 El archivo carga siempre la última versión publicada: no hay que volver a instalarlo. El marcador sigue sirviendo, y si MisterTools ya está cargado abre su ventana.
 
