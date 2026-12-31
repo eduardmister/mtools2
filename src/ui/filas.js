@@ -55,7 +55,7 @@ export function leerFila(fila) {
 const chip = (texto, valor, titulo, o = {}) => ({ texto, valor, titulo, ...o });
 
 /** Indicadores de un jugador, por orden de importancia. */
-export function indicadores({ id, j, valor }, mercado, conDueno) {
+export function indicadores({ id, j, valor }, mercado, conDueno, conPartido = false) {
   const ext = fichaExterna(j.name, { equipoId: j.teamId, valor });
   const serie = serieDe(id, ext);
   const vivos = alDia(serie);
@@ -100,7 +100,8 @@ export function indicadores({ id, j, valor }, mercado, conDueno) {
   const rival = rivalDe(j, ext);
   if (rival) {
     const donde = rival.local == null ? '' : rival.local ? 'vs ' : '@ ';
-    c.push(chip(donde + rival.codigo, null,
+    // Si la fila ya enseña el partido, aquí solo añade la dificultad.
+    (conPartido ? extra : c).push(chip(donde + rival.codigo, null,
       `Próximo partido: ${rival.nombre}${rival.local == null ? '' : rival.local ? ', en casa' : ', fuera'}${rival.texto ? '. Dificultad: ' + rival.texto : ''}${rival.pos ? ` (${rival.pos}.º en LaLiga)` : ''}`,
       { punto: rival.tono }));
   }
@@ -184,7 +185,9 @@ export function pintarJugador(fila, mercado, planificar) {
   const leida = leerFila(fila);
   if (!leida) return;
   const { id, j } = leida;
-  const { principales, extra, variacion } = indicadores(leida, mercado, tieneDueno(fila, j));
+  // "Alinear a...": Mister pone el partido al lado y en el móvil queda menos sitio.
+  const apretada = !!estrecha()?.matches && [...fila.children].some((e) => e.matches('.next-match'));
+  const { principales, extra, variacion } = indicadores(leida, mercado, tieneDueno(fila, j), apretada);
 
   const elValor = fila.querySelector(SEL.valor);
   if (elValor) {
@@ -194,7 +197,7 @@ export function pintarJugador(fila, mercado, planificar) {
   }
 
   const abierta = ajustes.verTodos || abiertas.has(id);
-  const n = CONFIG.indicadoresVisibles;
+  const n = apretada ? Math.min(3, CONFIG.indicadoresVisibles) : CONFIG.indicadoresVisibles;
   const todos = [...principales, ...extra];
   const visibles = abierta ? todos : principales.length > 1 ? principales.slice(0, n) : todos.slice(0, 2);
   const ocultos = principales.length + extra.length - visibles.length;

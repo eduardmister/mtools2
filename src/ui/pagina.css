@@ -124,6 +124,16 @@ i.mst-baja { border-top: 5px solid var(--mst-neg); }
   .player-row:has(> .mst-fila) .streak-rival { flex-wrap: wrap; }
   .player-row:has(> .mst-fila) .streak-rival .rival { overflow: visible; flex-shrink: 0; }
   .player-row:has(> .mst-fila) .player-btns { flex-shrink: 0; }
+  /* "Alinear a...": el partido se queda a la derecha y es el texto el que cede.
+     La flecha de Mister sobra: la nuestra ya dice si sube o baja. */
+  .player-row:has(> .mst-fila):has(> .next-match) > .player { flex: 1 1 0; min-width: 0; }
+  .player-row:has(> .mst-fila) > .next-match { flex-shrink: 0; margin-left: 6px; }
+  .player-row:has(> .mst-fila):has(> .next-match) .name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player-row:has(> .mst-fila):has(> .next-match) .name > * { vertical-align: middle; margin-right: 4px; }
+  .player-row:has(> .mst-fila):has(> .next-match) .underName { flex-wrap: wrap; row-gap: 0; }
+  .player-row:has(> .mst-fila):has(> .next-match) .underName:has(> .mst-pos, > .mst-neg) .value-arrow { display: none; }
+  .player-row:has(> .mst-fila):has(> .next-match) .mst-var { margin-left: 0; }
+  .player-row:has(> .mst-fila):has(> .next-match) .mst-var:not(.mst-pos, .mst-neg) { display: none; }
   /* Ventas del feed: todo en una línea. El detalle se abre al tocar el importe. */
   .card-transfer .flow:has(> .mst-chip) { gap: 5px; }
   .card-transfer .flow > .mst-chip { padding: 0 6px; gap: 3px; flex-shrink: 0; }
