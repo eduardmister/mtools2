@@ -1,6 +1,6 @@
 /** Preguntas habituales sobre el estado: cruzan Mister, FutbolFantasy e historial. */
 import { REGLAS } from '../config.js';
-import { estaBlindado, valorClausula } from '../dominio/clausulas.js';
+import { costeDelCambio, estaBlindado, valorClausula } from '../dominio/clausulas.js';
 import { equipoPorId } from '../dominio/equipos.js';
 import { emparejar, proximoRival } from '../dominio/externo.js';
 import { paraElOnce, paraGanar, ventasParaReunir } from '../dominio/fichajes.js';
@@ -10,7 +10,7 @@ import { prever, tendencia } from '../dominio/prevision.js';
 import { modeloDeRiesgo } from '../dominio/proteccion.js';
 import { primas, primasPorManager, recomendarPuja, valorarPuja } from '../dominio/pujas.js';
 import { fechaLocal, normalizar } from '../dominio/texto.js';
-import { ponerValores, sinValorar, ultimaCompra } from '../dominio/transacciones.js';
+import { beneficio, ponerValores, sinValorar, ultimaCompra } from '../dominio/transacciones.js';
 import { alDia, cambioEn, impulso, unirSeries } from '../dominio/valores.js';
 import { ajustes, cierreHoras, estado, limiteVentas, margen, miPuja } from './estado.js';
 import { enMercado } from './mercado.js';
@@ -45,7 +45,7 @@ export function rivalDe(j, ext) {
 export function valorDe(j, ext = externoDe(j)) {
   const delDia = (ms) => fechaLocal(ms || 0) === fechaLocal();
   if (j.value && (delDia(j.valorVisto) || !ext?.valor)) return j.value;
-  return (estado.externo.generado || 0) > (j.valorVisto || 0) ? ext.valor : j.value || ext.valor;
+  return (estado.externo.generado || 0) > (j.valorVisto || 0) ? ext?.valor : j.value || ext?.valor;
 }
 
 /** Serie de valores: histórico del scraper + lo leído en este navegador. */
@@ -90,6 +90,23 @@ export function movimientoDe(id, a, desde) {
 }
 
 export const compraDe = (j) => j?.compra ?? ultimaCompra(estado.transacciones, j?.id)?.price ?? null;
+
+/** Lo que se ha pagado de más (o de menos) sobre lo que valía el día antes: { valor, extra, pct }, o null si no se sabe. */
+export function sobreprecioDe(t) {
+  const j = estado.jugadores.get(String(t.playerId));
+  const serie = serieDe(t.playerId, j?.name ? externoDe(j) : null);
+  const vispera = fechaLocal(t.ts - 24 * HORA);
+  const valor = serie.find(([f]) => f === vispera)?.[1] || t.valor;
+  return valor ? { valor, extra: t.price - valor, pct: ((t.price - valor) / valor) * 100 } : null;
+}
+export const beneficioDe = (venta) => beneficio(estado.transacciones, venta);
+/** Lo que ha costado cambiar una cláusula (una novedad de ese tipo), o null si no se sabe. */
+export function costeDeClausula(n) {
+  const j = estado.jugadores.get(n.id);
+  const compra = compraDe(j);
+  // Sin su historia no se sabe si no costó nada o si falta por leer.
+  return compra || (j?.historia && j.historia === j.dueno?.id) ? costeDelCambio(n, compra) : null;
+}
 
 export function duenoDe(j) {
   if (!j?.dueno) return null;
@@ -157,14 +174,17 @@ export const completarValores = () => ponerValores(estado.transacciones, (id) =>
 /**
  * Jugadores cuya ficha completa falta por leer, por orden: los que tienen dueño
  * y nunca se han leído o han cambiado de manos (dicen lo que ha pasado hace
- * poco), los clausulazos sin valorar y el resto de fichajes. Así el historial de
- * la liga se completa solo, sin tener que abrir el feed.
+ * poco), las ventas de las que no se sabe la compra, los clausulazos sin valorar
+ * y el resto de fichajes. Así el historial de la liga se completa solo, sin tener
+ * que abrir el feed.
  */
 export function fichasPendientes() {
   const { clausulazos, fichajes } = sinValorar(estado.transacciones);
   const cambiados = [...estado.jugadores.values()]
     .filter((j) => (j.dueno?.id || j.historia) && j.historia !== (j.dueno?.id || 'libre')).sort((a, b) => (b.value || 0) - (a.value || 0)).map((j) => String(j.id));
-  return [...new Set([...cambiados, ...clausulazos, ...fichajes])];
+  const ventas = Object.values(estado.transacciones)
+    .filter((t) => t.playerId && !t.mirada && normalizar(t.toName) === 'mister' && !beneficioDe(t)).sort((a, b) => b.ts - a.ts).map((t) => String(t.playerId));
+  return [...new Set([...cambiados, ...ventas, ...clausulazos, ...fichajes])];
 }
 
 /** ¿Se conoce su evolución de las últimas semanas? Si no, la da su ficha completa. */
@@ -206,6 +226,20 @@ function esCompraMia(t) {
   const { id, nombre } = estado.yo;
   const yo = normalizar(nombre || estado.saldos[id]?.nombre);
   return t.toId ? t.toId === id : !!yo && normalizar(t.toName) === yo;
+}
+/**
+ * Lo que pagaste por uno de los tuyos y lo que ha cambiado su valor desde entonces:
+ * { precio, ts, cambio, pct }. `precio` es null si te tocó en el equipo inicial.
+ * null si no es tuyo o aún no se sabe.
+ */
+export function compraPropia(j, valor = valorDe(j)) {
+  if (!estado.yo.plantilla.includes(String(j.id))) return null;
+  // Manda tu última compra: `j.compra` puede ser aún la de su dueño anterior.
+  const t = Object.values(estado.transacciones).filter((x) => String(x.playerId) === String(j.id) && esCompraMia(x)).sort((a, b) => b.ts - a.ts)[0];
+  const leida = !!j.historia && j.historia === estado.yo.id;
+  const precio = t?.price ?? (leida ? j.compra : null) ?? null;
+  if (!precio) return leida ? { precio: null } : null;
+  return { precio, ts: t?.ts ?? null, ...(valor ? { cambio: valor - precio, pct: ((valor - precio) / precio) * 100 } : {}) };
 }
 /** Riesgo de que un rival se lleve a cada jugador por su cláusula, según lo que pasa en la liga. */
 export const riesgoDeLiga = () => recordar('riesgo', () => {

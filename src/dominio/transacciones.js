@@ -12,6 +12,8 @@ import { fechaDeTexto, fechaLocal, normalizar } from './texto.js';
 const quien = (id, nombre) => normalizar(nombre) || String(id || '?');
 const esMister = (nombre) => normalizar(nombre) === 'mister';
 const DIA = 864e5;
+/** ¿Es el mismo mánager? Manda el id, si se sabe de los dos: el nombre se puede cambiar. */
+const mismo = (idA, a, idB, b) => (idA && idB ? String(idA) === String(idB) : normalizar(a) === normalizar(b));
 
 /** Alguien se lo lleva pujando a Mister. */
 export const esFichajeLibre = (t) => !t.esClausula && esMister(t.fromName) && !!t.toName && !esMister(t.toName);
@@ -96,7 +98,6 @@ export function ponerValores(mapa, serieDe) {
  */
 export function anotarTraspasos(mapa, { id, nombre }, traspasos, serie) {
   const esSuyo = (t) => (t.playerId ? String(t.playerId) === String(id) : normalizar(t.playerName) === normalizar(nombre));
-  const mismo = (idA, a, idB, b) => (idA && idB ? String(idA) === String(idB) : normalizar(a) === normalizar(b));
   let n = 0;
   for (const o of traspasos) {
     const fecha = fechaDeTexto(o.date);
@@ -150,14 +151,13 @@ export function ultimaCompra(mapa, playerId) {
   return u;
 }
 
-/** Beneficio de una venta: la busca con la compra anterior del mismo mánager. */
+/** Beneficio de una venta, contra la última compra del mismo mánager: puede haberlo tenido más de una vez. */
 export function beneficio(mapa, venta) {
   if (!venta || !venta.playerId || venta.price == null || !venta.fromName || esMister(venta.fromName)) return null;
-  const vendedor = quien(venta.fromId, venta.fromName);
   let compra = null;
   for (const t of Object.values(mapa)) {
     if (t === venta || t.playerId !== venta.playerId || t.price == null) continue;
-    if (quien(t.toId, t.toName) !== vendedor || t.ts > venta.ts) continue;
+    if (!mismo(t.toId, t.toName, venta.fromId, venta.fromName) || t.ts > venta.ts) continue;
     if (!compra || t.ts > compra.ts) compra = t;
   }
   if (!compra) return null;

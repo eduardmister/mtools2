@@ -2,9 +2,9 @@
 import { REGLAS } from '../config.js';
 import { baseClausula, estaBlindado, infoClausula } from '../dominio/clausulas.js';
 import { equipoPorId } from '../dominio/equipos.js';
-import { conSigno, corto, decimal, euros, fechaHora, haceCuanto, porcentaje } from '../dominio/texto.js';
+import { conSigno, corto, decimal, euros, fechaCorta, fechaHora, haceCuanto, porcentaje } from '../dominio/texto.js';
 import { alDia, amortizacion, cambioEn, rango } from '../dominio/valores.js';
-import { POSICION, bajaDe, compraDe, duenoDe, aportePropio, esFavorito, externoDe, hayCurva, loQueSuma, preverValor, pujaPara, pujaPropia, reciente, rivalDe, salidaDe, serieDe, valorDe, variacionHoy } from '../nucleo/consultas.js';
+import { POSICION, bajaDe, compraDe, compraPropia, duenoDe, aportePropio, esFavorito, externoDe, hayCurva, loQueSuma, preverValor, pujaPara, pujaPropia, reciente, rivalDe, salidaDe, serieDe, valorDe, variacionHoy } from '../nucleo/consultas.js';
 import { cambio as avisar, estado } from '../nucleo/estado.js';
 import { pedirFicha } from '../nucleo/red.js';
 import { h, icono } from './dom.js';
@@ -83,6 +83,7 @@ function contenido(j, planificar, leyendo) {
   const guia = libre && valor ? pujaPara(j) : null;
   const puja = guia?.opciones;
   const mia = pujaPropia(j);
+  const compra = compraPropia(j, valor);
 
   return [
     presentar(j),
@@ -97,6 +98,8 @@ function contenido(j, planificar, leyendo) {
     leyendo ? nota('Leyendo cómo ha cambiado su valor…') : curvaDeValor(serie),
     lista('Mercado',
       linea('Valor', euros(valor)),
+      compra && linea('Lo fichaste por', compra.precio ? euros(compra.precio) + (compra.ts ? ' · ' + fechaCorta(compra.ts) : '') : 'Equipo inicial'),
+      compra?.precio && cambio('Desde que lo fichaste', compra),
       guia && salidaDe(j) !== valor && linea('Precio de salida', euros(salidaDe(j))),
       puja && linea('Puja orientativa', puja.length > 1 ? `${corto(puja[0].importe)} – ${corto(puja[puja.length - 1].importe)}` : corto(puja[0].importe), { titulo: 'De justa a fuerte, según lo que se paga en tu liga por jugadores parecidos' }),
       mia > 0 && linea('Tu puja', euros(mia)),

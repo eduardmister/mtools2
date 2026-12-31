@@ -16,7 +16,7 @@ function cambioDeClausula([, antes, v0], [, ahora, v1]) {
   if (!antes || !ahora || !v0 || !v1) return null;
   const k = ahora / antes;
   const solo = v1 / v0;
-  return k > SUBIDA * Math.max(1, solo) || k < BAJADA * Math.min(1, solo) ? { antes, ahora } : null;
+  return k > SUBIDA * Math.max(1, solo) || k < BAJADA * Math.min(1, solo) ? { antes, ahora, valores: [v0, v1] } : null;
 }
 
 /** De más a menos importante. */
@@ -38,7 +38,7 @@ export const teAfecta = (n) => !!n.favorito || TE_AFECTAN.has(n.tipo);
  *   mercado   un favorito ha salido al mercado
  *   alcance   ya puedes pagar la cláusula de un favorito
  *   fichaje, venta   ha pasado de `de` a `a`; sin `a`, está libre
- *   clausula  su dueño, `de`, la ha cambiado de `antes` a `ahora`
+ *   clausula  su dueño, `de`, la ha cambiado de `antes` a `ahora`; `valores`, lo que valía en cada momento
  */
 export function comparar(antes, ahora, { yo, pujas = {}, favoritos = [] }) {
   const r = [];

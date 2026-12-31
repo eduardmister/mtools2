@@ -16,6 +16,10 @@
 .mst-chip.mst-bien { background: var(--mst-pos-bg); border-color: var(--mst-pos-borde); color: var(--mst-pos); font-weight: 500; }
 .mst-chip.mst-aviso { background: var(--mst-warn-bg); border-color: var(--mst-warn-borde); color: var(--mst-ink); }
 .mst-chip.mst-mal b, .mst-chip.mst-bien b { color: inherit; }
+/* Ganancia o pérdida desde que lo fichaste */
+.mst-desde { display: inline-flex; align-items: center; gap: 3px; font-weight: 500; }
+.mst-desde.mst-pos { color: var(--mst-pos); }
+.mst-desde.mst-neg { color: var(--mst-neg); }
 button.mst-chip { appearance: none; cursor: pointer; }
 .mst-chip.mst-mas { background: transparent; border-color: var(--mst-borde-card); color: var(--mst-body); font-weight: 500; }
 .mst-chip.mst-info { padding: 0 5px; }
@@ -134,7 +138,7 @@ i.mst-baja { border-top: 5px solid var(--mst-neg); }
   .player-row:has(> .mst-fila):has(> .next-match) .underName:has(> .mst-pos, > .mst-neg) .value-arrow { display: none; }
   .player-row:has(> .mst-fila):has(> .next-match) .mst-var { margin-left: 0; }
   .player-row:has(> .mst-fila):has(> .next-match) .mst-var:not(.mst-pos, .mst-neg) { display: none; }
-  /* Ventas del feed: todo en una línea. El detalle se abre al tocar el importe. */
+  /* Ventas y fichajes del feed: todo en una línea. El detalle se abre al tocar el importe. */
   .card-transfer .flow:has(> .mst-chip) { gap: 5px; }
   .card-transfer .flow > .mst-chip { padding: 0 6px; gap: 3px; flex-shrink: 0; }
   .mst-detalle { display: none; }

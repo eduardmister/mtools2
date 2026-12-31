@@ -1,6 +1,7 @@
-/** Feed de Inicio: guarda compras, ventas y clausulazos y enseña el beneficio. */
+/** Feed de Inicio: guarda compras, ventas y clausulazos y enseña el beneficio, o lo que se ha pagado de más. */
 import { conSigno, corto, euros, fechaCorta, instanteDelFeed, leerEuros, normalizar, plural, porcentaje } from '../dominio/texto.js';
-import { anotar, beneficio, claveTx } from '../dominio/transacciones.js';
+import { anotar, beneficio, claveTx, esFichajeLibre } from '../dominio/transacciones.js';
+import { sobreprecioDe } from '../nucleo/consultas.js';
 import { estado } from '../nucleo/estado.js';
 import { flecha, h, sinPropagar } from './dom.js';
 import { colocar } from './filas.js';
@@ -38,6 +39,11 @@ const abrirBeneficio = (b) => abrirVentana(b.venta.playerName || 'Venta', lista(
   linea(b.total >= 0 ? 'Gana' : 'Pierde', `${conSigno(b.total)}${b.pct == null ? '' : ` (${porcentaje(b.pct, 0)})`}`, { tono: b.total >= 0 ? 'pos' : 'neg' }),
   linea('Lo ha tenido', plural(b.dias, 'día', 'días'))));
 
+const abrirSobreprecio = (t, x) => abrirVentana(t.playerName || 'Fichaje', lista(`Fichaje de ${t.toName}`,
+  linea('Pagado a Mister', euros(t.price)),
+  linea('Valor del día antes', euros(x.valor)),
+  linea(x.extra >= 0 ? 'De más' : 'De menos', `${conSigno(x.extra)} (${porcentaje(x.pct, 0)})`)));
+
 /** Devuelve cuántas transacciones eran nuevas. */
 export function leerFeed() {
   let nuevas = 0;
@@ -48,7 +54,14 @@ export function leerFeed() {
       if (!tx) continue;
       if (anotar(estado.transacciones, tx)) nuevas++;
       const precio = el.querySelector('.price');
-      const b = beneficio(estado.transacciones, estado.transacciones[claveTx(tx)]);
+      const t = estado.transacciones[claveTx(tx)];
+      const x = t && esFichajeLibre(t) ? sobreprecioDe(t) : null;
+      colocar(precio.parentNode, 'sobreprecio', x ? `${x.extra}` : '', () =>
+        h('button.mst-chip', {
+          type: 'button', onclick: sinPropagar(() => abrirSobreprecio(t, x)),
+          title: `Pagado por él ${euros(t.price)}; el día antes valía ${euros(x.valor)}`,
+        }, h('b', {}, conSigno(x.extra, corto)), Math.abs(x.pct) >= 0.5 && h('span.mst-detalle', {}, porcentaje(x.pct, 0))));
+      const b = beneficio(estado.transacciones, t);
       colocar(precio.parentNode, 'beneficio', b ? `${b.total}|${b.dias}` : '', () =>
         h('button.mst-chip.' + (b.total >= 0 ? 'mst-bien' : 'mst-mal'), {
           type: 'button', onclick: sinPropagar(() => abrirBeneficio(b)),

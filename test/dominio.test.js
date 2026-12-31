@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { margenDeDeuda } from '../src/config.js';
-import { infoClausula, subirPorEncimaDe, finBlindaje } from '../src/dominio/clausulas.js';
+import { costeDelCambio, infoClausula, subirPorEncimaDe, finBlindaje } from '../src/dominio/clausulas.js';
 import { crearIndice, emparejar, proximoRival } from '../src/dominio/externo.js';
 import { compensa, paraElOnce, paraGanar, ventasParaReunir } from '../src/dominio/fichajes.js';
 import { factorRival, mediaEsperada, mejorOnce, puntosEsperados, puntosQueAporta } from '../src/dominio/once.js';
@@ -500,6 +500,29 @@ test('el historial comprimido vuelve igual, con sus huecos y el cambio de hora',
 
 test('enumerar: con «e» delante de i', () => {
   assert.deepEqual([[], ['Ana'], ['Ana', 'Leo'], ['Ana', 'Leo', 'Íñigo'], ['Ana', 'Ionuț']].map(enumerar), ['', 'Ana', 'Ana y Leo', 'Ana, Leo e Íñigo', 'Ana y Ionuț']);
+});
+
+test('lo que cuesta cambiar una cláusula', () => {
+  // Comprado por 10 M: cada tramo son 5 M más de cláusula y cuesta 2 M.
+  const c = (antes, ahora, valores = [8e6, 8e6], compra = 10e6) => costeDelCambio({ antes, ahora, valores }, compra);
+  assert.deepEqual([c(15e6, 20e6), c(15e6, 40e6), c(30e6, 20e6)], [{ coste: 2e6 }, { coste: 10e6 }, { devuelto: 2e6 }]);
+  // Sin compra cuenta el valor, y nunca menos de 666.667 €.
+  assert.deepEqual([c(15e6, 20e6, [10e6, 10e6], null), c(1e6, 2e6, [0.3e6, 0.3e6], null)], [{ coste: 2e6 }, { coste: 400000 }]);
+  // El valor también la ha movido: de ×1,5 de 10 M a ×2 de 12 M es un solo tramo.
+  assert.deepEqual(c(15e6, 24e6, [10e6, 12e6], null), { coste: 2.4e6 });
+  // No cuadra con ningún tramo: falta saber por cuánto lo compró.
+  assert.equal(c(15e6, 20e6, [8e6, 8e6], null), null);
+});
+
+test('beneficio: con quien lo ha tenido más de una vez, cuenta su última compra', () => {
+  const m = {};
+  const de = (dias, fromName, toName, price, ids = {}) => { const t = tx({ ts: T0 + dias * DIA, fromName, toName, price, ...ids }); anotar(m, t); return Object.values(m).find((x) => x.price === price); };
+  de(0, 'Mister', 'Ana', 5e6);
+  const primera = de(3, 'Ana', 'Mister', 6e6);
+  de(5, 'Mister', 'Ana', 8e6, { toId: '2' });
+  // Se ha cambiado el nombre: es la misma por su id.
+  const segunda = de(9, 'Ana la de antes', 'Mister', 7e6, { fromId: '2' });
+  assert.deepEqual([primera, segunda].map((v) => { const b = beneficio(m, v); return [b.total, b.dias]; }), [[1e6, 3], [-1e6, 4]]);
 });
 
 test('novedades: quién cambia de manos, quién cae y qué cláusulas suben', () => {

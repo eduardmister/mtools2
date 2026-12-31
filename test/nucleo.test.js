@@ -24,7 +24,7 @@ const filaDeMercado = ({ id, precio, dueno = '0', fin, puja }) => ({
 const { estado, margen, miPuja, ajustes } = await import('../src/nucleo/estado.js');
 const { guardarJugador, guardarPlantilla, guardarSesion, procesar } = await import('../src/nucleo/ingesta.js');
 const { cargar, crearCopia, elegirLiga, guardarAhora, importar } = await import('../src/nucleo/almacen.js');
-const { bajaDe, blindajeSabido, cambiosDeLiga, cambiosPropios, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
+const { bajaDe, beneficioDe, blindajeSabido, cambiosDeLiga, cambiosPropios, compraPropia, costeDeClausula, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, movimientoDe, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sobreprecioDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
 const { actualizar, dejarDeEscuchar, escuchar, pedir, pedirMercado, tarea } = await import('../src/nucleo/red.js');
 const { enMercado, guardarMercado } = await import('../src/nucleo/mercado.js');
 const { antesDeLeer, marcarVistas, novedades, porVer, trasLeer } = await import('../src/nucleo/novedades.js');
@@ -521,6 +521,65 @@ test('novedades: desde la última vez que se vieron, aunque se cierre Mister ent
   cargar();
   leer(8, () => de(20, null));
   assert.deepEqual([tipos(), porVer(), novedades().desde, estado.novedades.pujas], [['venta20'], true, ultima, {}]);
+});
+
+test('novedades: lo pagado de más, el beneficio y el coste de las cláusulas', (t) => {
+  const hora = Date.parse('2026-12-20T12:00:00');
+  t.mock.method(Date, 'now', () => hora);
+  Object.assign(estado.yo, { id: '1', plantilla: ['10'] });
+  const puntos = [['17 dic 2026', 4e6], ['18 dic 2026', 5e6], ['19 dic 2026', 6e6]].map(([date, value]) => ({ date, value }));
+  const mov = (date, from, to, price, type = 'market') => ({ date, from: 'M' + from, to: 'M' + to, id_uc_from: from, id_uc_to: to, price, type });
+  const mister = (o) => ({ ...o, ...(o.id_uc_from ? {} : { from: 'Mister' }), ...(o.id_uc_to ? {} : { to: 'Mister' }) });
+  const ficha = (id, dueno, clause, ...owners) => guardarJugador({ id, name: 'J' + id, value: 6e6, id_uc: dueno, uc_name: 'M' + dueno, clause }, { values_chart: { points: puntos }, owners: owners.map(mister) });
+
+  // Lo tenía 2, lo vendió y lo ha fichado 3: el movimiento es de Mister, no de 2.
+  ficha(20, 3, 9e6, mov('1 dic 2026', null, 2, 3e6), mov('18 dic 2026', 2, null, 5.1e6), mov('19 dic 2026', null, 3, 6e6));
+  const desde = Date.parse('2026-12-18T00:00:00');
+  const compra = movimientoDe('20', '3', desde);
+  assert.equal(compra.fromName, 'Mister');
+  assert.deepEqual(sobreprecioDe(compra), { valor: 5e6, extra: 1e6, pct: 20 });
+  assert.equal(Math.round(beneficioDe(movimientoDe('20', undefined, desde)).total), 2.1e6);
+
+  // Comprado por 8 M, más de lo que vale: la cláusula va sobre los 8 M.
+  ficha(30, 2, 20e6, mov('10 dic 2026', null, 2, 8e6));
+  const n = { tipo: 'clausula', id: '30', de: '2', antes: 12e6, ahora: 20e6, valores: [6e6, 6e6] };
+  assert.deepEqual(costeDeClausula(n), { coste: 3.2e6 });
+  // De quien no se ha leído la historia no se inventa.
+  guardarJugador({ id: 40, name: 'J40', value: 6e6, id_uc: '2', uc_name: 'M2', clause: 12e6 });
+  assert.equal(costeDeClausula({ ...n, id: '40', antes: 9e6, ahora: 12e6 }), null);
+});
+
+test('tu compra: la última, la inicial y la que aún no se sabe', () => {
+  Object.assign(estado.yo, { id: '1', nombre: 'Yo', plantilla: ['80', '81', '82'] });
+  const de = (id, mas) => { guardarJugador({ id, name: 'J' + id, value: 6e6, id_uc: '1', uc_name: 'Yo' }); Object.assign(estado.jugadores.get(String(id)), mas); return estado.jugadores.get(String(id)); };
+  const t = (dia, precio, mas) => ({ ts: Date.parse(`2026-12-${dia}T12:00:00`), playerId: '80', price: precio, fromName: 'Mister', toName: 'Yo', toId: '1', ...mas });
+  // La de su dueño anterior no cuenta, aunque Mister aún diga esa.
+  const j = de(80, { compra: 9e6, historia: '2' });
+  assert.equal(compraPropia(j), null);
+  estado.transacciones = { a: t('01', 4e6), b: t('20', 5e6), c: t('10', 9e6, { toName: 'Ana', toId: '2' }) };
+  assert.deepEqual(compraPropia(j), { precio: 5e6, ts: t('20').ts, cambio: 1e6, pct: 20 });
+  assert.deepEqual(compraPropia(de(81, { historia: '1' })), { precio: null });
+  assert.equal(compraPropia(de(82, {})), null);
+  estado.yo.plantilla = [];
+  assert.equal(compraPropia(j), null);
+});
+
+test('de una venta sin su compra se lee la ficha, una sola vez', () => {
+  guardarJugador({ id: 70, name: 'J70', value: 5e6, id_uc: null });
+  const venta = { ts: Date.now(), playerId: '70', playerName: 'J70', price: 5e6, fromName: 'Ana', toName: 'Mister' };
+  estado.transacciones = { v: venta };
+  assert.deepEqual(fichasPendientes(), ['70']);
+  estado.transacciones.c = { ...venta, ts: venta.ts - 864e5, price: 4e6, fromName: 'Mister', toName: 'Ana', valor: 4e6, impulso: 0 };
+  assert.deepEqual(fichasPendientes(), []);
+  estado.transacciones = { v: { ...venta, mirada: true } };
+  assert.deepEqual(fichasPendientes(), []);
+});
+
+test('sin valor en Mister ni en FutbolFantasy, no se rompe nada', () => {
+  guardarJugador({ id: 60, name: 'Desconocido', id_uc: null });
+  estado.externo.generado = Date.now();
+  assert.equal(valorDe(estado.jugadores.get('60')), undefined);
+  estado.externo.generado = null;
 });
 
 test('tus favoritos de Mister: avisa de lo que les pase, y no salen en la copia', (t) => {

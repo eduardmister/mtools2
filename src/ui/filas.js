@@ -4,7 +4,7 @@ import { idDeEscudo } from '../dominio/equipos.js';
 import { estaBlindado, valorClausula } from '../dominio/clausulas.js';
 import { conSigno, corto, decimal, duracion, euros, fechaHora, fechaLocal, haceCuanto, leerEuros, leerValorDeEquipo, plural, porcentaje } from '../dominio/texto.js';
 import { alDia, amortizacion, cambioEn, racha, rango, ritmo } from '../dominio/valores.js';
-import { bajaDe, esFavorito, fichaExterna, preverValor, reciente, rivalDe, serieDe, sumaDe, valorarMiPuja, variacionHoy } from '../nucleo/consultas.js';
+import { bajaDe, compraPropia, esFavorito, fichaExterna, preverValor, reciente, rivalDe, serieDe, sumaDe, valorarMiPuja, variacionHoy } from '../nucleo/consultas.js';
 import { ajustes, estado, margen, miPuja } from '../nucleo/estado.js';
 import { apuntarValores } from '../nucleo/ingesta.js';
 import { FILA } from '../nucleo/mercado.js';
@@ -65,6 +65,14 @@ export function indicadores({ id, j, valor }, mercado, conDueno, conPartido = fa
   const baja = bajaDe(j, ext);
   if (baja) c.push(chip(baja.texto, null, baja.detalle, { clase: baja.suave || baja.tipo === 'duda' ? 'aviso' : 'mal', icono: baja.tipo === 'sancion' ? null : 'cruz' }));
 
+  const compra = compraPropia(j, valor);
+  if (compra) {
+    const { precio, cambio, pct } = compra;
+    (conPartido ? extra : c).push(precio
+      ? chip('Compra', corto(precio), `Lo fichaste por ${euros(precio)}${cambio == null ? '' : `. Desde entonces, ${conSigno(cambio)} (${porcentaje(pct)})`}`, { desde: Math.abs(pct) >= 0.5 ? pct : null })
+      : chip('Inicial', null, 'Te tocó en el equipo inicial: no pagaste por él'));
+  }
+
   const suma = sumaDe(id);
   if (suma) c.push(chip('Tu once', '+' + decimal(suma), `Con él, tu mejor once sumaría ${decimal(suma)} puntos más por jornada en las cinco próximas`, { clase: 'bien' }));
   if (mercado?.precio && !mercado.dueno) {
@@ -109,7 +117,8 @@ export function indicadores({ id, j, valor }, mercado, conDueno, conPartido = fa
   const precio = mercado?.precio && !mercado.dueno ? mercado.puja || mercado.precio : conDueno && reciente(j, 24 * 7) ? clausula : null;
   const am = vivos ? amortizacion(precio, valor, serie) : null;
   if (am && (am.dias > 0 ? am.dias <= 365 : !mercado)) {
-    c.push(am.dias === 0
+    // A ti no te sirve de mucho: es lo que tardaría en recuperarlo quien te lo quitara.
+    (compra && am.dias ? extra : c).push(am.dias === 0
       ? chip('Cláusula por debajo del valor', null, 'Pagarla sale más barato que su valor de mercado', { clase: 'bien' })
       : chip('Rec.', am.dias + ' d', `Pagando ${euros(precio)} pondrías ${euros(am.extra)} de más. Al ritmo de esta semana (${conSigno(am.alDia, corto)} al día) lo recuperas en ${am.dias} días`));
   }
@@ -143,7 +152,8 @@ function pintarChip(c) {
     c.icono && icono[c.icono](11),
     c.punto && h('i.mst-punto.mst-p-' + c.punto, { 'aria-hidden': 'true' }),
     c.cambio != null && flecha(c.cambio),
-    c.texto, c.valor && [' ', h('b', {}, c.valor)]);
+    c.texto, c.valor && [' ', h('b', {}, c.valor)],
+    c.desde && h('span.mst-desde.mst-' + (c.desde > 0 ? 'pos' : 'neg'), {}, flecha(c.desde), h('span.mst-pct', {}, porcentaje(Math.abs(c.desde), 0).replace('+', ''))));
 }
 
 /**
@@ -197,7 +207,9 @@ export function pintarJugador(fila, mercado, planificar) {
   }
 
   const abierta = ajustes.verTodos || abiertas.has(id);
-  const n = apretada ? Math.min(3, CONFIG.indicadoresVisibles) : CONFIG.indicadoresVisibles;
+  // Con tu compra tampoco caben más en una línea; el rival ya lo dice el escudo de Mister.
+  const pocos = apretada || estado.yo.plantilla.includes(id);
+  const n = pocos ? Math.min(3, CONFIG.indicadoresVisibles) : CONFIG.indicadoresVisibles;
   const todos = [...principales, ...extra];
   const visibles = abierta ? todos : principales.length > 1 ? principales.slice(0, n) : todos.slice(0, 2);
   const ocultos = principales.length + extra.length - visibles.length;

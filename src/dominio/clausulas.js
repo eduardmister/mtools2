@@ -44,6 +44,24 @@ export function infoClausula(j, compra = null) {
   return { actual, minima, reembolso, base, multiplicador: actual / base };
 }
 
+/**
+ * Lo que le ha costado a su dueño pasar la cláusula de `antes` a `ahora`, o lo
+ * que ha recuperado al bajarla: { coste } o { devuelto }. null si no cuadra con
+ * los tramos de Mister, que es señal de que falta saber por cuánto lo compró.
+ */
+export function costeDelCambio({ antes, ahora, valores: [v0, v1] }, compra = null) {
+  const tramosDe = (clausula, valor) => {
+    const x = clausula / baseClausula({ value: valor }, compra) / REGLAS.tramo;
+    // El valor y la cláusula pueden ser de momentos algo distintos.
+    return Math.abs(x - Math.round(x)) <= 0.2 ? Math.round(x) : null;
+  };
+  const [de, a] = [tramosDe(antes, v0), tramosDe(ahora, v1)];
+  if (de == null || a == null || de === a) return null;
+  const base = baseClausula({ value: v1 }, compra);
+  return a > de ? { coste: Math.round((a - de) * base * REGLAS.costeTramo) }
+    : { devuelto: Math.round((de - a) * REGLAS.tramo * base * REGLAS.reembolso) };
+}
+
 /** Coste y tramos para que la cláusula supere `limite`. */
 export function subirPorEncimaDe(j, limite, compra = null) {
   const c = infoClausula(j, compra);

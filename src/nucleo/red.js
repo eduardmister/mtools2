@@ -9,7 +9,7 @@ import { CONFIG } from '../config.js';
 import { darPorMirado } from '../dominio/transacciones.js';
 import { cambioEn } from '../dominio/valores.js';
 import { apuntarLectura } from './almacen.js';
-import { fichasPendientes } from './consultas.js';
+import { completarValores, fichasPendientes } from './consultas.js';
 import { anotarRegistro, cambio, estado, fallo } from './estado.js';
 import { apuntarRobables, guardarPlantilla, procesar, sumarPlantilla } from './ingesta.js';
 import { guardarMercado } from './mercado.js';
@@ -186,7 +186,7 @@ export async function actualizar(alAvanzar = () => {}) {
   const conRobables = (ids) =>
     cola.unshift(...apuntarRobables(ids).slice(0, CONFIG.blindajesPorLectura).map((id) => siSePuede(() => pedirJugador(id))));
   /** Ya se puede comparar con la visita anterior: lo que falta solo añade detalles. */
-  const comparar = async () => { trasLeer(); cola.push(...historia()); };
+  const comparar = async () => { completarValores(); trasLeer(); cola.push(...historia()); };
   /**
    * Traspasos de la liga con su fecha y lo que valía cada jugador entonces: unas
    * pocas fichas cada vez. Tras la primera vuelta, solo los que cambian de dueño.

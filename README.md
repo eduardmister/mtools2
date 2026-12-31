@@ -32,7 +32,7 @@ La primera vez tarda menos de un minuto en leer tu liga. Después se pone al dí
 
 - **Filas de jugadores**: cambio de valor de hoy, lo que sumaría a tu once, cláusula, titularidad, próximo rival y dificultad, días para recuperar lo que se paga de más y lo que se espera que cambie su valor en 7 días. En los que has pujado, cuántas pujas como la tuya habrían ganado. El botón «i», que en tus favoritos de Mister es una ★, abre el detalle, con la curva de valor, la previsión a 7 y 14 días y, si está libre, cuánto pujar. Desde ahí se puede ir a su ficha de Mister.
 - **Alineación**: titularidad, puntos, mercado o riesgo sobre cada jugador, resumen del once y avisos. Si hay un once mejor para la jornada, dice cuál y qué cambios hacer.
-- **Inicio**: beneficio de cada venta que aparece en el feed.
+- **Inicio**: beneficio de cada venta que aparece en el feed y, en cada fichaje a Mister, cuánto se ha pagado de más sobre lo que valía el día antes.
 - **Clasificación**: saldo, puja máxima y valor total (VT) de cada mánager. En «Evolución de la clasificación», la posición de cada uno por jornada.
 - **Panel**
   - *Resumen*: saldo; novedades desde la última vez que lo miraste (clausulazos, pujas ganadas y perdidas, lesiones, fichajes, cláusulas cambiadas, ventas y todo lo que les pase a tus favoritos); avisos, también si una puja tuya se queda corta y cuánto haría falta; cuánto ha subido o bajado cada jugador tuyo hoy, en 3, en 7 o en 30 días, ordenados, y lo mismo con la plantilla de cada mánager; mejor once; lo mejor del mercado de hoy; a quién proteger subiendo su cláusula, y saldos de los rivales. Si hay novedades sin ver, el botón redondo lleva un punto rojo.
@@ -66,8 +66,9 @@ La primera vez tarda menos de un minuto en leer tu liga. Después se pone al dí
 | Puja corta | La que está por debajo de la justa. «Tu puja gana 23 %»: de cada 100 pujas parecidas de tu liga, habría ganado 23 |
 | Previsión de valor | Lo que hicieron después los que un día cambiaron como hoy él: 301 jugadores de Mister, 27.501 casos de septiembre a diciembre de 2026. En fechas que no se usaron para calcularla, a 7 días acertó si subía o bajaba 86 de cada 100 veces, con un error mediano del 3,6 %; a 14 días, 78 y 9,9 %. Solo para los que valen más de 300.000 €: en los más baratos el cambio de hoy no dice nada |
 | Fichar por dinero | Lo que se espera que valga en 7 días menos lo que cuesta hoy. De 245 fichajes a Mister de una liga real, los que salían con ganancia valían más de lo pagado una semana después 3 de cada 4 veces; los demás, 1 de cada 5 |
-| Novedades | Se comparan dos lecturas completas de la liga: la última y la que había cuando viste las anteriores. Empiezan con la segunda lectura. De tus favoritos se dice, además, si han salido al mercado, si ya te llega para su cláusula y si se lesionan o vuelven |
+| Novedades | Se comparan dos lecturas completas de la liga: la última y la que había cuando viste las anteriores. Empiezan con la segunda lectura. En el resto de la liga: lo pagado de más se cuenta sobre el valor del día antes; el beneficio de una venta, sobre la última compra de ese mánager, y el coste de subir una cláusula, un 20 % de la base por cada tramo de ×0,5 (al bajarla se recupera el 20 % de lo que baja). De tus favoritos se dice, además, si han salido al mercado, si ya te llega para su cláusula y si se lesionan o vuelven |
 | Saldo con pujas | Lo que te queda si ganas las pujas que ya has hecho. Es el que usa el planificador |
+| Compra | En tu plantilla, lo que pagaste por él la última vez y cuánto ha cambiado su valor desde entonces. «Inicial»: te tocó al empezar la liga |
 | Rec. | (cláusula − valor) ÷ subida media diaria de la última semana |
 
 Las reglas están en `src/config.js`. El orden de las ventas que propone el planificador es una guía, no una predicción.
