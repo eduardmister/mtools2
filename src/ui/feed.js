@@ -1,6 +1,6 @@
 /** Feed de Inicio: guarda compras, ventas y clausulazos y enseña el beneficio, o lo que se ha pagado de más. */
 import { conSigno, corto, euros, fechaCorta, instanteDelFeed, leerEuros, normalizar, plural, porcentaje } from '../dominio/texto.js';
-import { anotar, beneficio, claveTx, esFichajeLibre } from '../dominio/transacciones.js';
+import { anotar, beneficio, claveTx, esFichaje, esFichajeLibre } from '../dominio/transacciones.js';
 import { sobreprecioDe } from '../nucleo/consultas.js';
 import { estado } from '../nucleo/estado.js';
 import { flecha, h, sinPropagar } from './dom.js';
@@ -55,7 +55,11 @@ export function leerFeed() {
       if (anotar(estado.transacciones, tx)) nuevas++;
       const precio = el.querySelector('.price');
       const t = estado.transacciones[claveTx(tx)];
-      const x = t && esFichajeLibre(t) ? sobreprecioDe(t) : null;
+      const sobre = t && esFichaje(t) ? sobreprecioDe(t) : null;
+      // En pequeño, debajo del traspaso: cabe en el hueco que deja la foto, sin alargar la tarjeta.
+      colocar(precio.parentNode, 'valor', sobre ? `${sobre.valor}` : '', () =>
+        h('span.mst-valor', { title: 'Lo que valía el día antes del fichaje' }, `Valor de mercado: ${euros(sobre.valor)}`));
+      const x = sobre && esFichajeLibre(t) ? sobre : null;
       colocar(precio.parentNode, 'sobreprecio', x ? `${x.extra}` : '', () =>
         h('button.mst-chip', {
           type: 'button', onclick: sinPropagar(() => abrirSobreprecio(t, x)),

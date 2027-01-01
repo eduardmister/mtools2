@@ -11,7 +11,7 @@ import { cambioDeValor, comparar, teAfecta } from '../src/dominio/novedades.js';
 import { alAlcance, hayOnce, planificar, pujaTrasCobrar } from '../src/dominio/planificador.js';
 import { prever, tendencia } from '../src/dominio/prevision.js';
 import { cifrasDistintas, corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, leerValorDeEquipo, normalizar } from '../src/dominio/texto.js';
-import { anotar, anotarTraspasos, beneficio, darPorMirado, depurar, ponerValores, sinValorar, ventasPorManager } from '../src/dominio/transacciones.js';
+import { anotar, anotarTraspasos, beneficio, darPorMirado, depurar, esFichaje, esFichajeLibre, ponerValores, sinValorar, ventasPorManager } from '../src/dominio/transacciones.js';
 import { alDia, amortizacion, cambioEn, comprimir, descomprimir, impulso, racha, unirSeries } from '../src/dominio/valores.js';
 
 /* Plantilla real del 19/12/2026 (mister-planificador-fichajes.md, apartado 4). */
@@ -677,4 +677,11 @@ test('cifras distintas: alineadas por la derecha, con el sentido del cambio', ()
   assert.equal(partes(null, 5), null);
   assert.equal(partes(5, Infinity), null);
   assert.equal(partes(1350, 1200).map((p) => p.texto).join(''), euros(1200));
+});
+
+test('fichaje: pujando, por cláusula o de otro mánager, pero no una venta a Mister', () => {
+  const t = (fromName, toName, esClausula = false) => ({ fromName, toName, esClausula });
+  const casos = [t('Mister', 'Ana'), t('Luis', 'Ana', true), t('Luis', 'Ana'), t('Ana', 'Mister'), t('Ana', null)];
+  assert.deepEqual(casos.map(esFichaje), [true, true, true, false, false]);
+  assert.deepEqual(casos.map(esFichajeLibre), [true, false, false, false, false]);
 });

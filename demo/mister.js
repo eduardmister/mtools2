@@ -20,8 +20,8 @@ const man = (id) => D.managers.find((m) => m.id === id);
 
 const pantallas = {
   feed: () => D.feed.map((m) => `<div class="card-wrapper"><div class="head"><span class="date">${m.date}</span></div><div class="card card-transfer"><ul><li>
-    <div class="player-avatar" data-id_player="${m.jugador.id}"></div><div class="title"><strong>${esc(m.jugador.name)}</strong> cambia de <em>${esc(m.deNombre)}</em> a <em>${esc(m.aNombre)}</em>${m.clausula ? ' mediante pago de cláusula' : ''}</div>
-    <div class="flow">${m.de ? `<a class="user" href="/users/${m.de}/x">●</a>` : ''} → ${m.a ? `<a class="user" href="/users/${m.a}/x">●</a>` : ''}<span class="price">€ ${eur(m.price)}</span></div></li></ul></div></div>`).join(''),
+    <div class="title"><strong>${esc(m.jugador.name)}</strong> cambia de <em>${esc(m.deNombre)}</em> a <em>${esc(m.aNombre)}</em>${m.clausula ? ' mediante pago de cláusula' : ''}</div>
+    <div class="player-row"><a class="btn-sw-link player"><div class="player-avatar" data-id_player="${m.jugador.id}"></div></a><div class="flow">${m.de ? `<a class="btn-sw-link user" href="/users/${m.de}/x">●</a>` : ''} → ${m.a ? `<a class="btn-sw-link user" href="/users/${m.a}/x">●</a>` : ''}<span class="price">${eur(m.price)}</span></div></div></li></ul></div></div>`).join(''),
   market: () => mercado(D),
   team: () => {
     const mios = D.jugadores.filter((j) => j.owner === D.yo);

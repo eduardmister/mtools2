@@ -15,8 +15,10 @@ const DIA = 864e5;
 /** ¿Es el mismo mánager? Manda el id, si se sabe de los dos: el nombre se puede cambiar. */
 const mismo = (idA, a, idB, b) => (idA && idB ? String(idA) === String(idB) : normalizar(a) === normalizar(b));
 
+/** Se lo lleva un mánager: pujando a Mister, por cláusula o de otro mánager. */
+export const esFichaje = (t) => !!t.toName && !esMister(t.toName);
 /** Alguien se lo lleva pujando a Mister. */
-export const esFichajeLibre = (t) => !t.esClausula && esMister(t.fromName) && !!t.toName && !esMister(t.toName);
+export const esFichajeLibre = (t) => !t.esClausula && esMister(t.fromName) && esFichaje(t);
 
 /**
  * Identidad de una transacción. NO incluye la fecha: el feed solo dice "hace
