@@ -32,7 +32,8 @@ La primera vez tarda menos de un minuto en leer tu liga. Después se pone al dí
 
 - **Filas de jugadores**: cambio de valor de hoy, lo que sumaría a tu once, cláusula, titularidad, próximo rival y dificultad, días para recuperar lo que se paga de más y lo que se espera que cambie su valor en 7 días. En los que has pujado, cuántas pujas como la tuya habrían ganado. El botón «i», que en tus favoritos de Mister es una ★, abre el detalle, con la curva de valor, la previsión a 7 y 14 días y, si está libre, cuánto pujar. Desde ahí se puede ir a su ficha de Mister.
 - **Alineación**: titularidad, puntos, mercado o riesgo sobre cada jugador, resumen del once y avisos. Si hay un once mejor para la jornada, dice cuál y qué cambios hacer.
-- **Inicio**: beneficio de cada venta que aparece en el feed y, en cada fichaje, el valor de mercado que tenía el día antes; si es a Mister, también cuánto se ha pagado de más.
+- **Inicio**: en cada traspaso del feed, el valor de mercado del jugador (el del día antes en los fichajes y el del mismo día en las ventas). En las ventas, además, el beneficio, y en los fichajes y los clausulazos, cuánto se ha pagado de más.
+- **Ofertas recibidas**: en cada una, qué parte de su valor te ofrecen y si conviene aceptarla o esperar. Al tocarlo sale el porqué, y lo que recuperas si antes bajas su cláusula.
 - **Clasificación**: saldo, puja máxima y valor total (VT) de cada mánager. En «Evolución de la clasificación», la posición de cada uno por jornada.
 - **Panel**
   - *Resumen*: saldo; novedades desde la última vez que lo miraste (clausulazos, pujas ganadas y perdidas, lesiones, fichajes, cláusulas cambiadas, ventas y todo lo que les pase a tus favoritos); avisos, también si una puja tuya se queda corta y cuánto haría falta; cuánto ha subido o bajado cada jugador tuyo hoy, en 3, en 7 o en 30 días, ordenados, y lo mismo con la plantilla de cada mánager; mejor once; lo mejor del mercado de hoy; a quién proteger subiendo su cláusula, y saldos de los rivales. Si hay novedades sin ver, el botón redondo lleva un punto rojo.
@@ -51,6 +52,7 @@ La primera vez tarda menos de un minuto en leer tu liga. Después se pone al dí
 | Bajar una cláusula | Devuelve el 20 % de lo que se reduce |
 | Subirla un tramo | Cuesta el 20 % de la base y suma media base |
 | Oferta de Mister | Entre el 95 % y el 105 % del valor |
+| Aceptar o esperar | Compara la oferta con lo que Mister ofrecería de media la próxima vez (lo que valga entonces) y con lo que se espera que valga en 7 días. Aconseja esperar si se gana más de un 0,5 % de su valor. Solo mira el dinero |
 | Lesión, duda y sanción | Mister, al leer la ficha o la lista; lo que falte, FutbolFantasy |
 | Blindaje | La búsqueda de Mister sabe a quién se le puede pagar la cláusula. De los demás se lee la ficha, que dice hasta cuándo están blindados |
 | Favoritos | Los que has marcado con la estrella de su ficha de Mister. MisterTools los lee, pero no los pone ni los quita |

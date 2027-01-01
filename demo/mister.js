@@ -18,11 +18,17 @@ window.$ = { ajax({ url, type, data, dataType, headers, success, error }) {
 const jug = (id) => D.jugadores.find((j) => j.id === id);
 const man = (id) => D.managers.find((m) => m.id === id);
 
+/** Panel «Ofertas recibidas», con la estructura de la plantilla de Mister: #market/offers-received */
+const ofertas = () => `<h1>Ofertas recibidas</h1><ul class="wrapper wrapper--spaced sw-market-offers">${D.jugadores.filter((j) => j.owner === D.yo && j.value > 1e6).slice(0, 6).map((j, i) => `<li class="offer-wrapper player-list player-list--primary">
+  ${fila(j, `<button class="btn btn--secondary btn--md btn-resale" data-id_player="${j.id}">↻</button>`)}
+  <ul class="player-offers"><li data-id-offer="${i}"><div class="user">●</div><div class="info"><div class="user-name"><strong>Mister</strong>, 3 h</div>
+    <div class="offer"><div class="offer-amount"><div class="amount green">${eur(j.value * [0.98, 1.04, 0.955, 1.01, 1.05, 0.99][i])}</div></div><div class="offer-btns"><button class="btn btn-decline btn--md btn--secondary">✕</button> <button class="btn btn--secondary btn--md">✓</button></div></div></div></li></ul></li>`).join('')}</ul>`;
+
 const pantallas = {
   feed: () => D.feed.map((m) => `<div class="card-wrapper"><div class="head"><span class="date">${m.date}</span></div><div class="card card-transfer"><ul><li>
     <div class="title"><strong>${esc(m.jugador.name)}</strong> cambia de <em>${esc(m.deNombre)}</em> a <em>${esc(m.aNombre)}</em>${m.clausula ? ' mediante pago de cláusula' : ''}</div>
     <div class="player-row"><a class="btn-sw-link player"><div class="player-avatar" data-id_player="${m.jugador.id}"></div></a><div class="flow">${m.de ? `<a class="btn-sw-link user" href="/users/${m.de}/x">●</a>` : ''} → ${m.a ? `<a class="btn-sw-link user" href="/users/${m.a}/x">●</a>` : ''}<span class="price">${eur(m.price)}</span></div></div></li></ul></div></div>`).join(''),
-  market: () => mercado(D),
+  market: (panel) => (panel ? ofertas() : mercado(D)),
   team: () => {
     const mios = D.jugadores.filter((j) => j.owner === D.yo);
     const p = (n, k) => mios.filter((j) => j.position === n).sort((a, b) => b.avg - a.avg).slice(0, k);

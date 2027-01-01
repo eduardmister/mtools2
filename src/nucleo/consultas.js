@@ -10,7 +10,7 @@ import { prever, tendencia } from '../dominio/prevision.js';
 import { modeloDeRiesgo } from '../dominio/proteccion.js';
 import { primas, primasPorManager, recomendarPuja, valorarPuja } from '../dominio/pujas.js';
 import { fechaLocal, normalizar } from '../dominio/texto.js';
-import { beneficio, ponerValores, sinValorar, ultimaCompra } from '../dominio/transacciones.js';
+import { beneficio, esFichaje, ponerValores, sinValorar, ultimaCompra } from '../dominio/transacciones.js';
 import { alDia, cambioEn, impulso, unirSeries } from '../dominio/valores.js';
 import { ajustes, cierreHoras, estado, limiteVentas, margen, miPuja } from './estado.js';
 import { enMercado } from './mercado.js';
@@ -91,12 +91,16 @@ export function movimientoDe(id, a, desde) {
 
 export const compraDe = (j) => j?.compra ?? ultimaCompra(estado.transacciones, j?.id)?.price ?? null;
 
-/** Lo que se ha pagado de más (o de menos) sobre lo que valía el día antes: { valor, extra, pct }, o null si no se sabe. */
-export function sobreprecioDe(t) {
+/** Lo que valía al hacerse un movimiento: el día antes si es un fichaje, y el mismo día si es una venta a Mister. O null. */
+export function valorAlMoverse(t) {
   const j = estado.jugadores.get(String(t.playerId));
   const serie = serieDe(t.playerId, j?.name ? externoDe(j) : null);
-  const vispera = fechaLocal(t.ts - 24 * HORA);
-  const valor = serie.find(([f]) => f === vispera)?.[1] || t.valor;
+  const dia = fechaLocal(t.ts - (esFichaje(t) ? 24 * HORA : 0));
+  return serie.find(([f]) => f === dia)?.[1] || t.valor || null;
+}
+/** Lo que se ha pagado de más (o de menos) sobre lo que valía el día antes: { valor, extra, pct }, o null si no se sabe. */
+export function sobreprecioDe(t) {
+  const valor = valorAlMoverse(t);
   return valor ? { valor, extra: t.price - valor, pct: ((t.price - valor) / valor) * 100 } : null;
 }
 export const beneficioDe = (venta) => beneficio(estado.transacciones, venta);

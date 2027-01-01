@@ -21,8 +21,10 @@
 .mst-desde.mst-pos { color: var(--mst-pos); }
 .mst-desde.mst-neg { color: var(--mst-neg); }
 button.mst-chip { appearance: none; cursor: pointer; }
-/* Valor de mercado de un fichaje del feed, debajo de los importes */
+/* Valor de mercado de un traspaso del feed, debajo de los importes */
 .card-transfer .flow:has(> .mst-valor) { position: relative; }
+.mst-valor b { color: var(--mst-ink); font-weight: 600; }
+.mst-chip.mst-consejo { margin-top: 8px; }
 .mst-valor { position: absolute; top: 100%; left: 0; margin-top: 4px; color: var(--mst-body); font: 400 11px/1.3 var(--mst-letra); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mst-chip.mst-mas { background: transparent; border-color: var(--mst-borde-card); color: var(--mst-body); font-weight: 500; }
 .mst-chip.mst-info { padding: 0 5px; }

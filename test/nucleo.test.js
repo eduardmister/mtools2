@@ -24,7 +24,7 @@ const filaDeMercado = ({ id, precio, dueno = '0', fin, puja }) => ({
 const { estado, margen, miPuja, ajustes } = await import('../src/nucleo/estado.js');
 const { guardarJugador, guardarPlantilla, guardarSesion, procesar } = await import('../src/nucleo/ingesta.js');
 const { cargar, crearCopia, elegirLiga, guardarAhora, importar } = await import('../src/nucleo/almacen.js');
-const { bajaDe, beneficioDe, blindajeSabido, cambiosDeLiga, cambiosPropios, compraPropia, costeDeClausula, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, movimientoDe, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sobreprecioDe, sumaDe, valorDe } = await import('../src/nucleo/consultas.js');
+const { bajaDe, beneficioDe, blindajeSabido, cambiosDeLiga, cambiosPropios, compraPropia, costeDeClausula, esFavorito, fichajesParaPuntuar, fichasPendientes, loQueSuma, misFavoritos, misPujas, movimientoDe, planesDeHoy, pujaPara, pujaPropia, rivalDe, salidaDe, sobreprecioDe, sumaDe, valorAlMoverse, valorDe } = await import('../src/nucleo/consultas.js');
 const { actualizar, dejarDeEscuchar, escuchar, pedir, pedirMercado, tarea } = await import('../src/nucleo/red.js');
 const { enMercado, guardarMercado } = await import('../src/nucleo/mercado.js');
 const { antesDeLeer, marcarVistas, novedades, porVer, trasLeer } = await import('../src/nucleo/novedades.js');
@@ -538,6 +538,9 @@ test('novedades: lo pagado de más, el beneficio y el coste de las cláusulas', 
   const compra = movimientoDe('20', '3', desde);
   assert.equal(compra.fromName, 'Mister');
   assert.deepEqual(sobreprecioDe(compra), { valor: 5e6, extra: 1e6, pct: 20 });
+  // La venta del día 18 se mira con el valor del 18, no con el del 17.
+  assert.equal(valorAlMoverse(movimientoDe('20', undefined, desde)), 5e6);
+  assert.equal(valorAlMoverse({ playerId: '999', ts: hora, toName: 'Mister' }), null);
   assert.equal(Math.round(beneficioDe(movimientoDe('20', undefined, desde)).total), 2.1e6);
 
   // Comprado por 8 M, más de lo que vale: la cláusula va sobre los 8 M.

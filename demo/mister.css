@@ -24,6 +24,7 @@ h1 { font-size: 18px; } ul { list-style: none; margin: 0; padding: 0; }
 .lineup-player { background: none; border: 0; color: #fff; width: 70px; text-align: center; } .lineup-player i { display: block; width: 38px; height: 38px; margin: 0 auto 4px; border-radius: 50%; background: rgba(255,255,255,.3); }
 .team-logo { width: 14px; height: 14px; } .flow { display: flex; gap: 8px; align-items: center; } .flow a { color: inherit; } em { font-style: normal; font-weight: bold; }
 .card-transfer .player-row { gap: 12px; margin-top: 8px; } .card-transfer .player-row > a { flex: none; } .card-transfer .player-avatar { width: 60px; height: 68px; border-radius: 8px; margin-left: 30px; } .card-transfer .price { font-size: 18px; font-weight: bold; }
+.player-offers li { display: flex; gap: 10px; padding: 10px 0; } .player-offers .info { flex: 1; } .offer { display: flex; justify-content: space-between; align-items: center; } .amount { color: #1fa463; font-weight: bold; }
 .progression-chart { height: 80px; background: var(--linea); }
 .streak-rival { font-size: 11px; color: var(--suave); }
 .sw { display: none; position: fixed; inset: 0; z-index: 5; overflow: auto; background: var(--fondo); padding: 48px 0 12px; } .sw.show { display: block; }

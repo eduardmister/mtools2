@@ -1,7 +1,7 @@
 /** Feed de Inicio: guarda compras, ventas y clausulazos y enseña el beneficio, o lo que se ha pagado de más. */
 import { conSigno, corto, euros, fechaCorta, instanteDelFeed, leerEuros, normalizar, plural, porcentaje } from '../dominio/texto.js';
 import { anotar, beneficio, claveTx, esFichaje, esFichajeLibre } from '../dominio/transacciones.js';
-import { sobreprecioDe } from '../nucleo/consultas.js';
+import { sobreprecioDe, valorAlMoverse } from '../nucleo/consultas.js';
 import { estado } from '../nucleo/estado.js';
 import { flecha, h, sinPropagar } from './dom.js';
 import { colocar } from './filas.js';
@@ -55,11 +55,14 @@ export function leerFeed() {
       if (anotar(estado.transacciones, tx)) nuevas++;
       const precio = el.querySelector('.price');
       const t = estado.transacciones[claveTx(tx)];
-      const sobre = t && esFichaje(t) ? sobreprecioDe(t) : null;
+      const valor = t ? valorAlMoverse(t) : null;
+      // En una cláusula el indicador es lo que gana quien lo pierde: lo pagado de más va junto al valor.
+      const extra = valor && esFichaje(t) && !esFichajeLibre(t) ? t.price - valor : null;
       // En pequeño, debajo del traspaso: cabe en el hueco que deja la foto, sin alargar la tarjeta.
-      colocar(precio.parentNode, 'valor', sobre ? `${sobre.valor}` : '', () =>
-        h('span.mst-valor', { title: 'Lo que valía el día antes del fichaje' }, `Valor de mercado: ${euros(sobre.valor)}`));
-      const x = sobre && esFichajeLibre(t) ? sobre : null;
+      colocar(precio.parentNode, 'valor', valor ? `${valor}|${extra}` : '', () =>
+        h('span.mst-valor', { title: esFichaje(t) ? 'Lo que valía el día antes del fichaje' : 'Lo que valía el día de la venta' }, `Valor de mercado: ${euros(valor)}`,
+          extra != null && [' · ', h('b', { title: `Pagado de más: ${conSigno(extra)} (${porcentaje((extra / valor) * 100, 0)})` }, conSigno(extra, corto))]));
+      const x = t && esFichajeLibre(t) ? sobreprecioDe(t) : null;
       colocar(precio.parentNode, 'sobreprecio', x ? `${x.extra}` : '', () =>
         h('button.mst-chip', {
           type: 'button', onclick: sinPropagar(() => abrirSobreprecio(t, x)),

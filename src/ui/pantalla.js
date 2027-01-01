@@ -8,6 +8,7 @@ import { quitar } from './dom.js';
 import { pintarEvolucion } from './evolucion.js';
 import { leerFeed } from './feed.js';
 import { SEL, leerFila, leerSaldosDePantalla, pintarJugador, pintarManager } from './filas.js';
+import { pintarOfertas } from './ofertas.js';
 import { pintarPaginaJugador, pintarPerfil } from './paginas.js';
 import { aplicarTema } from './tema.js';
 
@@ -79,6 +80,7 @@ export function repasar(planificar) {
   ].some(Boolean);
   paso('los saldos', () => leerSaldosDePantalla(guardarSaldo));
   paso('las filas', () => pintarFilas(planificar));
+  paso('las ofertas', pintarOfertas);
   paso('la alineación', pintarAlineacion);
   paso('la ficha', () => pintarPaginaJugador(planificar));
   paso('el perfil', pintarPerfil);

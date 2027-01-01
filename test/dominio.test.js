@@ -10,6 +10,7 @@ import { primas, primasPorManager, recomendarPuja } from '../src/dominio/pujas.j
 import { cambioDeValor, comparar, teAfecta } from '../src/dominio/novedades.js';
 import { alAlcance, hayOnce, planificar, pujaTrasCobrar } from '../src/dominio/planificador.js';
 import { prever, tendencia } from '../src/dominio/prevision.js';
+import { aconsejarOferta } from '../src/dominio/ofertas.js';
 import { cifrasDistintas, corto, enumerar, euros, fechaDeTexto, instanteDelFeed, leerEuros, leerValorDeEquipo, normalizar } from '../src/dominio/texto.js';
 import { anotar, anotarTraspasos, beneficio, darPorMirado, depurar, esFichaje, esFichajeLibre, ponerValores, sinValorar, ventasPorManager } from '../src/dominio/transacciones.js';
 import { alDia, amortizacion, cambioEn, comprimir, descomprimir, impulso, racha, unirSeries } from '../src/dominio/valores.js';
@@ -684,4 +685,19 @@ test('fichaje: pujando, por cláusula o de otro mánager, pero no una venta a Mi
   const casos = [t('Mister', 'Ana'), t('Luis', 'Ana', true), t('Luis', 'Ana'), t('Ana', 'Mister'), t('Ana', null)];
   assert.deepEqual(casos.map(esFichaje), [true, true, true, false, false]);
   assert.deepEqual(casos.map(esFichajeLibre), [true, false, false, false, false]);
+});
+
+test('ofertas: aceptar o esperar', () => {
+  const de = (oferta, hoy, semana) => { const c = aconsejarOferta({ oferta, valor: 10e6, hoy, semana }); return [c.acepta, c.motivo, c.extra]; };
+  // Sube: en una semana valdría más de lo que dan, salvo que den aún más.
+  assert.deepEqual(de(9.8e6, 1, 5.4), [false, 'semana', 740000]);
+  assert.deepEqual(de(10.5e6, 0.5, 2.4), [true, 'bien', -260000]);
+  // Baja: la oferta por encima de su valor se coge; la mala espera a la siguiente.
+  assert.deepEqual(de(10.2e6, -1, -6.4), [true, 'baja', -300000]);
+  assert.deepEqual(de(9.5e6, -1, -6.4), [false, 'proxima', 400000]);
+  // Por medio punto no se espera, y si no hay previsión se compara con su valor.
+  assert.deepEqual(de(9.96e6, 0, 0.1), [true, 'bien', 50000]);
+  assert.deepEqual(de(9.6e6, null, null), [false, 'proxima', 400000]);
+  assert.equal(aconsejarOferta({ oferta: 5e6, valor: null }), null);
+  assert.equal(aconsejarOferta({ oferta: null, valor: 5e6 }), null);
 });
